@@ -259,7 +259,7 @@
               <span class="toc-n" style="color:${d.accent}">${String(d.n).padStart(2, "0")}</span>
               <span class="toc-body">
                 <span class="toc-t">${esc(d.topic)}</span>
-                <span class="toc-s">${esc(d.tag)} · 읽기·단어·독해·작문·발표</span>
+                <span class="toc-s">${esc(d.tag)} · 7쪽 · 25분</span>
               </span>
               <span class="toc-stars">${"★".repeat(st.stars)}${"☆".repeat(5 - st.stars)}</span>
               <span class="toc-lock">${locked ? "🔒" : "›"}</span>
@@ -295,8 +295,12 @@
         </div>
         <p class="day-goal">${esc(day.goal)}</p>
         ${starRow(d)}
-        <div class="note" style="margin-bottom:16px">
+        <div class="note" style="margin-bottom:14px">
           <b>읽기 팁</b> ${esc(day.readTip)}
+        </div>
+        <div class="day-quote">
+          <span class="q-label">오늘의 한 문장</span>
+          <p>“${esc(day.quote)}”</p>
         </div>
         <div class="day-steps">
           ${[["읽기", "5분"], ["단어", "3분"], ["독해", "7분"], ["작문", "7분"], ["발표", "5분"]]
@@ -406,7 +410,7 @@
           <div style="font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:3px">${i + 1}문장</div>
           <div style="display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap">
             <span style="font-size:13.5px;color:var(--ink)">${esc(r.pre)}</span>
-            ${r.blank ? `<input class="field" style="flex:1;min-width:90px" data-field="write:${d}:${i}" value="${esc(state.write[`${d}-r${i}`] || "")}" aria-label="${i + 1}문장 빈칸" placeholder="낱말" />` : ""}
+            ${r.blank ? `<input class="field" style="width:128px;text-align:center" data-field="write:${d}:${i}" value="${esc(state.write[`${d}-r${i}`] || "")}" aria-label="${i + 1}문장 빈칸" placeholder="낱말" />` : ""}
             <span style="font-size:13.5px;color:var(--ink)">${esc(r.post)}</span>
           </div>
           ${r.blank ? "" : `<textarea class="field" rows="2" style="margin-top:5px" data-field="write:${d}:${i}" aria-label="${i + 1}문장 쓰기" placeholder="이어서 써 보세요">${esc(state.write[`${d}-r${i}`] || "")}</textarea>`}
@@ -465,7 +469,7 @@
   function renderParent(idx, d) {
     const day = D.days[d - 1];
     const st = dayStats(d);
-    const tips = D.speechTips.slice(d - 1, d - 1 + 2);
+    const tips = D.speechTips.slice(d - 1, d);
     return `<article class="page parent">
       <div class="kicker"><span class="dot" style="background:#1E4B46"></span>부모님 가이드 · ${d}일차</div>
       <h1 class="page-title">채점 포인트와<br>대화 질문</h1>
@@ -492,6 +496,7 @@
       <div class="tips">
         ${tips.map((t) => `<div class="tip"><b>${esc(t.title)}</b> — ${esc(t.body)}</div>`).join("")}
       </div>
+      <p class="fine" style="margin-top:6px">발표 코칭 팁 8가지는 '부모님 리포트'와 인쇄 가이드에 모두 담았습니다.</p>
 
       <div class="mini-report">
         <div><b>${st.marked}</b><span>형광펜</span></div>
@@ -682,7 +687,15 @@
     $("#book").classList.remove("flipping");
   }
   function emptyPage() {
-    return `<div class="page-sheet empty"><div class="empty-note">표지 안쪽 면<br><span style="font-size:11px">넘겨서 시작하세요</span></div></div>`;
+    return `<div class="page-sheet inside-cover">
+      <div class="ic-inner">
+        <div class="ic-mark" aria-hidden="true">北</div>
+        <p class="ic-brand">${esc(D.brand.en)}</p>
+        <p class="ic-line">${esc(D.brand.line)}</p>
+        <span class="ic-rule"></span>
+        <p class="ic-note">한 장에 한 가지.<br>25분이면 충분합니다.</p>
+      </div>
+    </div>`;
   }
 
   function paintMeter() {
@@ -693,8 +706,10 @@
       label.textContent = `${pos + 1} / ${TOTAL_PAGES}`;
       bar.style.width = `${((pos + 1) / TOTAL_PAGES) * 100}%`;
     } else {
-      label.textContent = `${s * 2 + 1}–${Math.min(s * 2 + 2, TOTAL_PAGES)} / ${TOTAL_PAGES}`;
-      bar.style.width = `${((s * 2 + 2) / TOTAL_PAGES) * 100}%`;
+      const first = s === 0 ? 1 : s * 2;
+      const last = Math.min(s * 2 + 1, TOTAL_PAGES);
+      label.textContent = first === last ? `${first} / ${TOTAL_PAGES}` : `${first}–${last} / ${TOTAL_PAGES}`;
+      bar.style.width = `${(last / TOTAL_PAGES) * 100}%`;
     }
     $("#prevBtn").disabled = isMobile() ? pos === 0 : s === 0;
     $("#nextBtn").disabled = isMobile() ? pos >= TOTAL_PAGES - 1 : s >= MAX_SPREAD;
@@ -969,7 +984,7 @@
   }
 
   function toggleSentence(el) {
-    const [d, i] = el.getAttribute("data-sent").split(":").map(Number);
+    const [d, i] = el.getAttribute("data-sent").split("-").map(Number);
     const arr = state.mark[d] || (state.mark[d] = []);
     const idx = arr.indexOf(i);
     if (idx >= 0) arr.splice(idx, 1); else arr.push(i);
@@ -1034,16 +1049,18 @@
     document.body.style.overflow = "hidden";
   }
   function doUnlock() {
+    const t = pendingTarget;
     state.unlocked = true; save();
-    closeModal(); paintHeader(); paintPanes();
+    closeModal(); paintHeader();
     toast("전체 미리보기가 열렸어요 (검수용)");
-    if (pendingTarget != null) { const t = pendingTarget; pendingTarget = null; setTimeout(() => jumpTo(t), 60); }
+    if (t != null) { paintPanes(); setTimeout(() => jumpTo(t), 40); } else { paintPanes(); }
   }
   function doTrial() {
+    const t = pendingTarget;
     state.unlocked = true; save();
     closeModal(); paintHeader();
     toast("7일 무료 체험이 시작되었어요 · 결제 없음 (프로토타입)");
-    if (pendingTarget != null) { const t = pendingTarget; pendingTarget = null; setTimeout(() => jumpTo(t), 60); }
+    if (t != null) { paintPanes(); setTimeout(() => jumpTo(t), 40); } else { paintPanes(); }
   }
   function closeModal() {
     $("#modal").classList.remove("open");
