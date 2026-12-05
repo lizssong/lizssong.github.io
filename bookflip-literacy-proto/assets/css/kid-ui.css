@@ -297,3 +297,6 @@ h1.page-title.sm{font-size:clamp(22px,2.4vw,29px)}
 @media (prefers-reduced-motion:reduce){
   .pen-ring path{stroke-dasharray:none;stroke-dashoffset:0;animation:none}
 }
+
+/* 작은 안내 (부모용 .tip 과 겹치지 않게) */
+.mark-bar .hint-soft{font-size:11px;color:var(--ink-3)}

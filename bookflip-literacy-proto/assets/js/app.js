@@ -713,7 +713,7 @@
       <div class="passage" data-passage="${d}" data-tool="${tool}">${paras}</div>
       <div class="mark-bar">
         <span class="counts"><b data-pen-count="${d}">${pen.length}</b> 동그라미 · <b data-mark-count="${d}">${marked.length}</b> 형광펜</span>
-        <span class="tip">다시 누르면 지워져요</span>
+        <span class="hint-soft">다시 누르면 지워져요</span>
       </div>
       <p class="read-tip">${esc(day.readTip)}</p>
       ${foot(idx, `${d}일차 · 읽기`)}
