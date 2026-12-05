@@ -25,7 +25,7 @@
     keys: {}, org: {}, summary: {},
     write: {}, writeCheck: {}, script: {}, checks: {},
     speechDone: {}, speech30: {}, fluency: {},
-    pen: {}, tool: "pen", flip: {}, chip: {}, stamp: {}
+    pen: {}, tool: "pen", flip: {}, chip: {}, stamp: {}, qStep: {}
   };
 
   function load() {
@@ -809,43 +809,54 @@
     </article>`;
   }
   /* ---------------- 독해 ---------------- */
+  function qCardHTML(day, d, i) {
+    const q = day.questions[i];
+    const pick = state.evidence[`${d}-q${i}`];
+    const correct = q.evidence.correct;
+    return `
+      <div class="q-card">
+        <div class="q-top"><span class="q-num">Q${i + 1}</span><span class="q-type">${esc(q.type)}</span></div>
+        <p class="q-text">${esc(q.q)}</p>
+        <div class="ev-pick">
+          <p class="ev-ask">🔎 근거 문장을 콕!</p>
+          <div class="ev-opts">
+            ${q.evidence.options.map((o, oi) => {
+              const sel = pick === oi;
+              const cls = sel ? (oi === correct ? "picked right" : "picked wrong") : (pick != null && oi === correct ? "hint-right" : "");
+              return `<button class="ev-opt ${cls}" type="button" data-ev-pick="${d}-${i}-${oi}">
+                <span class="ev-oi">${oi + 1}</span><span class="ev-txt">${esc(o)}</span>${sel ? BF_ILL.penRing() : ""}
+              </button>`;
+            }).join("")}
+          </div>
+          <p class="ev-fb">${pick == null ? "" : (pick === correct ? "✓ 맞아요, 이 문장이 근거예요!" : "✗ 다시 찾아봐요, 초록 표시를 봐요")}</p>
+        </div>
+        <textarea class="field" rows="2" data-field="q:${d}:${i}" placeholder="내 말로 답을 써 봐요" aria-label="Q${i + 1} 답 쓰기">${esc(state.q[`${d}-q${i}`] || "")}</textarea>
+        <div class="q-tools">
+          <button class="tool-btn" data-reveal="hint-${d}-${i}">힌트</button>
+          <button class="tool-btn" data-reveal="ans-${d}-${i}">예시 답안</button>
+        </div>
+        <div class="reveal" id="hint-${d}-${i}" hidden><b style="color:var(--accent)">힌트</b> ${esc(q.hint)}</div>
+        <div class="reveal" id="ans-${d}-${i}" hidden><b>예시 답안</b> ${esc(day.answers[i].model)}<br><span style="color:var(--ink-3)">${esc(day.answers[i].point)}</span></div>
+      </div>`;
+  }
+
   function renderQuestions(idx, d) {
     const day = D.days[d - 1];
     const st = dayStats(d);
+    const step = Math.min(day.questions.length - 1, Math.max(0, (state.qStep && state.qStep[d]) || 0));
+    const last = step === day.questions.length - 1;
     return `<article class="page page-questions" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
       <div class="kicker"><span class="k-ico">${KID_ICO.questions}</span>${d}일차 · 독해</div>
       <h1 class="page-title sm">근거를 찾아 콕!</h1>
-      <p class="page-sub">답이 되는 문장을 먼저 골라 보세요.</p>
-      ${day.questions.map((q, i) => {
-        const pick = state.evidence[`${d}-q${i}`];
-        const correct = q.evidence.correct;
-        return `
-        <div class="q-card">
-          <div class="q-top"><span class="q-num">Q${i + 1}</span><span class="q-type">${esc(q.type)}</span></div>
-          <p class="q-text">${esc(q.q)}</p>
-          <div class="ev-pick">
-            <p class="ev-ask">🔎 근거 문장을 콕!</p>
-            <div class="ev-opts">
-              ${q.evidence.options.map((o, oi) => {
-                const sel = pick === oi;
-                const cls = sel ? (oi === correct ? "picked right" : "picked wrong") : (pick != null && oi === correct ? "hint-right" : "");
-                return `<button class="ev-opt ${cls}" type="button" data-ev-pick="${d}-${i}-${oi}">
-                  <span class="ev-oi">${oi + 1}</span><span class="ev-txt">${esc(o)}</span>${sel ? BF_ILL.penRing() : ""}
-                </button>`;
-              }).join("")}
-            </div>
-            <p class="ev-fb">${pick == null ? "" : (pick === correct ? "✓ 맞아요, 이 문장이 근거예요!" : "✗ 다시 찾아봐요, 초록 표시를 봐요")}</p>
-          </div>
-          <textarea class="field" rows="2" data-field="q:${d}:${i}" placeholder="내 말로 답을 써 봐요" aria-label="Q${i + 1} 답 쓰기">${esc(state.q[`${d}-q${i}`] || "")}</textarea>
-          <div class="q-tools">
-            <button class="tool-btn" data-reveal="hint-${d}-${i}">힌트</button>
-            <button class="tool-btn" data-reveal="ans-${d}-${i}">예시 답안</button>
-          </div>
-          <div class="reveal" id="hint-${d}-${i}" hidden><b style="color:var(--accent)">힌트</b> ${esc(q.hint)}</div>
-          <div class="reveal" id="ans-${d}-${i}" hidden><b>예시 답안</b> ${esc(day.answers[i].model)}<br><span style="color:var(--ink-3)">${esc(day.answers[i].point)}</span></div>
-        </div>`;
-      }).join("")}
-
+      <div class="q-tabs" role="tablist" aria-label="문제 고르기">
+        ${day.questions.map((qq, i) => {
+          const ok = state.evidence[`${d}-q${i}`] === qq.evidence.correct;
+          return `<button class="qtab${i === step ? " on" : ""}${ok ? " done" : ""}" type="button" role="tab"
+            aria-selected="${i === step}" data-qtab="${d}:${i}">Q${i + 1}${ok ? " ✓" : ""}</button>`;
+        }).join("")}
+      </div>
+      <div class="q-body">${qCardHTML(day, d, step)}</div>
+      ${last ? `
       <div class="selfq-box">
         <p class="step-label">내 질문 하나 만들기</p>
         <div class="chips starter-chips">
@@ -855,8 +866,9 @@
           <textarea class="field" rows="2" data-field="selfq:${d}:q" placeholder="예: ${esc(day.selfq.sample)}" aria-label="내 질문">${esc(state.selfq[`${d}-q`] || "")}</textarea>
           <textarea class="field" rows="2" data-field="selfq:${d}:a" placeholder="그 질문의 내 답" aria-label="내 질문의 답">${esc(state.selfq[`${d}-a`] || "")}</textarea>
         </div>
-      </div>
-      <div class="page-foot" style="border-top-style:solid;border-top-color:var(--line-soft)">
+      </div>` : `
+      <button class="next-q" type="button" data-qnext="${d}:${step + 1}" style="background:${day.accent}">Q${step + 2} 풀러 가기 →</button>`}
+      <div class="page-foot">
         <span>근거 <b data-ev-count="${d}">${st.evOk}</b>/3 · 답 <b data-q-count="${d}">${st.qsOk}</b>/3</span>
         <span class="pagenum">${String(idx + 1).padStart(2, "0")} <span style="opacity:.45">/ ${TOTAL_PAGES}</span></span>
       </div>
@@ -1472,6 +1484,23 @@
       const putBtn = e.target.closest("[data-put]");
       if (putBtn) { putChip(putBtn); return; }
 
+      const qtab = e.target.closest("[data-qtab]");
+      if (qtab) {
+        const parts = qtab.getAttribute("data-qtab").split(":").map(Number);
+        state.qStep = state.qStep || {};
+        state.qStep[parts[0]] = parts[1]; save();
+        paintPanes();
+        return;
+      }
+      const qnext = e.target.closest("[data-qnext]");
+      if (qnext) {
+        const parts = qnext.getAttribute("data-qnext").split(":").map(Number);
+        state.qStep = state.qStep || {};
+        state.qStep[parts[0]] = parts[1]; save();
+        paintPanes();
+        return;
+      }
+
       const mascotBtn = e.target.closest("#mascotBtn");
       if (mascotBtn) { cheer(CHEERS[Math.floor(Math.random() * CHEERS.length)]); return; }
 
@@ -1537,6 +1566,10 @@
           const r = evPick.getBoundingClientRect();
           sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 7);
           cheer("여기가 바로 근거 문장이야! 잘 찾았어.");
+          const day2 = D.days[d - 1];
+          if (day2.questions.every((qq, k) => state.evidence[`${d}-q${k}`] === qq.evidence.correct)) {
+            stampOnce(d, "독해", "근거 세 개를 다 찾았어!");
+          }
         }
         const fb = $(".ev-fb", card);
         if (fb) fb.textContent = oi === q.evidence.correct ? "✓ 맞아요. 이 문장이 답의 근거예요." : "✗ 다시 찾아보세요. 정답 근거에 옅은 표시를 해 두었어요.";

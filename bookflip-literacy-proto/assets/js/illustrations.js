@@ -115,7 +115,7 @@
         <path d="M96 176 v-6" stroke="#3A6F4B" stroke-width="1.6"/>
         <path d="M78 178 v-5" stroke="#3A6F4B" stroke-width="1.4"/>
       </g>
-      ${fox({ x: 238, y: 96, s: 0.7, eyes: "open" })}
+      ${fox({ x: 238, y: 84, s: 0.66, eyes: "open" })}
       <g fill="#FFFFFF" opacity=".9">
         <path d="M150 88 q4 -8 8 0 q6 -2 4 4 q-6 3 -12 0 q-4 -2 0 -4" />
       </g>`;
@@ -337,29 +337,37 @@
     return `<defs>
         ${grain("cover")}
         <linearGradient id="cvG" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#2E6A5F"/><stop offset="1" stop-color="#173B37"/>
+          <stop offset="0" stop-color="#FFF9EC"/><stop offset="1" stop-color="#F6E7CB"/>
         </linearGradient>
       </defs>
       <rect width="360" height="220" fill="url(#cvG)"/>
-      <g opacity=".22" fill="none" stroke="#F2D48D" stroke-width="1.2">
-        <circle cx="60" cy="40" r="26"/><circle cx="316" cy="60" r="34"/><circle cx="300" cy="190" r="22"/>
+      <g opacity=".5" fill="#C8A24A">
+        <circle cx="46" cy="42" r="2.6"/><circle cx="318" cy="52" r="2"/><circle cx="300" cy="186" r="2.4"/>
+        <circle cx="58" cy="176" r="1.8"/>
       </g>
-      <g transform="translate(52 66)">
-        <path d="M0 20 Q42 -4 84 20 L84 96 Q42 74 0 96 Z" fill="#FFF6E6"/>
-        <path d="M96 20 Q138 -4 180 20 L180 96 Q138 74 96 96 Z" fill="#F7EEDC"/>
-        <path d="M84 20 L96 20 L96 96 L84 96 Z" fill="#E4D6BC"/>
-        <g stroke="#CFC3A7" stroke-width="2" stroke-linecap="round" opacity=".7">
-          <path d="M12 38 h58"/><path d="M12 50 h58"/><path d="M12 62 h40"/>
-          <path d="M108 38 h58"/><path d="M108 50 h58"/><path d="M108 62 h44"/>
+      <path d="M0 168 C60 156 120 170 180 168 C250 166 300 154 360 166 L360 220 L0 220 Z" fill="#EADFC8" opacity=".8"/>
+      <g transform="translate(38 58)">
+        <path d="M0 26 Q52 -2 104 26 L104 112 Q52 86 0 112 Z" fill="#FFFFFF" stroke="#E0D3B8" stroke-width="2"/>
+        <path d="M116 26 Q168 -2 220 26 L220 112 Q168 86 116 112 Z" fill="#FFFCF4" stroke="#E0D3B8" stroke-width="2"/>
+        <path d="M104 26 L116 26 L116 112 L104 112 Z" fill="#E7DAC0"/>
+        <g stroke="#D9CDB4" stroke-width="2.6" stroke-linecap="round" opacity=".85">
+          <path d="M14 48 h74"/><path d="M14 62 h74"/><path d="M14 76 h58"/><path d="M14 90 h68"/>
+          <path d="M130 48 h74"/><path d="M130 62 h74"/><path d="M130 76 h58"/><path d="M130 90 h68"/>
         </g>
         <g fill="#E8C24B">
-          <path d="M46 74 l3 7 l8 1 l-6 5 l2 8 l-7 -4 l-7 4 l2 -8 l-6 -5 l8 -1 Z"/>
-          <path d="M140 72 l2.6 6 l7 .9 l-5 4.4 l1.7 7 l-6.3 -3.6 l-6.3 3.6 l1.7 -7 l-5 -4.4 l7 -.9 Z" opacity=".85"/>
+          <path d="M46 96 l3 7 l8 1 l-6 5 l2 8 l-7 -4 l-7 4 l2 -8 l-6 -5 l8 -1 Z"/>
+          <path d="M168 92 l2.6 6 l7 .9 l-5 4.4 l1.7 7 l-6.3 -3.6 l-6.3 3.6 l1.7 -7 l-5 -4.4 l7 -.9 Z" opacity=".85"/>
+          <path d="M196 100 l2 4.6 l5.4 .7 l-3.8 3.3 l1.3 5.4 l-4.9 -2.8 l-4.9 2.8 l1.3 -5.4 l-3.8 -3.3 l5.4 -.7 Z" opacity=".6"/>
+        </g>
+        <g>
+          <path d="M64 30 v-14" stroke="#8C6A3C" stroke-width="3" stroke-linecap="round"/>
+          <path d="M64 16 l12 6 l-12 6 Z" fill="#EF7B45"/>
         </g>
       </g>
-      ${fox({ x: 122, y: 130, s: 0.62, eyes: "wink" })}
-      <g fill="#F2D48D" opacity=".9">
-        <circle cx="286" cy="150" r="3"/><circle cx="300" cy="132" r="2.2"/><circle cx="60" cy="176" r="2.4"/>
+      ${fox({ x: 128, y: 108, s: 0.86, eyes: "wink" })}
+      <g transform="translate(272 150) rotate(18)">
+        <rect x="0" y="0" width="8" height="46" rx="2" fill="#4E9B87"/>
+        <path d="M0 0 l4 -9 l4 9 Z" fill="#F2D48D"/>
       </g>`;
   }
 
