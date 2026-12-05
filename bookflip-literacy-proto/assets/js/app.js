@@ -381,7 +381,7 @@
     const st = dayStats(d);
     return `<article class="page" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
       <div class="kicker"><span class="dot"></span>${d}일차 · 독해 3문제</div>
-      <h1 class="page-title" style="margin-bottom:2px">답을 찾은 문장에<br>먼저 밑줄을 그어요</h1>
+      <h1 class="page-title" style="margin-bottom:2px;font-size:clamp(20px,2vw,25px)">답을 찾은 문장에<br>먼저 밑줄을 그어요</h1>
       <p class="page-sub">근거를 찾은 뒤 쓰는 것이 독해의 핵심입니다. 다 쓴 뒤 <b>자가 점검</b>을 눌러 보세요.</p>
       ${day.questions.map((q, i) => `
         <div class="q-card">
