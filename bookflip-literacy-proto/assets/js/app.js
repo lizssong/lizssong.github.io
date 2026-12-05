@@ -165,7 +165,7 @@
         <div class="cover-mid">
           <div class="cover-day">5-DAY LITERACY WORKBOOK</div>
           <h1>읽고, 묻고, 쓰고, 말하는<br><span>생각이 자라는 5일</span></h1>
-          <p>하루 25분, 한 장씩 넘기면 문해력 루틴이 됩니다.<br>지문 읽기부터 1분 발표까지 한 권에 담았어요.</p>
+          <p>하루 25분, 한 장씩 넘기면 문해력 루틴이 됩니다. 지문 읽기부터 1분 발표까지 한 권에 담았어요.</p>
           <div class="cover-meta">
             <span>초2 · 탐구형</span><span>5일 × 7쪽</span><span>1일차 무료</span><span>인쇄 가능</span>
           </div>
@@ -300,8 +300,9 @@
         </div>
         <div class="day-quote">
           <span class="q-label">오늘의 한 문장</span>
-          <p>“${esc(day.quote)}”</p>
+          <p>${esc(day.quote)}</p>
         </div>
+        <div class="day-art" aria-hidden="true">${day.art || ""}</div>
         <div class="day-steps">
           ${[["읽기", "5분"], ["단어", "3분"], ["독해", "7분"], ["작문", "7분"], ["발표", "5분"]]
             .map(([a, b]) => `<div class="mini-step"><b>${a}</b><i>${b}</i></div>`).join("")}
