@@ -225,8 +225,13 @@
       <div class="opt-grid cols-2" role="group" aria-label="관심 분야 선택">
         ${D.interests.map((x) => `
           <button class="opt" data-interest="${x.id}" aria-pressed="${state.interest === x.id}">
-            <span class="t">${x.emoji} ${esc(x.label)}</span><span class="s">${x.id === "science" ? "이번 샘플 코스" : "다음 코스에서 열려요"}</span>
+            <span class="t">${x.emoji} ${esc(x.label)}</span><span class="s">${x.id === "science" ? "이번 코스" : "준비 중"}</span>
           </button>`).join("")}
+      </div>
+
+      <div style="display:flex;gap:8px;margin:0 0 12px">
+        <button class="btn" data-goto="3" ${state.interest ? "" : "disabled"}>5일 코스 보기 →</button>
+        <button class="btn ghost" data-goto="4">바로 1일차</button>
       </div>
 
       <div class="summary" data-summary>
@@ -234,10 +239,6 @@
           ? `<b>${esc(g.label)} · ${esc(it.label)}</b> 코스를 준비했어요. 이번 샘플은 <b>초2 · 탐구형</b> 5일 내용으로 열립니다.`
           : `<b>${esc(g.label)}</b> 선택됨. 관심 분야를 고르면 코스가 완성돼요.`}
         <div style="margin-top:6px;color:var(--ink-3);font-size:11px">샘플 콘텐츠는 '초2 · 탐구형'으로 고정되어 있습니다. 다른 조합은 정식 버전에서 제공됩니다.</div>
-      </div>
-      <div style="display:flex;gap:8px;margin-top:12px">
-        <button class="btn" data-goto="3" ${state.interest ? "" : "disabled"}>5일 코스 보기 →</button>
-        <button class="btn ghost" data-goto="4">바로 1일차</button>
       </div>
       ${foot(idx, "맞춤 설정")}
     </article>`;
