@@ -24,7 +24,8 @@
     mark: {}, guess: {}, words: {}, q: {}, evidence: {}, selfq: {},
     keys: {}, org: {}, summary: {},
     write: {}, writeCheck: {}, script: {}, checks: {},
-    speechDone: {}, speech30: {}, fluency: {}
+    speechDone: {}, speech30: {}, fluency: {},
+    pen: {}, tool: "pen", flip: {}, chip: {}, stamp: {}
   };
 
   function load() {
@@ -64,7 +65,7 @@
 
   const OPENER = (d) => FRONT_PAGES + (d - 1) * DAY_PAGES;
   const TOTAL_PAGES = pages.length;
-  const MAX_SPREAD = Math.ceil((TOTAL_PAGES - 1) / 2);
+  const MAX_SPREAD = Math.floor((TOTAL_PAGES - 1) / 2);
 
   /* ---------------- 별 계산 ---------------- */
   const STAR_KINDS = ["읽기", "음독", "단어", "독해", "정리", "작문", "발표"];
@@ -81,6 +82,7 @@
   function dayStats(d) {
     const day = D.days[d - 1];
     const marked = (state.mark[d] || []).length;
+    const circled = (state.pen[d] || []).length;
     const flu = state.fluency[d] || [];
     const guesses = day.words.filter((_, i) => (state.guess[`${d}-w${i}`] || "").trim().length > 0).length;
     const wordsOk = day.words.filter((_, i) => (state.words[`${d}-w${i}`] || "").trim()).length;
@@ -90,17 +92,19 @@
     const orgOk = day.organizer.rows.filter((_, i) => (state.org[`${d}-o${i}`] || "").trim()).length;
     const sumLen = (state.summary[d] || "").trim().length;
     const winRows = day.write.rows.filter((_, i) => (state.write[`${d}-r${i}`] || "").trim()).length;
+    const sChip = day.words.filter((w, i) => (state.chip[`${d}-${i}`] || "") === w.word).length;
     const flags = [
-      marked > 0,
+      marked > 0 || circled > 0,
       flu.length >= 3,
-      wordsOk === day.words.length && guesses === day.words.length,
+      sChip === day.words.length,
       qsOk === 3 && evOk === 3,
       keys.length === 3 && orgOk === day.organizer.rows.length && sumLen >= 10,
       winRows === 3,
       !!state.speechDone[d]
     ];
     return {
-      marked, flu: flu.length, wordsOk, guesses, qsOk, evOk, keys: keys.length, orgOk, sumLen, winRows,
+      marked, circled, flipped: day.words.filter((_, i) => state.flip[`${d}-${i}`]).length, chipsOk: sChip,
+      flu: flu.length, wordsOk, guesses, qsOk, evOk, keys: keys.length, orgOk, sumLen, winRows,
       speech: !!state.speechDone[d], speech30: !!state.speech30[d],
       flags, stars: flags.filter(Boolean).length
     };
@@ -197,6 +201,8 @@
       state.speechDone[d] = true; save();
       burstConfetti();
       toast("60초 발표 완료! 별을 하나 받았어요 ★");
+      cheer("우와, 1분을 꽉 채웠어! 진짜 발표했네.");
+      stampOnce(d, "발표", "멋진 발표였어!");
     }
     refreshStars();
     paintTimerButtons();
@@ -324,28 +330,179 @@
     ).join("");
   }
 
+  /* ---------------- 마스코트 · 도장 · 손맛 ---------------- */
+  const MASCOT_LINES = {
+    opener: "오늘 주제, 재미있겠다!",
+    read: "낱말을 콕! 파란 동그라미를 그려 봐.",
+    fluency: "숨 고르고, 소리 내어 세 번!",
+    words: "카드를 톡 뒤집으면 뜻이 짠!",
+    questions: "근거 문장을 먼저 찾아봐.",
+    organize: "핵심 문장 3개만 골라 봐.",
+    write: "네 이야기로 세 문장, 천천히.",
+    speech: "1분 동안, 크게 말해 봐!"
+  };
+  const CHEERS = [
+    "한 장 더 넘겨 볼까?",
+    "틀려도 괜찮아. 다시 하면 돼!",
+    "네 생각을 들려줘.",
+    "여기까지 온 것만으로도 잘했어.",
+    "손으로 하면 더 오래 기억해."
+  ];
+  let mascotTimer = null;
+  function cheer(msg, ms) {
+    const b = $("#mascotBubble");
+    if (!b) return;
+    b.textContent = msg;
+    b.classList.add("show");
+    clearTimeout(mascotTimer);
+    mascotTimer = setTimeout(() => b.classList.remove("show"), ms || 4400);
+  }
+  function paintMascot(pageObj) {
+    const box = $("#mascot");
+    if (!box) return;
+    const line = pageObj && MASCOT_LINES[pageObj.type];
+    box.classList.toggle("on", !!line);
+    if (line) cheer(line, 3600);
+  }
+  function sparkleAt(x, y, n) {
+    for (let i = 0; i < (n || 10); i++) {
+      const s = document.createElement("span");
+      s.className = "spark";
+      const a = Math.random() * Math.PI * 2, r = 16 + Math.random() * 34;
+      s.style.left = x + "px";
+      s.style.top = y + "px";
+      s.style.setProperty("--dx", Math.cos(a) * r + "px");
+      s.style.setProperty("--dy", Math.sin(a) * r + "px");
+      s.style.animationDelay = Math.random() * 0.1 + "s";
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 950);
+    }
+  }
+  function stampOnce(d, kind, msg) {
+    const key = `${d}-${kind}`;
+    if (state.stamp[key]) return false;
+    state.stamp[key] = true; save();
+    const target = $("#sheetRight .page") || $("#sheetLeft .page");
+    if (target) {
+      const el = document.createElement("div");
+      el.className = "page-stamp pop";
+      el.innerHTML = `<span class="ps-star">★</span><b>참 잘했어요</b><i>${esc(kind)}</i>`;
+      target.appendChild(el);
+      setTimeout(() => el.classList.remove("pop"), 820);
+      setTimeout(() => el.remove(), 4200);
+    }
+    burstConfetti();
+    if (msg) cheer(msg, 4600);
+    refreshStars();
+    return true;
+  }
+  function setTool(tool) {
+    state.tool = tool; save();
+    $$(".ptool").forEach((b) => {
+      const on = b.getAttribute("data-tool") === tool;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    $$("[data-passage]").forEach((p) => p.setAttribute("data-tool", tool));
+    const hint = $("[data-tool-hint]");
+    if (hint) hint.textContent = TOOL_HINT[tool];
+  }
+  function togglePen(el, d) {
+    const key = el.getAttribute("data-w").split(":")[1];
+    const arr = state.pen[d] || (state.pen[d] = []);
+    const at = arr.indexOf(key);
+    const tap = el.querySelector(".tap-hint");
+    if (tap) tap.remove();
+    if (at >= 0) {
+      arr.splice(at, 1);
+      el.classList.remove("circl");
+      const s = el.querySelector(".pen-ring");
+      if (s) s.remove();
+      cheer("지웠어요. 다른 낱말에도 그려 볼까요?");
+    } else {
+      arr.push(key);
+      el.classList.add("circl");
+      el.insertAdjacentHTML("beforeend", BF_ILL.penRing());
+      if (arr.length === 1) cheer("쓱! 파란 동그라미가 그려졌어요.");
+    }
+    save();
+    updateCounts(d);
+    if (arr.length >= 3) stampOnce(d, "읽기", "파란 낱말을 세 개나 찾았어!");
+  }
+  function toggleFlip(btn) {
+    const parts = btn.getAttribute("data-flip").split(":").map(Number);
+    const key = `${parts[0]}-${parts[1]}`;
+    const on = !state.flip[key];
+    state.flip[key] = on; save();
+    btn.classList.toggle("flipped", on);
+    if (on) {
+      const b = btn.getBoundingClientRect();
+      sparkleAt(b.left + b.width / 2, b.top + b.height / 2, 6);
+      cheer("뜻이 짠! 하고 나타났지?");
+    }
+    updateCounts(parts[0]);
+  }
+  function putChip(btn) {
+    const parts = btn.getAttribute("data-put").split(":").map(Number);
+    const d = parts[0], i = parts[1];
+    const word = btn.getAttribute("data-word");
+    const day = D.days[d - 1];
+    const target = day.words[i];
+    const blank = document.querySelector(`[data-blank="${d}:${i}"]`);
+    if (!blank || !target) return;
+    const fb = document.querySelector(`[data-chip-fb="${d}:${i}"]`);
+    if (word !== target.word) {
+      btn.classList.add("wrong");
+      setTimeout(() => btn.classList.remove("wrong"), 520);
+      if (fb) { fb.textContent = "음, 다시 볼까요? 단서를 한 번 더 읽어 봐요."; fb.className = "chip-fb bad"; }
+      cheer("아니야, 괜찮아! 단서를 다시 읽어 보자.");
+      return;
+    }
+    const a = btn.getBoundingClientRect(), b = blank.getBoundingClientRect();
+    const ghost = btn.cloneNode(true);
+    ghost.className = "wchip ghost";
+    ghost.style.cssText = `position:fixed;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;margin:0;z-index:9999;pointer-events:none;display:grid;place-items:center`;
+    document.body.appendChild(ghost);
+    requestAnimationFrame(() => {
+      ghost.style.transition = "transform .42s cubic-bezier(.34,1.3,.64,1), opacity .42s";
+      ghost.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(.72)`;
+    });
+    btn.classList.add("used");
+    setTimeout(() => {
+      ghost.remove();
+      blank.textContent = word;
+      blank.classList.add("solved");
+      state.chip[`${d}-${i}`] = word; save();
+      if (fb) { fb.textContent = "딱 맞았어요! 문장이 완성됐어요 ✨"; fb.className = "chip-fb good"; }
+      blank.classList.remove("drop");
+      void blank.offsetWidth;
+      blank.classList.add("drop");
+      const r = blank.getBoundingClientRect();
+      sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 9);
+      updateCounts(d);
+      const all = day.words.every((w, k) => (state.chip[`${d}-${k}`] || "") === w.word);
+      if (all) stampOnce(d, "낱말", "낱말 두 개를 다 끼워 넣었어!");
+      else cheer("딱! 맞았어. 이제 이 낱말은 내 거야.");
+    }, 430);
+  }
+
   /* ---------------- 표지 ---------------- */
   function renderCover(idx) {
     return `<article class="page page-cover" style="min-height:100%">
       <div class="cover">
         <div class="cover-top">
-          <div>
-            <div class="cover-brand">${D.brand.en}</div>
-            <div style="font-size:13px;font-weight:800;margin-top:4px;letter-spacing:-.02em">${D.brand.ko}</div>
-          </div>
-          <div class="cover-badge">PROTOTYPE · 무료 체험판</div>
+          <div class="cover-brand">${D.brand.en}</div>
+          <div class="cover-badge">5일 체험판</div>
         </div>
+        ${BF_ILL.scene("cover", "illo-cover")}
         <div class="cover-mid">
-          <div class="cover-day">5-DAY LITERACY WORKBOOK</div>
-          <h1>읽고, 소리 내고, 묻고,<br><span>생각이 자라는 5일</span></h1>
-          <p>하루 25분, 한 장씩 넘기면 문해력 루틴이 됩니다. 7단계 활동은 실제 실험 연구에서 효과가 확인된 방법으로 짰어요.</p>
-          <div class="cover-meta">
-            <span>초2 · 탐구형</span><span>5일 × 9쪽</span><span>음독 3회</span><span>근거 기반</span>
-          </div>
+          <div class="cover-day">5 DAYS · 하루 25분</div>
+          <h1>한 장씩 넘기면<br><span>생각이 자라요</span></h1>
+          <p>동그라미를 쓱 그리고, 카드를 톡 뒤집고,<br>낱말을 콕 끼워 넣어요.</p>
         </div>
         <div class="cover-bottom">
-          <button class="cover-cta" data-goto="2">1일차 무료로 시작하기 →</button>
-          <div class="cover-free">카드 등록 없이<br>1일차 전체를 먼저 볼 수 있어요</div>
+          <button class="cover-cta" data-goto="2">1일차 무료로 시작 <span>→</span></button>
+          <div class="cover-free">카드 등록 없이<br>1일차 전체를 볼 수 있어요</div>
         </div>
       </div>
     </article>`;
@@ -472,66 +629,76 @@
   }
 
   /* ---------------- 1일차 표지 ---------------- */
+  const KID_ICO = { opener: "✨", read: "📖", fluency: "🎤", words: "🔤", questions: "🔎", organize: "🧩", write: "✏️", speech: "🎉", parent: "👩‍👦" };
+
+  function starDots(d) {
+    const st = dayStats(d);
+    return `<div class="star-dots" aria-label="별 ${st.stars}개 / 7개">` +
+      STAR_KINDS.map((k, i) => `<span class="sdot${st.flags[i] ? " on" : ""}" data-sdot="${d}-${i}" title="${k}">${st.flags[i] ? "★" : "☆"}</span>`).join("") +
+      `</div>`;
+  }
+
   function renderOpener(idx, d) {
     const day = D.days[d - 1];
     const locked = d > 1 && !state.unlocked;
-    return `<article class="page" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
-      <div class="kicker"><span class="dot"></span>${d}일차 · ${esc(day.tag)}</div>
-      <div class="day-open">
-        <div class="day-hero">
-          <div class="day-num">${String(d).padStart(2, "0")}</div>
-          <div class="day-hero-text">
-            <span class="tag">${locked ? "🔒 구독 코스" : "오늘의 주제"}</span>
-            <h1>${esc(day.topic)}</h1>
-          </div>
-        </div>
-        <p class="day-goal">${esc(day.goal)}</p>
-        ${starRow(d)}
-        <div class="note" style="margin-bottom:10px">
-          <b>읽기 팁</b> ${esc(day.readTip)}
-        </div>
-        <div class="day-quote">
-          <span class="q-label">오늘의 한 문장</span>
-          <p>${esc(day.quote)}</p>
-        </div>
-        <div class="day-art" aria-hidden="true">${day.art || ""}</div>
-        <div class="day-steps">
-          ${D.routine.map((r) => `<div class="mini-step"><b>${esc(r.step)}</b><i>${esc(r.min)}</i></div>`).join("")}
-        </div>
-        <div style="display:flex;gap:8px;margin-top:14px">
-          <button class="btn accent" style="background:${day.accent}" data-goto="${idx + 1}">${locked ? "미리보기로 열기" : "읽기 시작"} →</button>
-          ${d < 5 ? `<button class="btn ghost" data-goto="${OPENER(d + 1)}">다음 날</button>` : ""}
-        </div>
+    return `<article class="page page-opener" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
+      ${BF_ILL.scene(d, "illo-hero")}
+      <div class="kicker"><span class="k-ico">${KID_ICO.opener}</span>${d}일차 · ${esc(day.tag)}</div>
+      <h1 class="opener-title">${esc(day.topic)}</h1>
+      <p class="opener-lead">${esc(day.lead || day.goal)}</p>
+      ${starDots(d)}
+      <button class="big-start" type="button" style="background:${day.accent}" data-goto="${idx + 1}">
+        ${locked ? "미리보기로 열기" : "시작하기"} <span>→</span>
+      </button>
+      <div class="opener-foot">
+        <span class="of-left">9쪽 · 25분</span>
+        ${d < 5 ? `<button class="link-next" type="button" data-goto="${OPENER(d + 1)}">${d + 1}일차 ›</button>` : `<button class="link-next" type="button" data-goto="50">칭찬 카드 ›</button>`}
       </div>
       ${foot(idx, `${d}일차 표지`)}
     </article>`;
   }
 
   /* ---------------- 읽기 ---------------- */
+  const TOOL_HINT = {
+    pen: "낱말을 콕 누르면 파란 동그라미가 쓱!",
+    marker: "문장을 누르면 노란 형광펜이 칠해져요"
+  };
+
   function renderRead(idx, d) {
     const day = D.days[d - 1];
     const marked = state.mark[d] || [];
+    const pen = state.pen[d] || [];
+    const tool = state.tool || "pen";
     let sIdx = 0;
-    const paras = day.passage.map((p, pi) => {
+    const paras = day.passage.map((p) => {
       const sentences = p.match(/[^.!?]+[.!?]?/g) || [p];
-      return `<p>${sentences.map((s) => {
-        const i = sIdx++;
-        return `<span class="sent ${marked.includes(i) ? "marked" : ""}" data-sent="${d}-${i}" data-pi="${pi}" role="button" tabindex="0" aria-label="문장 형광펜">${esc(s)}</span>`;
-      }).join("")}</p>`;
+      const inner = sentences.map((s) => {
+        const si = sIdx++;
+        let wi = 0;
+        const t = s.split(/(\s+)/).map((tok) => {
+          if (!tok.trim()) return tok;
+          const k = `${si}-${wi++}`;
+          const on = pen.includes(k);
+          const hint = (!pen.length && !marked.length && k === "0-0") ? `<span class="tap-hint" aria-hidden="true">여기 콕!</span>` : "";
+          return `<span class="wd${on ? " circl" : ""}" data-w="${d}:${k}" role="button" tabindex="0" aria-label="낱말 동그라미">${esc(tok)}${on ? BF_ILL.penRing() : ""}${hint}</span>`;
+        }).join("");
+        return `<span class="sent${marked.includes(si) ? " marked" : ""}" data-sent="${d}-${si}">${t}</span>`;
+      }).join("");
+      return `<p>${inner}</p>`;
     }).join("");
-    return `<article class="page" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
-      <div class="kicker"><span class="dot"></span>${d}일차 · 읽기</div>
-      <h1 class="page-title" style="font-size:clamp(20px,2.2vw,26px)">${esc(day.topic)}</h1>
-      <p class="page-sub" style="margin-bottom:8px">중요한 문장은 <b>손가락으로 눌러</b> 형광펜을 칠하고, <b>끊어 읽을 곳</b>을 찾아 보세요.</p>
-      <div class="chunk-hint">
-        <span class="chunk-label">끊어 읽기 예</span>
-        <p>${chunkHTML(day.fluency.chunks[0])}</p>
+    return `<article class="page page-read" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
+      <div class="kicker"><span class="k-ico">${KID_ICO.read}</span>${d}일차 · 읽기</div>
+      <div class="pen-tools" data-tool-wrap="${d}" data-tool="${tool}">
+        <button class="ptool${tool === "pen" ? " on" : ""}" type="button" data-tool="pen" aria-pressed="${tool === "pen"}"><span class="pt-ico">✏️</span>파란 동그라미</button>
+        <button class="ptool${tool === "marker" ? " on" : ""}" type="button" data-tool="marker" aria-pressed="${tool === "marker"}"><span class="pt-ico">🖍</span>형광펜</button>
       </div>
-      <div class="passage">${paras}</div>
+      <p class="ptool-hint" data-tool-hint>${TOOL_HINT[tool]}</p>
+      <div class="passage" data-passage="${d}" data-tool="${tool}">${paras}</div>
       <div class="mark-bar">
-        <span>형광펜 <b data-mark-count="${d}">${marked.length}</b>문장</span>
-        <span style="color:var(--ink-3)">다시 누르면 지워져요</span>
+        <span class="counts"><b data-pen-count="${d}">${pen.length}</b> 동그라미 · <b data-mark-count="${d}">${marked.length}</b> 형광펜</span>
+        <span class="tip">다시 누르면 지워져요</span>
       </div>
+      <p class="read-tip">${esc(day.readTip)}</p>
       ${foot(idx, `${d}일차 · 읽기`)}
     </article>`;
   }
@@ -541,115 +708,114 @@
     const day = D.days[d - 1];
     const rows = state.fluency[d] || [];
     const words = eojeolCount(day.fluency.text);
-    return `<article class="page" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
-      <div class="kicker"><span class="dot"></span>${d}일차 · 소리 내어 읽기</div>
-      <h1 class="page-title" style="font-size:clamp(19px,2.1vw,25px)">3번 읽고<br>빨라진 나를 봐요</h1>
-      <p class="page-sub" style="margin-bottom:8px">속도보다 <b>정확도</b>가 먼저예요. 틀린 낱말을 고쳐 읽은 뒤 시간을 재세요.</p>
-      ${evChips(D.pageEvidence.fluency)}
-
-      <div class="flow-card">
-        <p class="step-label">1. 시범 듣기 <span class="step-sub">부모님이 먼저 읽어 주면 더 좋아요</span></p>
-        <div class="fs-btns">
-          <button class="btn small accent" style="background:${day.accent}" data-tts-full="${d}">🔊 따라 읽기</button>
-          <button class="btn small ghost" data-tts-full="${d}" data-slow="1">🐢 천천히</button>
-        </div>
-      </div>
-
-      <div class="flow-card">
-        <p class="step-label">2. 끊어 읽기 <span class="step-sub">빗금(/)에서 한 박자</span></p>
-        <div class="chunk-lines">
-          ${day.fluency.chunks.map((c, i) => `
-            <p class="chunk-line">
-              <button class="chunk-play" type="button" data-tts-chunk="${d}-${i}" aria-label="이 문장 듣기">🔊</button>
-              <span>${chunkHTML(c)}</span>
-            </p>`).join("")}
-        </div>
-        <p class="fs-guide">${esc(day.fluency.guide)}</p>
-      </div>
-
-      <div class="flow-card">
-        <p class="step-label">3. 오늘의 지문 <span class="step-sub">${words}어절</span></p>
-        <p class="fs-text">${esc(day.fluency.text)}</p>
-        <div class="fs-stopwatch">
-          <div class="fs-time" data-fs-time>0.0초</div>
-          <div class="fs-ctrl">
-            <button class="btn small" data-fs="start" data-day="${d}">재기 시작</button>
-            <button class="btn small ghost" data-fs="stop" disabled>다 읽었어요</button>
+    return `<article class="page page-fluency" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
+      <div class="kicker"><span class="k-ico">${KID_ICO.fluency}</span>${d}일차 · 소리 내어 읽기</div>
+      <h1 class="page-title sm">3번 읽고<br>빨라진 나를 봐요</h1>
+      <div class="try-step">
+        <span class="ts-num">1</span>
+        <div class="ts-body">
+          <b>먼저 듣기</b>
+          <div class="fs-btns">
+            <button class="btn small accent" style="background:${day.accent}" data-tts-full="${d}">🔊 들려줘</button>
+            <button class="btn small ghost" data-tts-full="${d}" data-slow="1">🐢 천천히</button>
           </div>
         </div>
-        <div class="fs-save">
-          <label>잘못 읽은 낱말 <input class="field fs-num" type="number" min="0" max="${words}" value="0" data-fs-errors> 개</label>
-          <button class="btn small accent" style="background:${day.accent}" data-fs="save" disabled>이번 기록 저장</button>
+      </div>
+      <div class="try-step">
+        <span class="ts-num">2</span>
+        <div class="ts-body">
+          <b>끊어 읽기 <i>빗금(/)에서 한 박자</i></b>
+          <div class="chunk-lines">
+            ${day.fluency.chunks.map((c, i) => `
+              <p class="chunk-line">
+                <button class="chunk-play" type="button" data-tts-chunk="${d}-${i}" aria-label="이 문장 듣기">🔊</button>
+                <span>${chunkHTML(c)}</span>
+              </p>`).join("")}
+          </div>
         </div>
-        <table class="fs-table">
-          <thead><tr><th>회차</th><th>걸린 시간</th><th>분당 어절</th><th>정확도</th></tr></thead>
-          <tbody data-fs-body="${d}">${[0, 1, 2].map((i) => {
-            const a = rows[i];
-            if (!a) return `<tr class="fs-empty"><td>${i + 1}차</td><td colspan="3">아직 기록이 없어요</td></tr>`;
-            const s = fluStats(day, a);
-            return `<tr><td>${i + 1}차</td><td>${a.sec.toFixed(1)}초</td><td>${s.wpm}어절</td><td>${s.acc}%</td></tr>`;
-          }).join("")}</tbody>
-        </table>
-        <p class="fs-guide">3번의 기록이 쌓이면 <b>별 1개</b>를 받아요. 학년별 기준표 대신 <b>1차보다 3차가 나아졌는지</b>만 봅니다.</p>
+      </div>
+      <div class="try-step">
+        <span class="ts-num">3</span>
+        <div class="ts-body">
+          <b>시간 재기 <i>${words}어절</i></b>
+          <p class="fs-text">${esc(day.fluency.text)}</p>
+          <div class="fs-stopwatch">
+            <div class="fs-time" data-fs-time>0.0초</div>
+            <div class="fs-ctrl">
+              <button class="btn small" data-fs="start" data-day="${d}">재기 시작</button>
+              <button class="btn small ghost" data-fs="stop" disabled>다 읽었어요</button>
+            </div>
+          </div>
+          <div class="fs-save">
+            <label>잘못 읽은 낱말 <input class="field fs-num" type="number" min="0" max="${words}" value="0" data-fs-errors> 개</label>
+            <button class="btn small accent" style="background:${day.accent}" data-fs="save" disabled>저장</button>
+          </div>
+          <table class="fs-table">
+            <thead><tr><th>회차</th><th>시간</th><th>분당 어절</th><th>정확도</th></tr></thead>
+            <tbody data-fs-body="${d}">${[0, 1, 2].map((i) => {
+              const a = rows[i];
+              if (!a) return `<tr class="fs-empty"><td>${i + 1}차</td><td colspan="3">아직 없어요</td></tr>`;
+              const s = fluStats(day, a);
+              return `<tr><td>${i + 1}차</td><td>${a.sec.toFixed(1)}초</td><td>${s.wpm}어절</td><td>${s.acc}%</td></tr>`;
+            }).join("")}</tbody>
+          </table>
+        </div>
       </div>
       ${foot(idx, `${d}일차 · 음독`)}
     </article>`;
   }
 
   /* ---------------- 핵심 단어 ---------------- */
+  function wordCard(w, d, i) {
+    const flipped = !!state.flip[`${d}-${i}`];
+    const answer = state.chip[`${d}-${i}`] || "";
+    const solved = answer === w.word;
+    const chips = (w.chips && w.chips.length ? w.chips : [w.word]).slice();
+    const parts = w.example.split(/\(\s*\)/);
+    const before = parts[0] || "";
+    const after = parts.slice(1).join("");
+    return `<div class="word-block">
+      <div class="flip-wrap">
+        <button class="flip-card${flipped ? " flipped" : ""}" type="button" data-flip="${d}:${i}" aria-label="${esc(w.word)} 뜻 카드 뒤집기">
+          <span class="fc-face fc-front">
+            <span class="fc-tag">${esc(w.clueType)}</span>
+            <span class="fc-word">${esc(w.word)}</span>
+            <span class="fc-clue">${esc(w.clue)}</span>
+            <span class="fc-tip">톡 눌러 뜻 보기 ↻</span>
+          </span>
+          <span class="fc-face fc-back">
+            <span class="fc-tag back">뜻</span>
+            <span class="fc-mean">${esc(w.mean)}</span>
+            <span class="fc-tip">한 번 더 누르면 접혀요</span>
+          </span>
+        </button>
+      </div>
+      <p class="blank-sent">${esc(before)}<span class="blank${solved ? " solved" : ""}" data-blank="${d}:${i}">${solved ? esc(w.word) : "&nbsp;"}</span>${esc(after)}</p>
+      <div class="word-chips" data-chips="${d}:${i}">
+        ${chips.map((c) => `<button class="wchip${solved && c === w.word ? " used" : ""}" type="button" data-put="${d}:${i}" data-word="${esc(c)}">${esc(c)}</button>`).join("")}
+      </div>
+      <p class="chip-fb" data-chip-fb="${d}:${i}">${solved ? "딱 맞았어요! 문장이 완성됐어요 ✨" : ""}</p>
+    </div>`;
+  }
+
   function renderWords(idx, d) {
     const day = D.days[d - 1];
-    return `<article class="page" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
-      <div class="kicker"><span class="dot"></span>${d}일차 · 핵심 단어</div>
-      <h1 class="page-title">뜻을 먼저 짐작하고,<br>그다음 확인해요</h1>
-      <p class="page-sub" style="margin-bottom:8px">문맥 단서를 보고 뜻을 짐작한 뒤 확인하세요. 이 순서가 기억에 오래 남습니다.</p>
-      ${evChips(D.pageEvidence.words)}
-      ${day.words.map((w, i) => {
-        const guess = state.guess[`${d}-w${i}`] || "";
-        const ex = state.words[`${d}-w${i}`] || "";
-        return `
-        <div class="word-card">
-          <div class="word-head">
-            <span class="w">${esc(w.word)}</span>
-            <span class="badge">오늘의 낱말 ${i + 1}</span>
-            ${w.academic ? `<span class="badge academic">학습도구어</span>` : ""}
-          </div>
-          <div class="clue-box">
-            <span class="clue-type">${esc(w.clueType)}</span>
-            <p class="clue-text">${esc(w.clue)}</p>
-          </div>
-          <p class="step-label" style="margin-top:8px">① 문맥을 보고 뜻을 짐작해 보세요</p>
-          <textarea class="field guess" rows="2" data-field="guess:${d}:${i}" placeholder="단서가 되는 부분을 찾아 내 말로 써 보세요.">${esc(guess)}</textarea>
-          <button class="tool-btn mean-btn" type="button" data-reveal="mean-${d}-${i}">② 뜻 확인하기</button>
-          <div class="reveal" id="mean-${d}-${i}" hidden><b>뜻</b> ${esc(w.mean)}</div>
-          <p class="step-label" style="margin-top:8px">③ 보기 문장에 넣어 보세요</p>
-          <div class="word-ex">${renderExample(w.example, d, i)}</div>
-        </div>`;
-      }).join("")}
-      <div class="note" style="margin-top:auto">
-        <b>기억 팁</b> 낱말을 내 생활에 붙여 말해 보세요. “오늘 아침 공기가 <b>흩어지는</b> 것 같았어”처럼요.
-      </div>
+    return `<article class="page page-words" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
+      <div class="kicker"><span class="k-ico">${KID_ICO.words}</span>${d}일차 · 낱말</div>
+      <h1 class="page-title sm">낱말 카드를 톡!</h1>
+      <p class="page-sub">단서를 읽고 뜻을 짐작한 뒤, 카드를 눌러 확인해요.</p>
+      ${day.words.map((w, i) => wordCard(w, d, i)).join("")}
       ${foot(idx, `${d}일차 · 핵심 단어`)}
     </article>`;
   }
-  function renderExample(text, d, i) {
-    const parts = text.split(/\(\s*\)/);
-    const val = esc(state.words[`${d}-w${i}`] || "");
-    if (parts.length < 2) {
-      return `${esc(text)} <input class="field" style="width:110px" data-field="words:${d}:${i}" value="${val}" aria-label="빈칸에 낱말 쓰기" />`;
-    }
-    return `${esc(parts[0])}<input class="field" style="width:104px;text-align:center" data-field="words:${d}:${i}" value="${val}" aria-label="빈칸에 낱말 쓰기" placeholder="낱말" />${esc(parts.slice(1).join(""))}`;
-  }
-
   /* ---------------- 독해 ---------------- */
   function renderQuestions(idx, d) {
     const day = D.days[d - 1];
     const st = dayStats(d);
-    return `<article class="page" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
-      <div class="kicker"><span class="dot"></span>${d}일차 · 독해 3문제</div>
-      <h1 class="page-title" style="margin-bottom:2px;font-size:clamp(19px,2vw,24px)">근거 문장을 먼저<br>고르고, 답을 써요</h1>
-      <p class="page-sub" style="margin-bottom:6px">근거를 찾은 뒤 쓰는 것이 독해의 핵심입니다. 마지막에는 내 질문을 하나 만들어요.</p>
-      ${evChips(D.pageEvidence.questions)}
+    return `<article class="page page-questions" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
+      <div class="kicker"><span class="k-ico">${KID_ICO.questions}</span>${d}일차 · 독해</div>
+      <h1 class="page-title sm">근거를 찾아 콕!</h1>
+      <p class="page-sub">답이 되는 문장을 먼저 골라 보세요.</p>
       ${day.questions.map((q, i) => {
         const pick = state.evidence[`${d}-q${i}`];
         const correct = q.evidence.correct;
@@ -658,22 +824,22 @@
           <div class="q-top"><span class="q-num">Q${i + 1}</span><span class="q-type">${esc(q.type)}</span></div>
           <p class="q-text">${esc(q.q)}</p>
           <div class="ev-pick">
-            <p class="ev-ask">🔎 ${esc(q.evidence.ask || "근거 문장을 고르세요.")}</p>
+            <p class="ev-ask">🔎 근거 문장을 콕!</p>
             <div class="ev-opts">
               ${q.evidence.options.map((o, oi) => {
                 const sel = pick === oi;
                 const cls = sel ? (oi === correct ? "picked right" : "picked wrong") : (pick != null && oi === correct ? "hint-right" : "");
                 return `<button class="ev-opt ${cls}" type="button" data-ev-pick="${d}-${i}-${oi}">
-                  <span class="ev-oi">${oi + 1}</span><span>${esc(o)}</span>
+                  <span class="ev-oi">${oi + 1}</span><span class="ev-txt">${esc(o)}</span>${sel ? BF_ILL.penRing() : ""}
                 </button>`;
               }).join("")}
             </div>
-            <p class="ev-fb">${pick == null ? "" : (pick === correct ? "✓ 맞아요. 이 문장이 답의 근거예요." : "✗ 다시 찾아보세요. 정답 근거에 옅은 표시를 해 두었어요.")}</p>
+            <p class="ev-fb">${pick == null ? "" : (pick === correct ? "✓ 맞아요, 이 문장이 근거예요!" : "✗ 다시 찾아봐요, 초록 표시를 봐요")}</p>
           </div>
-          <textarea class="field" rows="2" data-field="q:${d}:${i}" placeholder="내 말로 써 보기" aria-label="Q${i + 1} 답 쓰기">${esc(state.q[`${d}-q${i}`] || "")}</textarea>
+          <textarea class="field" rows="2" data-field="q:${d}:${i}" placeholder="내 말로 답을 써 봐요" aria-label="Q${i + 1} 답 쓰기">${esc(state.q[`${d}-q${i}`] || "")}</textarea>
           <div class="q-tools">
-            <button class="tool-btn" data-reveal="hint-${d}-${i}">힌트 보기</button>
-            <button class="tool-btn" data-reveal="ans-${d}-${i}">자가 점검</button>
+            <button class="tool-btn" data-reveal="hint-${d}-${i}">힌트</button>
+            <button class="tool-btn" data-reveal="ans-${d}-${i}">예시 답안</button>
           </div>
           <div class="reveal" id="hint-${d}-${i}" hidden><b style="color:var(--accent)">힌트</b> ${esc(q.hint)}</div>
           <div class="reveal" id="ans-${d}-${i}" hidden><b>예시 답안</b> ${esc(day.answers[i].model)}<br><span style="color:var(--ink-3)">${esc(day.answers[i].point)}</span></div>
@@ -681,17 +847,17 @@
       }).join("")}
 
       <div class="selfq-box">
-        <p class="step-label">내 질문 만들기 <span class="step-sub">답도 함께 써 보세요</span></p>
+        <p class="step-label">내 질문 하나 만들기</p>
         <div class="chips starter-chips">
           ${day.selfq.starters.map((s) => `<button class="chip-word" type="button" data-starter="${d}-${esc(s)}">${esc(s)}…</button>`).join("")}
         </div>
         <div class="selfq-row">
           <textarea class="field" rows="2" data-field="selfq:${d}:q" placeholder="예: ${esc(day.selfq.sample)}" aria-label="내 질문">${esc(state.selfq[`${d}-q`] || "")}</textarea>
-          <textarea class="field" rows="2" data-field="selfq:${d}:a" placeholder="내 질문에 대한 내 답" aria-label="내 질문의 답">${esc(state.selfq[`${d}-a`] || "")}</textarea>
+          <textarea class="field" rows="2" data-field="selfq:${d}:a" placeholder="그 질문의 내 답" aria-label="내 질문의 답">${esc(state.selfq[`${d}-a`] || "")}</textarea>
         </div>
       </div>
       <div class="page-foot" style="border-top-style:solid;border-top-color:var(--line-soft)">
-        <span>근거 <b data-ev-count="${d}">${st.evOk}</b>/3 · 답한 문제 <b data-q-count="${d}">${st.qsOk}</b>/3</span>
+        <span>근거 <b data-ev-count="${d}">${st.evOk}</b>/3 · 답 <b data-q-count="${d}">${st.qsOk}</b>/3</span>
         <span class="pagenum">${String(idx + 1).padStart(2, "0")} <span style="opacity:.45">/ ${TOTAL_PAGES}</span></span>
       </div>
     </article>`;
@@ -702,11 +868,10 @@
     const day = D.days[d - 1];
     const keys = state.keys[d] || [];
     const sum = state.summary[d] || "";
-    return `<article class="page" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
-      <div class="kicker"><span class="dot"></span>${d}일차 · 정리</div>
-      <h1 class="page-title" style="font-size:clamp(19px,2.1vw,25px)">구조를 세우고<br>한 문장으로 줄여요</h1>
-      <p class="page-sub" style="margin-bottom:8px">이 글은 <b>${esc(day.textStructure)}</b> 구조예요. 표를 먼저 채우면 요약이 쉬워집니다.</p>
-      ${evChips(D.pageEvidence.organize)}
+    return `<article class="page page-organize" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
+      <div class="kicker"><span class="k-ico">${KID_ICO.organize}</span>${d}일차 · 정리</div>
+      <h1 class="page-title sm">구조를 세우고<br>한 문장으로 줄여요</h1>
+      <p class="page-sub">이 글은 <b>${esc(day.textStructure)}</b> 구조예요.</p>
 
       <div class="flow-card">
         <p class="step-label">1. ${esc(day.organizer.title)}</p>
@@ -732,7 +897,7 @@
       <div class="flow-card">
         <p class="step-label">3. 한 문장 요약 <span class="step-sub">${day.summary.limit}자 이내</span></p>
         <p class="sum-rule">${esc(day.summary.rule)}</p>
-        <textarea class="field" rows="3" maxlength="${day.summary.limit}" data-field="summary:${d}" placeholder="고른 문장을 이어 붙여 한 문장으로 줄여 보세요.">${esc(sum)}</textarea>
+        <textarea class="field" rows="3" maxlength="${day.summary.limit}" data-field="summary:${d}" placeholder="고른 문장을 이어 붙여 한 문장으로!">${esc(sum)}</textarea>
         <div class="char-count"><b data-sum-count="${d}">${sum.length}</b> / ${day.summary.limit}자</div>
         <button class="tool-btn" type="button" data-reveal="summodel-${d}">예시 요약 보기</button>
         <div class="reveal" id="summodel-${d}" hidden><b>예시</b> ${esc(day.summary.model)}</div>
@@ -745,32 +910,30 @@
   function renderWrite(idx, d) {
     const day = D.days[d - 1];
     const total = day.write.rows.reduce((a, _, i) => a + (state.write[`${d}-r${i}`] || "").length, 0);
-    return `<article class="page" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
-      <div class="kicker"><span class="dot"></span>${d}일차 · 세 문장 작문</div>
-      <h1 class="page-title">내 이야기로<br>세 문장을 써요</h1>
-      <p class="page-sub">맞춤법보다 '하고 싶은 말'이 먼저입니다. 다 쓰면 소리 내어 읽어 보세요.</p>
+    return `<article class="page page-write" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
+      <div class="kicker"><span class="k-ico">${KID_ICO.write}</span>${d}일차 · 작문</div>
+      <h1 class="page-title sm">내 이야기로<br>세 문장을 써요</h1>
       <div class="note" style="margin-bottom:10px"><b>오늘의 글감</b> ${esc(day.write.prompt)}</div>
       ${day.write.rows.map((r, i) => `
-        <div style="margin-bottom:9px">
-          <div style="font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:3px">${i + 1}문장</div>
-          <div style="display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap">
-            <span style="font-size:13.5px;color:var(--ink)">${esc(r.pre)}</span>
-            ${r.blank ? `<input class="field" style="width:128px;text-align:center" data-field="write:${d}:${i}" value="${esc(state.write[`${d}-r${i}`] || "")}" aria-label="${i + 1}문장 빈칸" placeholder="낱말" />` : ""}
-            <span style="font-size:13.5px;color:var(--ink)">${esc(r.post)}</span>
+        <div class="write-row">
+          <div class="wr-no">${i + 1}</div>
+          <div class="wr-body">
+            <div class="wr-line">
+              <span>${esc(r.pre)}</span>
+              ${r.blank ? `<input class="field" style="width:120px;text-align:center" data-field="write:${d}:${i}" value="${esc(state.write[`${d}-r${i}`] || "")}" aria-label="${i + 1}문장 빈칸" placeholder="낱말" />` : ""}
+              <span>${esc(r.post)}</span>
+            </div>
+            ${r.blank ? "" : `<textarea class="field" rows="2" data-field="write:${d}:${i}" aria-label="${i + 1}문장 쓰기" placeholder="이어서 써 보세요">${esc(state.write[`${d}-r${i}`] || "")}</textarea>`}
           </div>
-          ${r.blank ? "" : `<textarea class="field" rows="2" style="margin-top:5px" data-field="write:${d}:${i}" aria-label="${i + 1}문장 쓰기" placeholder="이어서 써 보세요">${esc(state.write[`${d}-r${i}`] || "")}</textarea>`}
         </div>`).join("")}
       <div class="char-count">쓴 글자 <b data-char="${d}">${total}</b>자</div>
       <div class="wcheck">
-        <p class="step-label">쓰고 나서 스스로 점검</p>
+        <p class="step-label">다 쓰고 스스로 점검</p>
         ${day.write.checks.map((c, i) => `
           <label class="wcheck-row">
             <input type="checkbox" data-wcheck="${d}-${i}" ${state.writeCheck[`${d}-${i}`] ? "checked" : ""}>
             <span>${esc(c)}</span>
           </label>`).join("")}
-      </div>
-      <div class="note" style="margin-top:auto">
-        <b>문장 도우미</b> “왜냐하면 ~”, “그때 나는 ~”, “그것을 알고 나서 ~”로 시작하면 문장이 이어져요.
       </div>
       ${foot(idx, `${d}일차 · 작문`)}
     </article>`;
@@ -782,21 +945,18 @@
     const done = !!state.speechDone[d];
     const done30 = !!state.speech30[d];
     const script = state.script[d] || "";
-    return `<article class="page" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
-      <div class="kicker"><span class="dot"></span>${d}일차 · 말하기</div>
-      <h1 class="page-title" style="font-size:clamp(19px,2.1vw,25px)">30초 요약,<br>그다음 60초 발표</h1>
-      <p class="page-sub" style="margin-bottom:8px">주제: <b>${esc(day.speech.topic)}</b> · 아래 낱말을 눌러 대본에 넣어 보세요.</p>
-      ${evChips(D.pageEvidence.speech)}
+    return `<article class="page page-speech" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
+      <div class="kicker"><span class="k-ico">${KID_ICO.speech}</span>${d}일차 · 말하기</div>
+      <h1 class="page-title sm">30초 요약,<br>그다음 60초 발표</h1>
+      <p class="page-sub">주제: <b>${esc(day.speech.topic)}</b></p>
 
       <div class="ladder">
         <div class="ladder-step ${done30 ? "done" : ""}"><b>1</b><span>30초 요약</span><i>${done30 ? "완료" : "워밍업"}</i></div>
         <div class="ladder-arrow">→</div>
-        <div class="ladder-step"><b>2</b><span>세 문장 작문</span><i>${dayStats(d).winRows}/3</i></div>
+        <div class="ladder-step"><b>2</b><span>세 문장</span><i>${dayStats(d).winRows}/3</i></div>
         <div class="ladder-arrow">→</div>
         <div class="ladder-step ${done ? "done" : ""}"><b>3</b><span>60초 발표</span><i>${done ? "완료 ★" : "도전"}</i></div>
       </div>
-
-      <div class="note" style="margin-bottom:10px"><b>30초 첫 문장</b> ${esc(day.speech.open30)} … 그리고 기억나는 것 두 가지를 말해 보세요.</div>
 
       <div class="timer-wrap">
         <div class="timer" data-timer style="--p:100">
@@ -808,29 +968,27 @@
         </div>
         <div class="timer-ctrl">
           <div class="row mode-row">
-            <button class="btn small ghost" data-timer-mode="30" aria-pressed="false">30초 요약</button>
-            <button class="btn small ghost" data-timer-mode="60" aria-pressed="true">60초 발표</button>
+            <button class="btn small ghost" data-timer-mode="30" aria-pressed="false">30초</button>
+            <button class="btn small ghost" data-timer-mode="60" aria-pressed="true">60초</button>
           </div>
           <div class="row">
             <button class="btn small accent" style="background:${day.accent}" data-timer-action="start">시작</button>
             <button class="btn small ghost" data-timer-action="pause" disabled>멈춤</button>
             <button class="btn small ghost" data-timer-action="reset">초기화</button>
           </div>
-          <div style="font-size:11px;color:var(--ink-3);line-height:1.5">1분은 약 200~250자. 다 외우지 말고 첫 문장과 마지막 문장만 확실히.</div>
         </div>
       </div>
 
       <div class="chips" id="chips-${d}">
         ${day.speech.chips.map((c) => `<button class="chip-word" data-chip="${d}" data-word="${esc(c)}">${esc(c)}</button>`).join("")}
       </div>
-      <textarea class="field" rows="3" data-field="script:${d}" placeholder="첫 문장: 안녕하세요, 저는 ~에 대해 발표하겠습니다." aria-label="발표 대본">${esc(script)}</textarea>
+      <textarea class="field" rows="3" data-field="script:${d}" placeholder="첫 문장만 정해 두면 훨씬 편해요." aria-label="발표 대본">${esc(script)}</textarea>
 
       <ul class="check-list">
         ${D.speechCheck.map((c, i) => `
           <li><input type="checkbox" id="chk-${d}-${i}" data-check="${d}-${i}" ${state.checks[`${d}-${i}`] ? "checked" : ""}>
           <label for="chk-${d}-${i}">${esc(c)}</label></li>`).join("")}
       </ul>
-      ${done ? `<div class="note" style="margin-top:10px;border-left-color:var(--gold)"><b>발표 완료!</b> 별 1개를 받았어요. 부모님께 한 가지 칭찬을 들려주세요.</div>` : ""}
       ${foot(idx, `${d}일차 · 발표`)}
     </article>`;
   }
@@ -844,9 +1002,9 @@
     const flu = state.fluency[d] || [];
     const last = flu[2] ? fluStats(day, flu[2]) : (flu.length ? fluStats(day, flu[flu.length - 1]) : null);
     return `<article class="page parent">
-      <div class="kicker"><span class="dot" style="background:#1E4B46"></span>부모님 가이드 · ${d}일차</div>
+      <div class="kicker"><span class="k-ico">${KID_ICO.parent}</span>부모님 가이드 · ${d}일차</div>
       <h1 class="page-title">채점 포인트와<br>대화 질문</h1>
-      <p class="page-sub" style="margin-bottom:8px">정답을 맞히는 것보다, 아이가 근거를 말로 설명하는지가 중요합니다.</p>
+      <p class="page-sub" style="margin-bottom:8px">정답보다, 아이가 근거를 말로 설명하는지가 중요합니다.</p>
 
       <div style="margin-bottom:4px">
         ${day.answers.map((a, i) => `
@@ -876,6 +1034,7 @@
       <div style="margin-top:8px" class="ev-block">
         <p class="step-label" style="color:#1E4B46">이 활동이 문해력을 키우는 이유</p>
         ${evChips(ids)}
+        <button class="ev-chip" type="button" data-goto="4"><span class="ev-ico">📚</span><span class="ev-label">연구 근거 전체 보기</span></button>
       </div>
 
       <div class="mini-actions">
@@ -1075,6 +1234,7 @@
     attachFs();
     paintMeter();
     paintHeader();
+    paintMascot((mobile ? pages[pos] : pages[2 * s]) || pages[TOTAL_PAGES - 1]);
     $("#book").classList.remove("flipping");
   }
   function emptyPage() {
@@ -1149,7 +1309,7 @@
     if (dir > 0) {
       const curRight = pages[2 * s];
       const tLeft = pages[2 * target - 1];
-      const tRight = pages[2 * target];
+      const tRight = pages[2 * target] || pages[TOTAL_PAGES - 1];
       front.innerHTML = `<div class="page-sheet">${renderPageHTML(curRight, 2 * s)}</div>`;
       back.innerHTML = `<div class="page-sheet">${renderPageHTML(tLeft, 2 * target - 1)}</div>`;
       sheetRight().innerHTML = renderPageHTML(tRight, 2 * target);
@@ -1292,8 +1452,28 @@
         return;
       }
 
+      const wd = e.target.closest(".wd");
+      if (wd) {
+        const d = Number(wd.getAttribute("data-w").split(":")[0]);
+        if ((state.tool || "pen") === "pen") togglePen(wd, d);
+        else { const s2 = wd.closest("[data-sent]"); if (s2) toggleSentence(s2); }
+        return;
+      }
+
       const sent = e.target.closest("[data-sent]");
       if (sent) { toggleSentence(sent); return; }
+
+      const toolBtn = e.target.closest(".ptool[data-tool]");
+      if (toolBtn) { setTool(toolBtn.getAttribute("data-tool")); return; }
+
+      const flipBtn = e.target.closest("[data-flip]");
+      if (flipBtn) { toggleFlip(flipBtn); return; }
+
+      const putBtn = e.target.closest("[data-put]");
+      if (putBtn) { putChip(putBtn); return; }
+
+      const mascotBtn = e.target.closest("#mascotBtn");
+      if (mascotBtn) { cheer(CHEERS[Math.floor(Math.random() * CHEERS.length)]); return; }
 
       const revealBtn = e.target.closest("[data-reveal]");
       if (revealBtn) {
@@ -1349,7 +1529,15 @@
           b.classList.toggle("right", idx === oi && idx === q.evidence.correct);
           b.classList.toggle("wrong", idx === oi && idx !== q.evidence.correct);
           b.classList.toggle("hint-right", idx !== oi && idx === q.evidence.correct);
+          const ring = b.querySelector(".pen-ring");
+          if (idx === oi && !ring) b.insertAdjacentHTML("beforeend", BF_ILL.penRing());
+          else if (idx !== oi && ring) ring.remove();
         });
+        if (oi === q.evidence.correct) {
+          const r = evPick.getBoundingClientRect();
+          sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 7);
+          cheer("여기가 바로 근거 문장이야! 잘 찾았어.");
+        }
         const fb = $(".ev-fb", card);
         if (fb) fb.textContent = oi === q.evidence.correct ? "✓ 맞아요. 이 문장이 답의 근거예요." : "✗ 다시 찾아보세요. 정답 근거에 옅은 표시를 해 두었어요.";
         updateCounts(d);
@@ -1478,6 +1666,12 @@
       if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-sent]")) {
         e.preventDefault(); toggleSentence(e.target);
       }
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches(".wd")) {
+        e.preventDefault();
+        const d = Number(e.target.getAttribute("data-w").split(":")[0]);
+        if ((state.tool || "pen") === "pen") togglePen(e.target, d);
+        else { const s2 = e.target.closest("[data-sent]"); if (s2) toggleSentence(s2); }
+      }
     });
 
     window.addEventListener("resize", () => {
@@ -1503,6 +1697,8 @@
     const st = dayStats(d);
     const mc = $(`[data-mark-count="${d}"]`);
     if (mc) mc.textContent = st.marked;
+    const pc = $(`[data-pen-count="${d}"]`);
+    if (pc) pc.textContent = st.circled;
     const qc = $(`[data-q-count="${d}"]`);
     if (qc) qc.textContent = st.qsOk;
     const ec = $(`[data-ev-count="${d}"]`);
@@ -1521,10 +1717,13 @@
       const st = dayStats(day.n);
       st.flags.forEach((on, i) => {
         const el = document.querySelector(`[data-star="${day.n}-${i}"]`);
-        if (!el) return;
-        el.classList.toggle("on", on);
-        const s = el.querySelector(".s");
-        if (s) s.textContent = on ? "★" : "☆";
+        if (el) {
+          el.classList.toggle("on", on);
+          const s = el.querySelector(".s");
+          if (s) s.textContent = on ? "★" : "☆";
+        }
+        const dot = document.querySelector(`[data-sdot="${day.n}-${i}"]`);
+        if (dot) { dot.classList.toggle("on", on); dot.textContent = on ? "★" : "☆"; }
       });
     });
     paintHeader();
@@ -1755,6 +1954,8 @@
   /* ---------------- 시작 ---------------- */
   function init() {
     load();
+    const mb = $("#mascotBtn");
+    if (mb && window.BF_ILL) mb.innerHTML = BF_ILL.foxSVG({ eyes: "open" });
     bind();
     paintPanes();
     // 특정 페이지로 바로 열기 (?page=12) — 검수·공유용
