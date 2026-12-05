@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#FDF3E3">
 <meta name="description" content="K-분식 대합체 — 꼬마만두에서 왕치킨까지, 같은 분식을 붙여 더 크게 만드는 합치기 퍼즐 게임">
 <title>K-분식 대합체 🍡 꼬마만두 → 왕치킨</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;height:100%;}
@@ -2903,5 +2909,6 @@ init();
 
 })();
 </script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
 </body>
 </html>

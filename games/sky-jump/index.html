@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#0a1024" />
 <meta name="description" content="구름몬스터와 함께 끝없이 올라가는 무한 점프 게임" />
 <title>구름몬스터 스카이 점프 — 무한 점프</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
 <style>
   :root{
     --mint:#3ddc97;
@@ -3266,5 +3272,6 @@ var Countdown = (function () {
   };
 })();
 </script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
 </body>
 </html>
