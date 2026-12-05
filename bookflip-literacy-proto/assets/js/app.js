@@ -436,6 +436,9 @@
     const on = !state.flip[key];
     state.flip[key] = on; save();
     btn.classList.toggle("flipped", on);
+    const f = btn.querySelector(".fc-front"), b2 = btn.querySelector(".fc-back");
+    if (f) f.setAttribute("aria-hidden", String(on));
+    if (b2) b2.setAttribute("aria-hidden", String(!on));
     if (on) {
       const b = btn.getBoundingClientRect();
       sparkleAt(b.left + b.width / 2, b.top + b.height / 2, 6);
@@ -794,13 +797,13 @@
     return `<div class="word-block">
       <div class="flip-wrap">
         <button class="flip-card${flipped ? " flipped" : ""}" type="button" data-flip="${d}:${i}" aria-label="${esc(w.word)} 뜻 카드 뒤집기">
-          <span class="fc-face fc-front">
+          <span class="fc-face fc-front" aria-hidden="${flipped}">
             <span class="fc-tag">${esc(w.clueType)}</span>
             <span class="fc-word">${esc(w.word)}</span>
             <span class="fc-clue">${esc(w.clue)}</span>
             <span class="fc-tip">톡 눌러 뜻 보기 ↻</span>
           </span>
-          <span class="fc-face fc-back">
+          <span class="fc-face fc-back" aria-hidden="${!flipped}">
             <span class="fc-tag back">뜻</span>
             <span class="fc-mean">${esc(w.mean)}</span>
             <span class="fc-tip">한 번 더 누르면 접혀요</span>
