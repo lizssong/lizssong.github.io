@@ -64,7 +64,7 @@ h1.page-title.sm{font-size:clamp(24px,2.5vw,31px)}
   line-height:1.9;
   letter-spacing:-.003em;
   color:var(--read-ink);
-  padding-top:18px;
+  padding-top:26px;
 }
 .passage p{margin:0 0 18px}
 .passage p:last-child{margin-bottom:6px}
@@ -262,8 +262,9 @@ textarea.field{font-size:14px;line-height:1.7;border-radius:11px;padding:9px 11p
 .page-stamp b{font-size:12.5px}
 
 @media (min-width:900px){
-  /* 넓은 화면: 마스코트가 책 바깥 여백으로 나가 본문을 가리지 않게 */
-  .mascot{right:max(6px, calc((100vw - 1160px) / 2 - 72px));bottom:calc(84px + env(safe-area-inset-bottom))}
+  /* 넓은 화면: 책 폭을 약간 줄여 오른쪽 여백을 만들고, 마스코트가 그 여백에 살도록 */
+  .book{width:min(1100px, calc(100% - 140px))}
+  .mascot{right:10px;bottom:calc(92px + env(safe-area-inset-bottom))}
   .mascot-btn{width:56px;height:56px}
 }
 
@@ -275,7 +276,7 @@ textarea.field{font-size:14px;line-height:1.7;border-radius:11px;padding:9px 11p
     flex-direction:column;align-items:flex-end;gap:4px;
   }
   .mascot-btn{width:44px;height:44px;opacity:.96}
-  .passage{font-size:17.5px;line-height:1.88;letter-spacing:-.004em;padding-top:14px}
+  .passage{font-size:17.5px;line-height:1.88;letter-spacing:-.004em;padding-top:24px}
   .passage p{margin:0 0 16px}
   h1.page-title{font-size:clamp(24px,6.6vw,30px)}
   h1.page-title.sm{font-size:clamp(22px,6vw,27px)}
