@@ -721,7 +721,9 @@
   }
   function paintHeader() {
     const t = totalStars();
-    $("#starChip").innerHTML = `<span class="star">★</span> ${t} / 25`;
+    const chip = $("#starChip");
+    chip.innerHTML = `<span class="star">★</span> ${t} / 25`;
+    chip.setAttribute("aria-label", `모은 별 ${t}개, 25개 중`);
     const uc = $("#unlockChip");
     uc.classList.toggle("unlocked", !!state.unlocked);
     uc.textContent = state.unlocked ? "전체 미리보기 중" : "1일차 무료";
