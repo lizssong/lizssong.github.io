@@ -1,0 +1,293 @@
+/* ============================================================
+   북플립 주니어 · 브랜드 타이포그래피 & 일러스트 (2026-12 개편 4)
+   - 실제 로드되는 웹폰트(Pretendard · Jua)로 또렷한 가독성
+   - 초2 눈높이의 큰 본문·넉넉한 줄간격
+   - 손그림 일러스트 이미지와 어울리는 표지·카드 마감
+   ============================================================ */
+
+/* ---------- 1. 웹폰트 ---------- */
+@font-face{
+  font-family:"Pretendard";
+  src:url("../fonts/Pretendard-subset.woff2") format("woff2");
+  font-weight:45 920;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:"Bookflip Jua";
+  src:url("../fonts/Jua-subset.woff2") format("woff2");
+  font-weight:400;font-style:normal;font-display:swap;
+}
+
+:root{
+  --font:"Pretendard","Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+  --display:"Bookflip Jua","Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --ink:#1E2022;
+  --ink-2:#4F4B43;
+  --ink-3:#8A8375;
+  --read-ink:#1E2022;
+  --line:#DED4BE;
+  --line-soft:#ECE3D2;
+  --radius:16px;
+}
+
+body{
+  font-family:var(--font);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  font-optical-sizing:auto;
+  letter-spacing:-.005em;
+  text-rendering:optimizeLegibility;
+}
+input,textarea,select,button{font-family:var(--font)}
+
+/* ---------- 2. 제목 위계 (Jua) ---------- */
+.brand-name,
+.cover h1,
+.page-title,
+.opener-title,
+.ic-line,
+.praise h1,
+.cover-day{
+  font-family:var(--display);
+  font-weight:400;
+  letter-spacing:-.015em;
+}
+.brand-name{font-size:16px;letter-spacing:-.02em}
+h1.page-title{font-size:clamp(26px,2.7vw,34px);line-height:1.28;letter-spacing:-.02em;margin:0 0 8px}
+h1.page-title.sm{font-size:clamp(24px,2.5vw,31px)}
+.opener-title{font-size:clamp(28px,3.4vw,40px);line-height:1.2;letter-spacing:-.02em;margin:4px 0 8px}
+.cover h1{font-size:clamp(29px,3.1vw,43px);line-height:1.2;letter-spacing:-.02em}
+.praise h1{font-size:clamp(24px,2.6vw,32px)}
+
+/* ---------- 3. 본문 가독성 ---------- */
+.passage{
+  font-size:18.5px;
+  line-height:1.9;
+  letter-spacing:-.003em;
+  color:var(--read-ink);
+  padding-top:18px;
+}
+.passage p{margin:0 0 18px}
+.passage p:last-child{margin-bottom:6px}
+.passage .sent{padding:.05em .08em}
+
+.page-sub{font-size:14.5px;line-height:1.75;color:var(--ink-2);margin:0 0 16px;letter-spacing:-.005em}
+.kicker{font-size:11px;letter-spacing:.16em;margin-bottom:10px}
+.kicker .k-ico{width:24px;height:24px;font-size:13px;border-radius:9px}
+.step-label{font-size:11.5px;letter-spacing:.12em}
+.note{font-size:13px;line-height:1.8}
+.day-quote p{font-size:15px;line-height:1.75}
+.ac-q{font-size:15.5px;line-height:1.62}
+.ac-fb{font-size:12px;line-height:1.68}
+.ac-hint{font-size:11.5px;line-height:1.6}
+.tip{font-size:12px}
+.fine{line-height:1.7}
+
+/* ---------- 4. 버튼·입력·배지 ---------- */
+.big-start{height:60px;font-size:18px;border-radius:18px;letter-spacing:-.01em}
+.big-start span{font-size:22px}
+.btn{height:46px;font-size:14.5px;border-radius:13px}
+.btn.small{height:38px;font-size:12.5px;border-radius:10px}
+.nav-btn{height:46px;font-size:14px}
+.icon-btn{width:38px;height:38px;border-radius:11px}
+.chip{height:34px;font-size:13px}
+.cover-cta{height:52px;font-size:15.5px;border-radius:14px}
+.ptool{height:42px;font-size:13px;padding:0 15px}
+.ptool-hint{font-size:12.5px}
+.predict-opt{font-size:14.5px;padding:12px 13px;border-radius:13px}
+.po-num{width:24px;height:24px;font-size:12.5px}
+.know-chip{font-size:13.5px;padding:10px 12px;line-height:1.5}
+.know-chip .kc-box{width:20px;height:20px}
+.bg-opt{font-size:14px;min-height:44px}
+.core-chip{font-size:13px;padding:7px 12px}
+.ox-t{font-size:14px;line-height:1.6}
+.oxb{height:42px;font-size:16px}
+.side-label{font-size:14px}
+.side-line{font-size:12px;line-height:1.6}
+.friend-line{font-size:13px;line-height:1.62}
+.fact-line{font-size:12px;line-height:1.62}
+.outline-cell .field{height:42px;font-size:14px}
+.oc-label{font-size:12px}
+.opt{padding:12px 13px;border-radius:13px}
+.opt .t{font-size:15px}
+.opt .s{font-size:11.5px}
+.field{font-size:15px}
+textarea.field{font-size:14px;line-height:1.7;border-radius:11px;padding:9px 11px}
+.blank-sent{font-size:15.5px;line-height:2}
+.blank{
+  display:inline-block;min-width:78px;height:1.3em;line-height:1.3em;
+  vertical-align:baseline;padding:0 8px;margin:0 4px;border-radius:6px 6px 0 0;
+}
+.timer-time{font-family:var(--font);font-weight:800;letter-spacing:-.03em;font-size:32px}
+.wchip{height:42px;font-size:14.5px}
+.fc-word{font-size:29px}
+.fc-mean{font-size:17.5px;line-height:1.55}
+.fc-clue{font-size:13px;line-height:1.7}
+.fc-ex{font-size:12.5px;line-height:1.65}
+.q-text{font-size:13.5px;line-height:1.6}
+.q-type{font-size:10.5px}
+.ev-opt{font-size:12.5px;padding:9px 10px}
+.ev-txt{line-height:1.6}
+.toc-t{font-size:15px}
+.toc-s{font-size:12px}
+.toc-n{font-size:16px}
+.toc-item{padding:8px 12px 8px 8px;gap:11px;border-color:var(--line-soft)}
+.toc-thumb{
+  flex:none;width:56px;height:44px;border-radius:9px;overflow:hidden;background:#EFE6D2;
+  box-shadow:inset 0 0 0 1px rgba(60,42,16,.10);
+}
+.toc-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.toc-stars{font-size:9.5px;letter-spacing:.5px;opacity:.9}
+@media (max-width:899px){
+  .toc-thumb{width:48px;height:40px;border-radius:8px}
+  .toc-t{font-size:14px}
+  .toc-stars{display:none}
+}
+.mini-step{font-size:11px;padding:9px 7px}
+.mini-step b{font-size:12px}
+.anim-badge{font-size:10.5px;padding:4px 10px}
+.anim-caption{font-size:13.5px;line-height:1.5;padding:10px 14px 2px}
+.anim-time{font-size:12px}
+.page-foot{font-size:12px}
+.pagenum{font-size:11.5px}
+
+/* 읽기 도구 · 형광펜 대비 살짝 진하게 */
+.sent.marked,
+.passage .sent.marked{
+  background:linear-gradient(180deg,transparent 6%,rgba(255,206,66,.72) 6%,rgba(255,206,66,.72) 94%,transparent 94%);
+}
+.wd.circl{color:#1B4A87;font-weight:700}
+
+/* ---------- 5. 일러스트 ---------- */
+.illo{
+  border-radius:20px;
+  background:linear-gradient(160deg,#F3EADB,#E9DDC6);
+  aspect-ratio:3/2;
+  box-shadow:0 16px 34px -20px rgba(60,42,16,.55), inset 0 0 0 1px rgba(60,42,16,.08);
+}
+.illo-img{
+  display:block;width:100%;height:100%;object-fit:cover;
+  border-radius:inherit;
+}
+.illo::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,244,224,.10),transparent 34%,rgba(40,28,10,.10) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);
+  mix-blend-mode:normal;opacity:1;
+}
+.illo-hero{aspect-ratio:1.95;margin:2px 0 16px}
+.illo-cover{aspect-ratio:1.6;margin:0;border-radius:0;box-shadow:none;background:#E9DDC6}
+.illo-cover::after{
+  background:linear-gradient(180deg,rgba(20,42,38,.42) 0%,rgba(20,42,38,.06) 30%,transparent 55%,rgba(255,248,236,.28) 100%);
+  box-shadow:none;
+}
+
+/* ---------- 6. 표지 ---------- */
+.cover{
+  background:linear-gradient(180deg,#FFFDF6 0%,#FBF4E4 58%,#F6EBD6 100%);
+  color:var(--ink);
+  padding:0;
+  margin:0;
+  border-radius:0;
+}
+/* 표지·삽화 페이지는 종이 여백 없이 꽉 채웁니다 */
+#sheetRight:has(> .page-cover),
+#sheetLeft:has(> .page-cover){padding:0}
+.page-cover{min-height:100%}
+.page-cover .cover{flex:1}
+.cover::before{
+  content:"";position:absolute;inset:0;opacity:.35;pointer-events:none;
+  background:radial-gradient(70% 50% at 82% 4%,rgba(232,194,75,.18),transparent 70%);
+}
+.cover-top{
+  position:absolute;left:0;right:0;top:0;z-index:4;
+  padding:clamp(16px,2.2vw,26px) clamp(18px,2.6vw,30px);
+}
+.cover-brand{color:rgba(255,252,242,.92);text-shadow:0 1px 10px rgba(20,40,36,.45);font-size:11px;letter-spacing:.28em}
+.cover-badge{
+  border-color:rgba(255,252,242,.55);color:#FFFCF2;background:rgba(20,42,38,.28);
+  backdrop-filter:blur(4px);font-size:11px;padding:6px 12px;letter-spacing:.08em;
+}
+.cover-mid{padding:clamp(16px,2.6vw,30px) clamp(20px,3vw,34px) 0;margin:0;color:var(--brand)}
+.cover-day{
+  font-family:var(--font);font-size:11.5px;letter-spacing:.3em;color:#A9762A;
+  text-transform:uppercase;margin-bottom:8px;font-weight:800;
+}
+.cover h1{color:#123C37;margin:0 0 10px}
+.cover h1 span{display:block;color:#B4542A}
+.cover p{font-size:14.5px;line-height:1.85;color:#4F4B43;max-width:46ch}
+.cover-bottom{padding:0 clamp(20px,3vw,34px) clamp(18px,2.6vw,28px);margin-top:auto}
+.cover-cta{
+  background:linear-gradient(180deg,#2C6A5F,#1E4B46);color:#FFF8E6;
+  box-shadow:0 14px 26px -14px rgba(30,75,70,.85);
+}
+.cover-cta:hover{transform:translateY(-1px)}
+.cover-free{color:#8A8375;font-size:12px}
+
+/* ---------- 7. 마스코트 ---------- */
+.mascot-btn{
+  background:radial-gradient(circle at 38% 28%,#FFF6E6,#F4E1C6);
+  overflow:hidden;
+  box-shadow:0 10px 24px -8px rgba(80,45,10,.5),inset 0 0 0 2px #FFF6E6;
+}
+.mascot-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.mascot-bubble{
+  font-size:12.5px;line-height:1.55;border-radius:16px 16px 5px 16px;
+  box-shadow:0 14px 30px -16px rgba(60,45,20,.6);
+  background:linear-gradient(180deg,#FFFFFF,#FFF9EE);
+  pointer-events:none;
+}
+
+/* ---------- 8. 애니메이션 카드 ---------- */
+.anim-card{border-radius:18px;border-color:#E4D9C2;background:linear-gradient(180deg,#FFFDF7,#FBF5E9)}
+.anim-canvas{background:#EFE6D2;aspect-ratio:2.25;max-height:300px;border-radius:0}
+.anim-toggle{padding:10px 14px}
+.anim-toggle-t{font-size:12px}
+.anim-ctrl{padding:8px 14px 12px}
+.anim-caption{padding:10px 14px 2px}
+
+/* ---------- 9. 마무리 다듬기 ---------- */
+.page-sheet{gap:0}
+.tag{font-size:12px;height:28px}
+.summary{font-size:13px;line-height:1.75}
+.stage-line{font-size:11.5px;line-height:1.75}
+.star-dots{font-size:19px;gap:7px}
+.page-stamp b{font-size:12.5px}
+
+@media (min-width:900px){
+  /* 넓은 화면: 마스코트가 책 바깥 여백으로 나가 본문을 가리지 않게 */
+  .mascot{right:max(6px, calc((100vw - 1160px) / 2 - 72px));bottom:calc(84px + env(safe-area-inset-bottom))}
+  .mascot-btn{width:56px;height:56px}
+}
+
+@media (max-width:899px){
+  :root{--radius:14px}
+  /* 좁은 화면: 마스코트가 '다음' 버튼을 가리지 않도록 바깥 위쪽으로 */
+  .mascot{
+    right:8px;bottom:calc(76px + env(safe-area-inset-bottom));
+    flex-direction:column;align-items:flex-end;gap:4px;
+  }
+  .mascot-btn{width:44px;height:44px;opacity:.96}
+  .passage{font-size:17.5px;line-height:1.88;letter-spacing:-.004em;padding-top:14px}
+  .passage p{margin:0 0 16px}
+  h1.page-title{font-size:clamp(24px,6.6vw,30px)}
+  h1.page-title.sm{font-size:clamp(22px,6vw,27px)}
+  .opener-title{font-size:clamp(27px,7.4vw,34px)}
+  .cover h1{font-size:clamp(28px,7.6vw,36px)}
+  .page-sub{font-size:14px;line-height:1.72}
+  .illo{border-radius:16px}
+  .illo-hero{aspect-ratio:1.8;margin:0 0 14px}
+  .illo-cover{aspect-ratio:1.42}
+  .ac-q{font-size:15px}
+  .ac-fb{font-size:12px}
+  .predict-opt{font-size:14px;padding:11px 12px}
+  .know-chip{font-size:13px}
+  .bg-opt{font-size:13.5px}
+  .anim-canvas{aspect-ratio:1.9;max-height:230px}
+  .anim-caption{font-size:13px;line-height:1.5}
+  .mascot-bubble{font-size:11.5px;max-width:186px}
+  .big-start{height:56px;font-size:17px}
+  .btn{height:44px;font-size:14px}
+  .cover-mid{padding:14px 20px 0}
+  .cover-bottom{padding:0 20px 18px}
+  .cover p{font-size:13.5px;line-height:1.8}
+}

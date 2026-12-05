@@ -1,8 +1,9 @@
 /* ============================================================
-   북플립 주니어 · 10초 애니메이션 (프롬왓 방식)
+   북플립 주니어 · 10초 애니메이션 (2026-12 개편 4)
+   - 코드로 그린 도형 대신, 새로 그린 일러스트 위에 모션을 얹습니다.
+   - 켄번즈(줌·팬) + 빛·눈·입자 이펙트 + 단계별 자막 카드
    - 시간 t(0~10초)를 받아 그 순간을 그리는 draw(t) + window.seek(t)
-   - 외부 라이브러리 없이 내장 Canvas 2D만 사용 (CDN 실패 영향 0)
-   - ▶/⏸ 버튼과 시간 슬라이더로 아이가 장면을 직접 탐구
+   - 외부 라이브러리 없이 내장 Canvas 2D만 사용
    ============================================================ */
 (function () {
   "use strict";
@@ -17,9 +18,14 @@
   const easeOut = (p) => 1 - Math.pow(1 - p, 3);
   const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
   const easeBack = (p) => 1 + 2.2 * Math.pow(p - 1, 3) + 1.4 * Math.pow(p - 1, 2);
+  /* 고정 난수(장면이 매번 같게 보이도록) */
+  const rnd = (i, seed) => {
+    const x = Math.sin(i * 12.9898 + (seed || 1) * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  };
 
   function roundRect(ctx, x, y, w, h, r) {
-    const rr = Math.min(r, w / 2, h / 2);
+    const rr = Math.max(0, Math.min(r, w / 2, h / 2));
     ctx.beginPath();
     ctx.moveTo(x + rr, y);
     ctx.arcTo(x + w, y, x + w, y + h, rr);
@@ -28,807 +34,401 @@
     ctx.arcTo(x, y, x + w, y, rr);
     ctx.closePath();
   }
-  function pill(ctx, x, y, w, h, fill, text, color, size, weight) {
-    roundRect(ctx, x, y, w, h, h / 2);
-    ctx.fillStyle = fill;
-    ctx.fill();
-    if (text) {
-      ctx.fillStyle = color || "#4A3728";
-      ctx.font = (weight || 800) + " " + (size || 11) + "px " + FONT;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(text, x + w / 2, y + h / 2 + 0.5);
+
+  /* ---------- 일러스트 로딩 ---------- */
+  const IMGS = {};
+  function getImg(src) {
+    if (!IMGS[src]) {
+      const im = new Image();
+      im.decoding = "async";
+      im.src = src;
+      im.addEventListener("load", () => { if (state.playing || state.canvas) draw(); });
+      IMGS[src] = im;
     }
-  }
-  function spark(ctx, x, y, r, color) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.strokeStyle = color || "#FFFFFF";
-    ctx.lineWidth = Math.max(1, r * 0.22);
-    ctx.lineCap = "round";
-    for (let i = 0; i < 4; i++) {
-      const a = (Math.PI / 2) * i;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * r * 0.35, Math.sin(a) * r * 0.35);
-      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-  function phase(ctx, label, w, alpha) {
-    if (!label) return;
-    ctx.save();
-    ctx.globalAlpha = alpha == null ? 1 : alpha;
-    ctx.font = "800 11px " + FONT;
-    const tw = ctx.measureText(label).width;
-    pill(ctx, 10, 10, twin(tw), 22, "rgba(255,255,255,.86)", label, "#4A3728", 11);
-    ctx.restore();
-    function twin(t) { return t + 22; }
+    return IMGS[src];
   }
 
-  /* ---------- 1일차 · 빛의 산란 ---------- */
-  function sceneSky(ctx, w, h, t) {
-    const scatter = easeOut(prog(t, 2.6, 6.5));
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, `rgb(${lerp(176, 84, scatter)},${lerp(214, 154, scatter)},${lerp(246, 226, scatter)})`);
-    g.addColorStop(1, `rgb(${lerp(224, 196, scatter)},${lerp(240, 226, scatter)},${lerp(252, 248, scatter)})`);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-
-    // 해
-    const sx = w * 0.85, sy = h * 0.2, sr = h * 0.085;
-    const pulse = 1 + Math.sin(t * 2.2) * 0.04;
-    ctx.save();
-    ctx.globalAlpha = 0.55;
-    for (let i = 0; i < 8; i++) {
-      const a = (Math.PI / 4) * i + t * 0.25;
-      ctx.beginPath();
-      ctx.moveTo(sx + Math.cos(a) * sr * 1.35 * pulse, sy + Math.sin(a) * sr * 1.35 * pulse);
-      ctx.lineTo(sx + Math.cos(a) * sr * 1.85 * pulse, sy + Math.sin(a) * sr * 1.85 * pulse);
-      ctx.lineWidth = Math.max(2, h * 0.018);
-      ctx.lineCap = "round";
-      ctx.strokeStyle = "#FFD469";
-      ctx.stroke();
+  /* ---------- 장면 정의 ---------- */
+  const SCENES = {
+    1: {
+      src: "assets/img/day1.webp",
+      accent: "#2E6FBE", deep: "#1B4A87",
+      ken: { x0: 0.72, y0: 0.30, x1: 0.46, y1: 0.56, z0: 1.12, z1: 1.0 },
+      fx: "rays",
+      stages: [
+        { t: 0.0, text: "햇빛 속에는 여러 가지 색이 섞여 있어요" },
+        { t: 3.3, text: "공기 알갱이와 부딪히면 색마다 길이 달라져요" },
+        { t: 6.6, text: "파란빛만 사방으로 퍼져서 하늘이 파래요" }
+      ]
+    },
+    2: {
+      src: "assets/img/day2.webp",
+      accent: "#EF7B45", deep: "#B4542A",
+      ken: { x0: 0.60, y0: 0.66, x1: 0.54, y1: 0.60, z0: 1.14, z1: 1.02 },
+      fx: "fraction",
+      stages: [
+        { t: 0.0, text: "피자 한 판을 똑같이 네 조각으로 나눠요" },
+        { t: 3.3, text: "네 명이 한 조각씩 가지면 공평해요" },
+        { t: 6.6, text: "한 사람 몫은 전체의 4분의 1이에요" }
+      ]
+    },
+    3: {
+      src: "assets/img/day3.webp",
+      accent: "#2C6A5F", deep: "#1E4B46",
+      ken: { x0: 0.30, y0: 0.56, x1: 0.72, y1: 0.56, z0: 1.08, z1: 1.12 },
+      fx: "words",
+      stages: [
+        { t: 0.0, text: "AI는 책과 글을 아주 많이 읽으며 배워요" },
+        { t: 3.3, text: "앞에 온 낱말 다음에 올 말을 골라요" },
+        { t: 6.6, text: "\"안녕\" 다음에는 \"하이\"처럼 자주 온 말을 말해요" }
+      ]
+    },
+    4: {
+      src: "assets/img/day4.webp",
+      accent: "#3E7FA8", deep: "#2B5F82",
+      ken: { x0: 0.34, y0: 0.60, x1: 0.68, y1: 0.56, z0: 1.06, z1: 1.12 },
+      fx: "snow",
+      stages: [
+        { t: 0.0, text: "겨울이 오면 몸이 차가워지고 먹을 것도 줄어요" },
+        { t: 3.3, text: "동물들은 따뜻한 굴 속에 모여 들어요" },
+        { t: 6.6, text: "몸을 낮추고 잠을 자며 겨울을 나요" }
+      ]
+    },
+    5: {
+      src: "assets/img/day5.webp",
+      accent: "#C2557E", deep: "#9E2B52",
+      ken: { x0: 0.52, y0: 0.52, x1: 0.64, y1: 0.44, z0: 1.0, z1: 1.10 },
+      fx: "path",
+      stages: [
+        { t: 0.0, text: "손님은 가게에 들어와 천천히 안쪽으로 걸어요" },
+        { t: 3.3, text: "자주 사는 물건은 안쪽에 놓아 두어요" },
+        { t: 6.6, text: "우유는 손님 눈높이에 놓여 있어요" }
+      ]
     }
-    ctx.globalAlpha = 1;
-    ctx.beginPath();
-    ctx.arc(sx, sy, sr * pulse, 0, Math.PI * 2);
-    ctx.fillStyle = "#FFD469";
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(sx - sr * 0.2, sy - sr * 0.2, sr * 0.55, 0, Math.PI * 2);
-    ctx.fillStyle = "#FFE49A";
-    ctx.fill();
-    ctx.restore();
+  };
 
-    // 공기 알갱이(충돌 지점)
-    const hx = w * 0.42, hy = h * 0.54;
-    const hit = prog(t, 2.3, 2.9);
-
-    // 햇빛 줄기 (7색)
-    const beam = easeOut(prog(t, 0.3, 2.4));
-    if (beam > 0) {
-      const ex = lerp(sx, hx, beam), ey = lerp(sy, hy, beam);
-      const colors = ["#E8483C", "#F08A33", "#F2C744", "#4FAF5A", "#3B7DD8", "#4B4FB0", "#8E54B5"];
-      colors.forEach((c, i) => {
-        const off = (i - 3) * h * 0.012;
-        ctx.beginPath();
-        ctx.moveTo(sx + off * 0.4, sy + off * 0.4);
-        ctx.lineTo(ex + off, ey + off);
-        ctx.strokeStyle = c;
-        ctx.globalAlpha = 0.75;
-        ctx.lineWidth = Math.max(1.6, h * 0.009);
-        ctx.lineCap = "round";
-        ctx.stroke();
-      });
-      ctx.globalAlpha = 1;
-    }
-
-    // 알갱이
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(hx, hy, h * 0.052, 0, Math.PI * 2);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.globalAlpha = 0.92;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = "#8FB6D8";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.restore();
-
-    // 충돌 섬광
-    if (hit > 0 && hit < 1) {
-      ctx.save();
-      ctx.globalAlpha = (1 - hit) * 0.9;
-      ctx.beginPath();
-      ctx.arc(hx, hy, h * 0.05 + easeOut(hit) * h * 0.16, 0, Math.PI * 2);
-      ctx.strokeStyle = "#FFE27A";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // 파란빛 산란
-    const sOut = prog(t, 2.6, 6.2);
-    if (sOut > 0) {
-      const N = 16;
-      for (let i = 0; i < N; i++) {
-        const a = (Math.PI * 2 * i) / N + 0.18;
-        const len = easeOut(clamp(sOut * 1.15 - i * 0.012, 0, 1)) * h * (0.3 + (i % 3) * 0.07);
-        const drift = Math.sin(t * 1.4 + i) * h * 0.006 * sOut;
-        const x1 = hx + Math.cos(a) * (h * 0.05), y1 = hy + Math.sin(a) * (h * 0.05);
-        const x2 = hx + Math.cos(a) * (h * 0.05 + len), y2 = hy + Math.sin(a) * (h * 0.05 + len) + drift;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.strokeStyle = "#2E6FBE";
-        ctx.globalAlpha = 0.55;
-        ctx.lineWidth = Math.max(1.4, h * 0.008);
-        ctx.lineCap = "round";
-        ctx.stroke();
-        ctx.globalAlpha = 0.95;
-        ctx.beginPath();
-        ctx.arc(x2, y2, Math.max(1.6, h * 0.011), 0, Math.PI * 2);
-        ctx.fillStyle = "#2E6FBE";
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    // 풍경
-    ctx.beginPath();
-    ctx.moveTo(0, h * 0.86);
-    ctx.quadraticCurveTo(w * 0.3, h * 0.78, w * 0.55, h * 0.85);
-    ctx.quadraticCurveTo(w * 0.8, h * 0.92, w, h * 0.84);
-    ctx.lineTo(w, h);
-    ctx.lineTo(0, h);
-    ctx.closePath();
-    ctx.fillStyle = "#8FC98F";
-    ctx.fill();
-
-    // 여우가 손을 흔들어요
-    const wave = Math.sin(t * 6) * 0.5 + 0.5;
-    const fx = w * 0.13, fy = h * 0.86;
-    ctx.save();
-    ctx.translate(fx, fy);
-    ctx.fillStyle = "#F09550";
-    ctx.beginPath();
-    ctx.ellipse(0, -h * 0.02, h * 0.05, h * 0.06, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(0, -h * 0.1, h * 0.045, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#FFF6E6";
-    ctx.beginPath();
-    ctx.arc(0, -h * 0.085, h * 0.026, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#4A3728";
-    ctx.beginPath();
-    ctx.arc(-h * 0.016, -h * 0.108, h * 0.006, 0, Math.PI * 2);
-    ctx.arc(h * 0.016, -h * 0.108, h * 0.006, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#F09550";
-    ctx.lineWidth = h * 0.015;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(h * 0.04, -h * 0.03);
-    ctx.lineTo(h * 0.075, -h * (0.055 + wave * 0.03));
-    ctx.stroke();
-    ctx.restore();
-
-    const label = t < 2.4 ? "① 햇빛이 내려와요" : t < 2.9 ? "② 알갱이와 부딪혀요!" : "③ 파란빛만 사방으로!";
-    phase(ctx, label, w);
-  }
-
-  /* ---------- 2일차 · 피자 분수 ---------- */
-  function scenePizza(ctx, w, h, t) {
-    ctx.fillStyle = "#FFF0D8";
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "#E8C79B";
-    ctx.fillRect(0, h * 0.84, w, h * 0.16);
-
-    const pr = h * 0.27;
-    const cx = w * 0.5, cy = h * 0.4;
-    const cut = prog(t, 0.3, 1.6);
-    const move = easeInOut(prog(t, 2.0, 5.0));
-    const slots = [0.15, 0.38, 0.61, 0.84].map((f) => [w * f, h * 0.56]);
-
-    // 큰 접시 (피자가 통째로 있을 때)
-    if (move < 0.7) {
-      ctx.save();
-      ctx.globalAlpha = 1 - move * 1.3;
-      ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + pr * 0.66, pr * 1.04, pr * 0.24, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-    // 조각마다 작은 접시
-    if (move > 0.3) {
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, (move - 0.3) * 3);
-      ctx.fillStyle = "#FFFFFF";
-      slots.forEach(([x, y]) => {
-        ctx.beginPath();
-        ctx.ellipse(x, y + 8, pr * 0.66, pr * 0.16, 0, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      ctx.restore();
-    }
-
-    for (let i = 0; i < 4; i++) {
-      const a0 = lerp(-Math.PI / 2 + (Math.PI / 2) * i, -Math.PI * 0.75, move);
-      const g = cut * 0.03;
-      const [tx, ty] = slots[i];
-      const x = lerp(cx, tx, move);
-      const y = lerp(cy, ty, move) - Math.sin(move * Math.PI) * h * 0.16;
-      const sc = lerp(1, 0.8, move);
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(sc, sc);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, pr, a0 + g, a0 + Math.PI / 2 - g);
-      ctx.closePath();
-      ctx.fillStyle = "#E8B368";
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, pr * 0.86, a0 + g, a0 + Math.PI / 2 - g);
-      ctx.closePath();
-      ctx.fillStyle = "#F6D98F";
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(0, 0, pr * 0.94, a0 + g, a0 + Math.PI / 2 - g);
-      ctx.strokeStyle = "#D9A15B";
-      ctx.lineWidth = pr * 0.1;
-      ctx.stroke();
-      const ca = a0 + Math.PI / 4;
-      ctx.beginPath();
-      ctx.arc(Math.cos(ca) * pr * 0.5, Math.sin(ca) * pr * 0.5, pr * 0.11, 0, Math.PI * 2);
-      ctx.fillStyle = "#D9503F";
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // 1/4 라벨
-    const lab = prog(t, 5.1, 6.1);
-    if (lab > 0) {
-      ctx.save();
-      ctx.globalAlpha = lab;
-      slots.forEach(([x, y], i) => {
-        const bob = Math.sin(t * 3 + i) * h * 0.01;
-        pill(ctx, x - 25, y - pr * 0.95 + bob, 50, 21, "rgba(255,255,255,.96)", "1/4", "#EF7B45", 12);
-      });
-      ctx.restore();
-    }
-
-    const note = prog(t, 6.3, 7.4);
-    if (note > 0) {
-      ctx.save();
-      ctx.globalAlpha = note;
-      ctx.font = "800 12px " + FONT;
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#8A5A2B";
-      ctx.fillText("한 판 ÷ 4명 = 한 사람 1/4판", w * 0.5, h * 0.95);
-      ctx.restore();
-    }
-
-    const label = t < 1.8 ? "① 피자를 네 조각으로" : t < 5.1 ? "② 넷이 똑같이 나눠요" : "③ 한 사람 몫은 1/4판!";
-    phase(ctx, label, w);
-  }
-
-  /* ---------- 3일차 · AI는 어떻게 말을 배울까 ---------- */
-  function sceneAI(ctx, w, h, t) {
-    ctx.fillStyle = "#E7F5EF";
-    ctx.fillRect(0, 0, w, h);
-    // 배경 장식
-    ctx.save();
-    ctx.globalAlpha = 0.35;
-    ctx.strokeStyle = "#9FC9BE";
-    ctx.lineWidth = 1.4;
-    for (let i = 0; i < 3; i++) {
-      ctx.beginPath();
-      ctx.arc(w * (0.12 + i * 0.07), h * (0.2 + i * 0.22), 12 + i * 6, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // 로봇
-    const bx = w * 0.7, by = h * 0.52, bw = w * 0.19, bh = h * 0.5;
-    ctx.strokeStyle = "#B9CBDD";
-    ctx.lineWidth = 4;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(bx - bw / 2 + 4, by);
-    ctx.lineTo(bx - bw * 0.74, by + Math.sin(t * 3) * h * 0.02);
-    ctx.moveTo(bx + bw / 2 - 4, by);
-    ctx.lineTo(bx + bw * 0.74, by - Math.sin(t * 3) * h * 0.02);
-    ctx.stroke();
-    roundRect(ctx, bx - bw / 2, by - bh / 2, bw, bh, bh * 0.2);
-    ctx.fillStyle = "#FBFDFF";
-    ctx.fill();
-    ctx.strokeStyle = "#B9CBDD";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    roundRect(ctx, bx - bw * 0.36, by - bh * 0.26, bw * 0.72, bh * 0.38, bh * 0.1);
-    ctx.fillStyle = "#2F3E52";
-    ctx.fill();
-    const blink = Math.sin(t * 1.7) > 0.96 ? 0.12 : 1;
-    ctx.fillStyle = "#8FE3C6";
-    ctx.beginPath();
-    ctx.ellipse(bx - bw * 0.15, by - bh * 0.1, bw * 0.055, bw * 0.055 * blink, 0, 0, Math.PI * 2);
-    ctx.ellipse(bx + bw * 0.15, by - bh * 0.1, bw * 0.055, bw * 0.055 * blink, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#B9CBDD";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(bx, by - bh / 2);
-    ctx.lineTo(bx, by - bh / 2 - h * 0.055);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(bx, by - bh / 2 - h * 0.065, h * 0.02 + Math.sin(t * 4) * 1, 0, Math.PI * 2);
-    ctx.fillStyle = "#FFD469";
-    ctx.fill();
-
-    // 낱말 상자
-    ctx.save();
-    for (let i = 0; i < 3; i++) {
-      roundRect(ctx, w * 0.02 + i * 3, h * (0.14 - i * 0.015), w * 0.11, h * 0.16, 6);
-      ctx.fillStyle = i === 2 ? "#FFFFFF" : "#EAF4F0";
-      ctx.fill();
-      ctx.strokeStyle = "#C7DCD6";
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-    }
-    ctx.font = "800 9px " + FONT;
-    ctx.fillStyle = "#7FA79C";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillText("낱말", w * 0.08, h * 0.22);
-    ctx.fillText("상자", w * 0.08, h * 0.28);
-    ctx.restore();
-
-    // 낱말 칩이 끊임없이 날아가요
-    const words = ["안녕", "오늘", "날씨", "좋아", "친구", "또", "빛", "하늘"];
-    for (let k = 0; k < 10; k++) {
-      const local = ((t * 1.05 + k * 0.62) % 7.2);
-      const p = local / 1.5;
-      if (p < 0 || p > 1) continue;
-      const i = k % words.length;
-      const e = easeInOut(p);
-      const x0 = w * 0.02, y0 = h * (0.16 + (i % 4) * 0.17);
-      const x = lerp(x0, bx - bw * 0.55, e);
-      const y = lerp(y0, by - bh * 0.08, e) - Math.sin(p * Math.PI) * h * 0.05;
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, p * 3) * (1 - Math.max(0, p - 0.85) * 6.7);
-      ctx.font = "800 11px " + FONT;
-      const tw = ctx.measureText(words[i]).width;
-      pill(ctx, x, y - 10, tw + 18, 20, "#FFFFFF", words[i], "#2C6A5F", 11);
-      ctx.restore();
-    }
-
-    // 다음 말 후보 막대
-    const bars = prog(t, 3.4, 4.6);
-    if (bars > 0) {
-      const cx = w * 0.08, cy = h * 0.62;
-      const items = [["안녕", 0.62], ["오늘", 0.24], ["날씨", 0.14]];
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, bars * 1.6);
-      ctx.font = "800 10px " + FONT;
-      ctx.fillStyle = "#3E6B62";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "alphabetic";
-      ctx.fillText("다음에 올 말?", cx, cy - 24);
-      items.forEach(([label, v], i) => {
-        const y = cy - 8 + i * 20;
-        const grow = easeOut(prog(t, 3.6 + i * 0.15, 4.9 + i * 0.15));
-        roundRect(ctx, cx + 34, y, Math.max(2, w * 0.22 * v * grow), 12, 6);
-        ctx.fillStyle = i === 0 ? "#2E6FBE" : "#A9C8C3";
-        ctx.fill();
-        ctx.fillStyle = "#3E6B62";
-        ctx.fillText(label, cx, y + 10);
-      });
-      ctx.restore();
-    }
-
-    // 로봇이 말해요
-    const say = prog(t, 6.4, 7.4);
-    if (say > 0) {
-      const s2 = easeBack(say);
-      ctx.save();
-      ctx.translate(bx - bw * 0.9, by - bh * 0.5);
-      ctx.scale(s2, s2);
-      ctx.font = "800 15px " + FONT;
-      const tw = ctx.measureText("안녕!").width + 26;
-      roundRect(ctx, -tw, -16, tw, 32, 14);
-      ctx.fillStyle = "#1E4B46";
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(-4, 0);
-      ctx.lineTo(10, 4);
-      ctx.lineTo(-4, 10);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#DFF3EA";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("안녕!", -tw / 2, 1);
-      ctx.restore();
-      if (t > 7.2) spark(ctx, bx + bw * 0.55, by - bh * 0.55, h * 0.05, "#E8B93F");
-    }
-
-    const label = t < 3.4 ? "① 낱말을 잔뜩 읽어요" : t < 6.4 ? "② 다음 말을 골라요" : "③ 짝이 맞는 말을 말해요!";
-    phase(ctx, label, w);
-  }
-
-  /* ---------- 4일차 · 겨울잠 ---------- */
-  function sceneWinter(ctx, w, h, t) {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#BFD8F2");
-    g.addColorStop(1, "#EDF5FC");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-
-    // 먼 산
-    ctx.fillStyle = "#DCEAF8";
-    ctx.beginPath();
-    ctx.moveTo(0, h * 0.58);
-    ctx.lineTo(w * 0.22, h * 0.34);
-    ctx.lineTo(w * 0.4, h * 0.58);
-    ctx.lineTo(w * 0.62, h * 0.38);
-    ctx.lineTo(w * 0.9, h * 0.58);
-    ctx.lineTo(w, h * 0.5);
-    ctx.lineTo(w, h * 0.68);
-    ctx.lineTo(0, h * 0.68);
-    ctx.closePath();
-    ctx.fill();
-
-    // 구름
-    ctx.fillStyle = "rgba(255,255,255,.85)";
-    [[0.18, 0.16, 1], [0.5, 0.1, 0.8], [0.86, 0.18, 0.7]].forEach(([cx, cy, sc]) => {
-      ctx.beginPath();
-      ctx.ellipse(w * cx, h * cy, h * 0.07 * sc, h * 0.035 * sc, 0, 0, Math.PI * 2);
-      ctx.ellipse(w * cx + h * 0.05 * sc, h * cy + h * 0.008 * sc, h * 0.05 * sc, h * 0.028 * sc, 0, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // 눈
-    for (let i = 0; i < 30; i++) {
-      const x = ((i * 97) % w);
-      const y = ((t * (22 + (i % 5) * 8) + i * 53) % (h * 0.7));
-      ctx.globalAlpha = 0.9;
-      ctx.beginPath();
-      ctx.arc(x, y, 1.4 + (i % 3) * 0.8, 0, Math.PI * 2);
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // 눈밭
-    ctx.fillStyle = "#FFFFFF";
-    ctx.beginPath();
-    ctx.moveTo(0, h * 0.66);
-    ctx.quadraticCurveTo(w * 0.3, h * 0.6, w * 0.6, h * 0.66);
-    ctx.quadraticCurveTo(w * 0.85, h * 0.7, w, h * 0.64);
-    ctx.lineTo(w, h);
-    ctx.lineTo(0, h);
-    ctx.closePath();
-    ctx.fill();
-
-    // 나무
-    [[0.07, 0.68], [0.95, 0.68]].forEach(([fx, fy]) => {
-      ctx.fillStyle = "#2F6B5B";
-      ctx.beginPath();
-      ctx.moveTo(w * fx, h * (fy - 0.3));
-      ctx.lineTo(w * fx - h * 0.1, h * fy);
-      ctx.lineTo(w * fx + h * 0.1, h * fy);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath();
-      ctx.moveTo(w * fx, h * (fy - 0.3));
-      ctx.lineTo(w * fx - h * 0.055, h * (fy - 0.16));
-      ctx.lineTo(w * fx + h * 0.055, h * (fy - 0.16));
-      ctx.closePath();
-      ctx.fill();
-    });
-
-    // 굴 (반원 동굴)
-    const bx = w * 0.64, by = h * 0.84, brw = w * 0.145, brh = h * 0.17;
-    ctx.fillStyle = "#7B5334";
-    ctx.beginPath();
-    ctx.moveTo(bx - brw, by);
-    ctx.arc(bx, by, brw, Math.PI, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#4A3020";
-    ctx.beginPath();
-    ctx.moveTo(bx - brw * 0.78, by);
-    ctx.arc(bx, by, brw * 0.78, Math.PI, 0);
-    ctx.closePath();
-    ctx.fill();
-    // 눈 더미
-    ctx.fillStyle = "#FFFFFF";
-    ctx.beginPath();
-    ctx.ellipse(bx, by - brh * 0.02, brw * 1.05, h * 0.03, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 동물들이 굴로 걸어가요
-    const walk = easeInOut(prog(t, 0.5, 3.4));
-    const sleep = prog(t, 3.8, 5.2);
-    const animals = [
-      { x0: 0.1, y0: 0.72, c: "#A57B55", r: 0.06, i: 0 },
-      { x0: 0.22, y0: 0.68, c: "#C58B58", r: 0.042, i: 1 },
-      { x0: 0.3, y0: 0.75, c: "#7FA86A", r: 0.036, i: 2 }
-    ];
-    animals.forEach((a) => {
-      const tx = bx - brw * 0.34 + a.i * brw * 0.3;
-      const ty = by - h * 0.02;
-      const x = lerp(w * a.x0, tx, walk);
-      const y = lerp(h * a.y0, ty, walk) + Math.abs(Math.sin(walk * Math.PI * 3 + a.i)) * h * 0.013 * (1 - walk);
-      const rr = h * a.r * (1 - sleep * 0.22);
-      ctx.save();
-      ctx.translate(x, y);
-      if (sleep > 0) ctx.rotate(sleep * 0.25 * (a.i % 2 ? -1 : 1));
-      ctx.fillStyle = a.c;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rr * 1.35, rr, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(rr * 1.1, -rr * 0.4, rr * 0.62, 0, Math.PI * 2);
-      ctx.fill();
-      // 귀
-      ctx.beginPath();
-      ctx.arc(rr * 0.95, -rr * 0.95, rr * 0.22, 0, Math.PI * 2);
-      ctx.arc(rr * 1.28, -rr * 0.95, rr * 0.22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#4A3728";
-      ctx.lineWidth = 1.6;
-      if (sleep > 0.4) {
-        ctx.beginPath();
-        ctx.arc(rr * 1.1, -rr * 0.4, rr * 0.2, 0.2, Math.PI - 0.2);
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = "#4A3728";
-        ctx.beginPath();
-        ctx.arc(rr * 1.2, -rr * 0.48, rr * 0.08, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    });
-
-    // zzz
-    if (t > 4.6) {
-      ctx.save();
-      ctx.font = "800 14px " + FONT;
-      ctx.fillStyle = "rgba(74,55,40,.8)";
-      for (let i = 0; i < 3; i++) {
-        const p = ((t - 4.6 + i * 0.6) % 2.4) / 2.4;
-        ctx.globalAlpha = (1 - p) * 0.9;
-        ctx.fillText("z", bx + brw * 0.3 + p * w * 0.05, by - h * 0.16 - p * h * 0.16);
-      }
-      ctx.restore();
-    }
-
-    // 눈사람
-    ctx.save();
-    ctx.translate(w * 0.2, h * 0.76);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.strokeStyle = "#D8E6F2";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(0, 0, h * 0.06, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, -h * 0.1, h * 0.042, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, -h * 0.158, h * 0.03, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#4A3728";
-    ctx.beginPath();
-    ctx.arc(-h * 0.012, -h * 0.165, h * 0.005, 0, Math.PI * 2);
-    ctx.arc(h * 0.012, -h * 0.165, h * 0.005, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(0, -h * 0.158);
-    ctx.lineTo(h * 0.028, -h * 0.152);
-    ctx.lineTo(0, -h * 0.148);
-    ctx.closePath();
-    ctx.fillStyle = "#EF7B45";
-    ctx.fill();
-    ctx.restore();
-
-    // 체온계
-    const temp = lerp(1, 0.42, prog(t, 0.3, 3.2));
-    ctx.save();
-    ctx.translate(w * 0.035, h * 0.2);
-    roundRect(ctx, 0, 0, 9, h * 0.3, 4.5);
-    ctx.fillStyle = "rgba(255,255,255,.92)";
-    ctx.fill();
-    roundRect(ctx, 1.6, h * 0.3 * (1 - temp) + 1, 5.8, h * 0.3 * temp - 1, 2.9);
-    ctx.fillStyle = "#E4572E";
-    ctx.fill();
-    ctx.restore();
-
-    const label = t < 3.4 ? "① 겨울이 오면 몸이 차가워져요" : t < 4.6 ? "② 굴 속으로 들어가요" : "③ 잠을 자며 겨울을 나요";
-    phase(ctx, label, w);
-  }
-
-  /* ---------- 5일차 · 편의점 진열 ---------- */
-  function sceneStore(ctx, w, h, t) {
-    ctx.fillStyle = "#FFF7E8";
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "#EBD6B6";
-    ctx.fillRect(0, h * 0.86, w, h * 0.14);
-
-    // 진열장
-    const sx = w * 0.3, sy = h * 0.12, sw = w * 0.34, sh = h * 0.68;
-    roundRect(ctx, sx, sy, sw, sh, 8);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fill();
-    ctx.strokeStyle = "#E2CDAB";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    for (let r = 0; r < 3; r++) {
-      const yy = sy + sh * (0.28 + r * 0.24);
-      ctx.fillStyle = "#F5E7D0";
-      ctx.fillRect(sx, yy, sw, 4);
-      for (let i = 0; i < 6; i++) {
-        const bw = sw * 0.1, bh = sh * 0.13;
-        const x = sx + sw * 0.06 + i * sw * 0.15;
-        ctx.fillStyle = ["#EF7B45", "#4E9B87", "#E8C24B", "#6E9AD6", "#D96A8A", "#8BC07A"][(i + r) % 6];
-        roundRect(ctx, x, yy - bh - 2, bw, bh, 3);
-        ctx.fill();
-      }
-    }
-
-    // 냉장고
-    const fx = w * 0.7, fy = h * 0.12, fw = w * 0.16, fh = h * 0.68;
-    roundRect(ctx, fx, fy, fw, fh, 8);
-    ctx.fillStyle = "#E4F1F7";
-    ctx.fill();
-    ctx.strokeStyle = "#BFD8E4";
-    ctx.stroke();
-    [[0.42, "#6E9AD6"], [0.64, "#EF7B45"]].forEach(([py, c]) => {
-      roundRect(ctx, fx + fw * 0.24, fy + fh * py, fw * 0.22, fh * 0.15, 4);
-      ctx.fillStyle = c;
-      ctx.fill();
-    });
-
-    // 우유(안쪽 끝) + 눈높이 표시
-    const milkX = sx + sw * 0.86, milkY = sy + sh * 0.34;
-    roundRect(ctx, milkX - 6, milkY - 8, 12, 26, 3);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fill();
-    ctx.strokeStyle = "#C9D8E4";
-    ctx.stroke();
-
-    const eye = prog(t, 6.8, 7.8);
-    if (eye > 0) {
-      ctx.save();
-      ctx.globalAlpha = 0.35 + Math.sin(t * 5) * 0.15;
-      ctx.beginPath();
-      ctx.arc(milkX, milkY + 4, h * 0.075, 0, Math.PI * 2);
-      ctx.fillStyle = "#FFD469";
-      ctx.fill();
-      ctx.restore();
-      ctx.save();
-      ctx.globalAlpha = eye;
-      ctx.setLineDash([4, 5]);
-      ctx.strokeStyle = "#EF7B45";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(sx - 10, sy + sh * 0.34);
-      ctx.lineTo(w * 0.99, sy + sh * 0.34);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.font = "800 10px " + FONT;
-      ctx.fillStyle = "#C25A2E";
-      ctx.textAlign = "right";
-      ctx.textBaseline = "alphabetic";
-      ctx.fillText("손님 눈높이", w * 0.975, sy + sh * 0.34 - 7);
-      ctx.restore();
-    }
-
-    // 손님 동선 (바닥을 따라)
-    const path = easeInOut(prog(t, 0.9, 6.2));
-    const pts = [[w * 0.04, h * 0.93], [w * 0.2, h * 0.93], [w * 0.42, h * 0.93], [w * 0.6, h * 0.93]];
-    const segs = pts.length - 1;
-    const total = path * segs;
-    ctx.save();
-    ctx.setLineDash([7, 7]);
-    ctx.lineDashOffset = -t * 16;
-    ctx.strokeStyle = "#2E6FBE";
-    ctx.globalAlpha = 0.7;
-    ctx.lineWidth = 2.6;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 1; i <= segs; i++) {
-      const p = clamp(total - (i - 1), 0, 1);
-      if (p <= 0) break;
-      ctx.lineTo(lerp(pts[i - 1][0], pts[i][0], p), lerp(pts[i - 1][1], pts[i][1], p));
-    }
-    ctx.stroke();
-    ctx.restore();
-
-    // 손님
-    const si = Math.min(segs - 1, Math.floor(total));
-    const sp = total - si;
-    const cx = lerp(pts[si][0], pts[si + 1][0], sp);
-    const cy = lerp(pts[si][1], pts[si + 1][1], sp);
-    const step = Math.sin(t * 9) * (path < 0.99 ? 2.2 : 0);
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.fillStyle = "#4E9B87";
-    roundRect(ctx, -h * 0.028, -h * 0.1 + step * 0.2, h * 0.056, h * 0.075, h * 0.02);
-    ctx.fill();
-    ctx.strokeStyle = "#3C7E6C";
-    ctx.lineWidth = 2.6;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-h * 0.012, -h * 0.03);
-    ctx.lineTo(-h * 0.014, -h * 0.005 + step * 0.4);
-    ctx.moveTo(h * 0.012, -h * 0.03);
-    ctx.lineTo(h * 0.014, -h * 0.005 - step * 0.4);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, -h * 0.118, h * 0.028, 0, Math.PI * 2);
-    ctx.fillStyle = "#F6D2B0";
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(0, -h * 0.128, h * 0.029, Math.PI, Math.PI * 2);
-    ctx.fillStyle = "#4A3728";
-    ctx.fill();
-    ctx.restore();
-
-    // 우유로 손 뻗기
-    const reach = prog(t, 6.2, 7.0);
-    if (reach > 0) {
-      ctx.save();
-      ctx.globalAlpha = reach;
-      ctx.setLineDash([3, 4]);
-      ctx.strokeStyle = "#2E6FBE";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(cx + h * 0.03, cy - h * 0.1);
-      ctx.quadraticCurveTo(w * 0.68, h * 0.5, milkX - 8, milkY + 2);
-      ctx.stroke();
-      ctx.restore();
-      const px = lerp(cx + h * 0.03, milkX - 10, easeOut(reach));
-      const py = lerp(cy - h * 0.1, milkY + 2, easeOut(reach));
-      ctx.beginPath();
-      ctx.arc(px, py, 4, 0, Math.PI * 2);
-      ctx.fillStyle = "#2E6FBE";
-      ctx.fill();
-    }
-
-    const label = t < 0.9 ? "① 손님이 들어와요" : t < 6.2 ? "② 안쪽까지 걸어가요" : "③ 우유는 맨 안쪽, 눈높이 진열!";
-    phase(ctx, label, w);
-  }
-
-  const SCENES = { 1: sceneSky, 2: scenePizza, 3: sceneAI, 4: sceneWinter, 5: sceneStore };
   const CAPTIONS = {
     1: "파란빛이 사방으로 흩어져 하늘이 파래요!",
     2: "한 판을 똑같이 나누면 한 사람 몫은 1/4판!",
     3: "AI는 앞말 다음에 자주 오는 말을 골라요!",
     4: "겨울이 오면 동물들은 잠을 자며 겨울을 나요!",
-    5: "손님이 가는 길을 따라 물건을 놓아요!"
+    5: "손님 동선을 따라 물건을 진열해요!"
   };
+
+  /* ---------- 그림 그리기 ---------- */
+  function drawPhoto(ctx, w, h, sc, t) {
+    const im = getImg(sc.src);
+    const e = easeInOut(clamp(t / DUR, 0, 1));
+    if (!im.naturalWidth) {                       // 로딩 전: 따뜻한 종이 바탕
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, "#F7EEDC"); g.addColorStop(1, "#E8DCC4");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      return;
+    }
+    const z = lerp(sc.ken.z0, sc.ken.z1, e);
+    const fx = lerp(sc.ken.x0, sc.ken.x1, e);
+    const fy = lerp(sc.ken.y0, sc.ken.y1, e);
+    const base = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+    const s = base * z;
+    const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+    let dx = fx * (w - dw), dy = fy * (h - dh);
+    dx = clamp(dx, w - dw, 0); dy = clamp(dy, h - dh, 0);
+    ctx.save();
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(im, dx, dy, dw, dh);
+    ctx.restore();
+  }
+
+  function vignette(ctx, w, h) {
+    ctx.save();
+    const g = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.25, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+    g.addColorStop(0, "rgba(255,246,226,0)");
+    g.addColorStop(0.72, "rgba(40,26,8,.06)");
+    g.addColorStop(1, "rgba(28,18,6,.28)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+
+  /* --- 이펙트: 빛줄기 + 먼지 --- */
+  function fxRays(ctx, w, h, t) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const ox = w * 0.78, oy = -h * 0.12;
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI * 0.62 + i * 0.15 + Math.sin(t * 0.35 + i) * 0.02;
+      const len = Math.max(w, h) * 1.25;
+      const spread = 0.052 + i * 0.004;
+      const g = ctx.createLinearGradient(ox, oy, ox + Math.cos(a) * len, oy + Math.sin(a) * len);
+      g.addColorStop(0, "rgba(255,240,190,.34)");
+      g.addColorStop(0.55, "rgba(255,232,160,.12)");
+      g.addColorStop(1, "rgba(255,232,160,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ox + Math.cos(a - spread) * len, oy + Math.sin(a - spread) * len);
+      ctx.lineTo(ox + Math.cos(a + spread) * len, oy + Math.sin(a + spread) * len);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 파란 빛 알갱이
+    const out = easeOut(prog(t, 2.2, 6.0));
+    if (out <= 0) return;
+    ctx.save();
+    for (let i = 0; i < 26; i++) {
+      const a = rnd(i, 3) * Math.PI * 2 + t * (0.15 + rnd(i, 7) * 0.2);
+      const r0 = h * (0.10 + rnd(i, 5) * 0.34);
+      const r = r0 + out * h * (0.10 + rnd(i, 9) * 0.22);
+      const x = w * 0.52 + Math.cos(a) * r * 1.25;
+      const y = h * 0.54 + Math.sin(a) * r * 0.7;
+      const al = out * (0.35 + rnd(i, 11) * 0.5);
+      ctx.globalAlpha = al;
+      ctx.fillStyle = i % 4 === 0 ? "#7FB4EE" : "#2E6FBE";
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(1.2, h * (0.006 + rnd(i, 13) * 0.008)), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* --- 이펙트: 분수 조각 다이어그램 --- */
+  function fxFrac(ctx, w, h, t) {
+    const a = prog(t, 5.4, 6.4);
+    if (a <= 0) return;
+    const pop = easeBack(prog(t, 5.4, 6.2));
+    const R = Math.min(h * 0.15, w * 0.085);
+    const cx = w - R - Math.max(12, w * 0.03);
+    const cy = Math.max(R + h * 0.20, h * 0.34);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(cx, cy);
+    ctx.scale(pop, pop);
+    ctx.rotate(-0.12 + Math.sin(t * 0.8) * 0.02);
+
+    // 그림자 판
+    ctx.shadowColor = "rgba(80,45,10,.28)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 4;
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 1.18, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,252,244,.94)";
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+
+    // 네 조각
+    for (let i = 0; i < 4; i++) {
+      const start = -Math.PI / 2 + (Math.PI / 2) * i;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, R, start, start + Math.PI / 2);
+      ctx.closePath();
+      ctx.fillStyle = i === 0 ? "#EF7B45" : "#FBE3CC";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(180,84,42,.55)";
+      ctx.lineWidth = Math.max(1, R * 0.045);
+      ctx.stroke();
+    }
+    // 가운데 점 + 라벨
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 0.12, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(180,84,42,.35)";
+    ctx.fill();
+
+    const fs = Math.max(10, R * 0.62);
+    ctx.font = "800 " + fs + "px " + FONT;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const lw = fs * 2.7, lh = fs * 1.7, ly = R * 1.16;
+    roundRect(ctx, -lw / 2, ly - lh / 2, lw, lh, lh / 2);
+    ctx.fillStyle = "rgba(255,252,244,.96)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(180,84,42,.35)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = "#B4542A";
+    ctx.fillText("1/4", 0, ly + 0.5);
+    ctx.restore();
+  }
+
+  /* --- 이펙트: 낱말 칩이 로봇에게 --- */
+  function fxWords(ctx, w, h, t) {
+    const words = ["안녕", "오늘", "날씨", "좋아", "친구", "또"];
+    const fs = Math.max(10.5, h * 0.062);
+    ctx.save();
+    ctx.font = "800 " + fs + "px " + FONT;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let k = 0; k < 12; k++) {
+      const local = (t * 0.62 + k * 0.86) % 5.2;
+      const p = local / 2.6;
+      if (p < 0 || p > 1) continue;
+      const e = easeInOut(p);
+      const i = k % words.length;
+      const x0 = w * (0.06 + rnd(k, 2) * 0.10);
+      const y0 = h * (0.22 + (i % 4) * 0.2);
+      const x1 = w * (0.70 + rnd(k, 4) * 0.06);
+      const y1 = h * (0.34 + rnd(k, 6) * 0.22);
+      const x = lerp(x0, x1, e);
+      const y = lerp(y0, y1, e) - Math.sin(p * Math.PI) * h * 0.10;
+      const word = words[i];
+      const tw = ctx.measureText(word).width + fs * 2.1;
+      ctx.globalAlpha = Math.min(1, p * 3) * (1 - Math.max(0, p - 0.82) * 5.2) * 0.96;
+      roundRect(ctx, x - tw / 2, y - fs * 0.95, tw, fs * 1.9, fs * 0.95);
+      ctx.fillStyle = "rgba(255,253,247,.94)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(44,106,95,.16)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "#22564D";
+      ctx.fillText(word, x, y + 1);
+    }
+    ctx.restore();
+  }
+
+  /* --- 이펙트: 눈 --- */
+  function fxSnow(ctx, w, h, t) {
+    ctx.save();
+    for (let i = 0; i < 42; i++) {
+      const sp = 0.08 + rnd(i, 2) * 0.12;
+      const x = ((rnd(i, 3) * w + Math.sin(t * 0.7 + i) * 14) % (w + 20)) - 10;
+      const y = ((t * sp * h + rnd(i, 5) * h) % (h + 20)) - 10;
+      const r = Math.max(1, h * (0.004 + rnd(i, 7) * 0.009));
+      ctx.globalAlpha = 0.45 + rnd(i, 9) * 0.45;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* --- 이펙트: 손님 동선 --- */
+  function fxPath(ctx, w, h, t) {
+    const p = easeInOut(prog(t, 0.6, 6.4));
+    if (p <= 0) return;
+    const y = h * 0.965;
+    ctx.save();
+    ctx.globalAlpha = 0.75;
+    ctx.setLineDash([6, 9]);
+    ctx.lineDashOffset = -t * 16;
+    ctx.strokeStyle = "rgba(255,252,244,.92)";
+    ctx.lineWidth = Math.max(2, h * 0.012);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.03, y);
+    ctx.lineTo(lerp(w * 0.03, w * 0.56, p), y);
+    ctx.stroke();
+    ctx.restore();
+
+    const a = prog(t, 5.4, 6.2);
+    if (a > 0) {
+      ctx.save();
+      ctx.globalAlpha = a;
+      const x = w * 0.80, yy = h * 0.18;
+      const g = ctx.createRadialGradient(x, yy, 1, x, yy, h * 0.22);
+      g.addColorStop(0, "rgba(255,236,170,.65)");
+      g.addColorStop(1, "rgba(255,236,170,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, yy, h * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  const FX = { rays: fxRays, fraction: fxFrac, words: fxWords, snow: fxSnow, path: fxPath };
+
+  /* --- 단계 자막 카드 --- */
+  function wrapText(ctx, text, maxW) {
+    const words = String(text).split(" ");
+    const lines = [];
+    let line = "";
+    for (const w of words) {
+      const next = line ? line + " " + w : w;
+      if (ctx.measureText(next).width > maxW && line) {
+        lines.push(line);
+        line = w;
+      } else {
+        line = next;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function drawCaption(ctx, w, h, sc, t) {
+    const stages = sc.stages;
+    let idx = 0;
+    for (let i = 0; i < stages.length; i++) if (t >= stages[i].t - 0.001) idx = i;
+    const st = stages[idx];
+    const local = t - st.t;
+    const a = easeOut(clamp(local / 0.42, 0, 1));
+    if (a <= 0.001) return;
+
+    const fs = Math.max(12.5, Math.min(17, w * 0.028));
+    const padX = fs * 0.95, padY = fs * 0.72;
+    const maxTextW = Math.min(w - fs * 3.4, w * 0.82);
+    ctx.save();
+    ctx.font = "800 " + fs + "px " + FONT;
+    const lines = wrapText(ctx, st.text, maxTextW);
+    const lh = fs * 1.42;
+    const cardW = Math.max(...lines.map((l) => ctx.measureText(l).width)) + padX * 2 + fs * 0.55;
+    const cardH = lines.length * lh + padY * 2 - (lh - fs);
+    const x = Math.max(fs * 0.7, Math.min(w - cardW - fs * 0.7, w * 0.5 - cardW / 2));
+    const y = h - cardH - Math.max(10, h * 0.055) + (1 - a) * 14;
+
+    ctx.globalAlpha = a;
+    ctx.shadowColor = "rgba(50,32,10,.30)";
+    ctx.shadowBlur = Math.max(8, h * 0.06);
+    ctx.shadowOffsetY = Math.max(2, h * 0.014);
+    roundRect(ctx, x, y, cardW, cardH, Math.min(16, cardH / 2));
+    ctx.fillStyle = "rgba(255,253,247,.95)";
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+
+    // 왼쪽 포인트 바
+    roundRect(ctx, x + fs * 0.5, y + padY * 0.75, Math.max(3, fs * 0.22), cardH - padY * 1.5, fs * 0.11);
+    ctx.fillStyle = sc.accent;
+    ctx.fill();
+
+    ctx.fillStyle = "#1F2124";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    const tx = x + padX + fs * 0.35;
+    lines.forEach((l, i) => {
+      ctx.fillText(l, tx, y + padY + fs * 0.5 + i * lh);
+    });
+    ctx.restore();
+  }
+
+  /* --- 단계 점 --- */
+  function drawDots(ctx, w, h, t) {
+    const n = 3, r = Math.max(2.5, h * 0.016), gap = r * 3.4;
+    const x0 = w - 14 - (n - 1) * gap, y = 14;
+    ctx.save();
+    for (let i = 0; i < n; i++) {
+      const on = t >= [0, 3.3, 6.6][i] - 0.001;
+      ctx.beginPath();
+      ctx.arc(x0 + i * gap, y, on ? r * 1.15 : r * 0.8, 0, Math.PI * 2);
+      ctx.fillStyle = on ? "rgba(255,253,247,.95)" : "rgba(255,253,247,.42)";
+      ctx.fill();
+    }
+    ctx.restore();
+  }
 
   /* ---------- 플레이어 ---------- */
   const state = { day: null, canvas: null, ctx: null, t: 0, playing: false, raf: 0, last: 0, w: 360, h: 200 };
-  let runToken = 0;   // 재생 체인이 하나만 돌도록 하는 토큰
+  let runToken = 0;
 
   function sizeCanvas() {
     const c = state.canvas;
     if (!c) return;
     const rect = c.getBoundingClientRect();
     const w = Math.max(220, Math.round(rect.width || 360));
-    const h = Math.max(120, Math.round(rect.height || w * (200 / 360)));
+    const h = Math.max(120, Math.round(rect.height || w / 2.25));
     const dpr = Math.min(2.5, window.devicePixelRatio || 1);
     if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
       c.width = Math.round(w * dpr);
@@ -846,10 +446,14 @@
     const ctx = state.ctx;
     if (!ctx) return;
     const w = state.w, h = state.h;
+    const sc = SCENES[state.day] || SCENES[1];
     ctx.clearRect(0, 0, w, h);
-    const fn = SCENES[state.day] || SCENES[1];
     ctx.save();
-    fn(ctx, w, h, state.t);
+    drawPhoto(ctx, w, h, sc, state.t);
+    if (FX[sc.fx]) FX[sc.fx](ctx, w, h, state.t);
+    vignette(ctx, w, h);
+    drawDots(ctx, w, h, state.t);
+    drawCaption(ctx, w, h, sc, state.t);
     ctx.restore();
   }
 
@@ -907,6 +511,7 @@
     state.canvas = canvas;
     state.t = 0;
     state.playing = false;
+    getImg((SCENES[day] || SCENES[1]).src);
     sizeCanvas();
     draw();
     syncUI();
@@ -953,6 +558,9 @@
       sizeCanvas();
       draw();
     });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { if (state.canvas) { sizeCanvas(); draw(); } });
+    }
   }
 
   window.BF_ANIM = {
@@ -979,7 +587,13 @@
       if (!ctx) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      (SCENES[Number(day)] || SCENES[1])(ctx, w, h, t);
+      const sc = SCENES[Number(day)] || SCENES[1];
+      getImg(sc.src);
+      drawPhoto(ctx, w, h, sc, t);
+      if (FX[sc.fx]) FX[sc.fx](ctx, w, h, t);
+      vignette(ctx, w, h);
+      drawDots(ctx, w, h, t);
+      drawCaption(ctx, w, h, sc, t);
     },
     get t() { return state.t; }
   };

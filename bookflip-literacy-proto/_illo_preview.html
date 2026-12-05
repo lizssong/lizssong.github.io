@@ -3,14 +3,15 @@
 <style>
 body{margin:0;padding:18px;background:#F1EADB;font-family:Pretendard,'Apple SD Gothic Neo',sans-serif}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.illo{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(60,45,20,.18);aspect-ratio:360/220}
-.illo svg{display:block;width:100%;height:100%}
+.illo{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(60,45,20,.18);aspect-ratio:360/220;margin:0}
+.illo img{display:block;width:100%;height:100%;object-fit:cover}
 h3{margin:6px 0 4px;font-size:13px;color:#5A5448}
-.mascot{width:120px;height:120px;background:#FBF7EE;border-radius:16px;display:grid;place-items:center}
+.mascot{width:120px;height:120px;background:#FBF7EE;border-radius:16px;overflow:hidden}
+.mascot img{width:100%;height:100%;object-fit:cover}
 </style></head>
 <body>
 <div class="grid" id="g"></div>
-<script src="../assets/js/illustrations.js"></script>
+<script src="assets/js/illustrations.js"></script>
 <script>
 const g = document.getElementById('g');
 [1,2,3,4,5,'cover'].forEach(n=>{
@@ -19,6 +20,6 @@ const g = document.getElementById('g');
   g.appendChild(d);
 });
 const m = document.createElement('div');
-m.innerHTML = `<h3>mascot</h3><div class="mascot">` + BF_ILL.foxSVG({}) + `</div><div class="mascot">` + BF_ILL.foxSVG({eyes:'happy'}) + `</div><div class="mascot">` + BF_ILL.foxSVG({eyes:'sleep'}) + `</div>`;
+m.innerHTML = `<h3>mascot</h3><div class="mascot"><img src="assets/img/flip.webp" alt=""></div>`;
 g.appendChild(m);
 </script></body></html>

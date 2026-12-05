@@ -383,7 +383,9 @@
     if (!box) return;
     const line = pageObj && MASCOT_LINES[pageObj.type];
     box.classList.toggle("on", !!line);
-    if (line) cheer(line, 3600);
+    // 좁은 화면의 읽기 페이지에서는 말풍선이 지문을 가리지 않도록 띄우지 않습니다.
+    const narrow = typeof window.matchMedia === "function" && window.matchMedia("(max-width: 899px)").matches;
+    if (line && !(narrow && pageObj.type === "read")) cheer(line, 3600);
   }
   function sparkleAt(x, y, n) {
     for (let i = 0; i < (n || 10); i++) {
@@ -611,6 +613,7 @@
           const locked = d.n > 1 && !state.unlocked;
           return `<li>
             <button class="toc-item ${locked ? "locked" : ""}" data-goto="${OPENER(d.n)}">
+              <span class="toc-thumb" aria-hidden="true"><img src="assets/img/day${d.n}.webp" alt="" width="1200" height="800" loading="lazy" decoding="async" /></span>
               <span class="toc-n" style="color:${d.accent}">${String(d.n).padStart(2, "0")}</span>
               <span class="toc-body">
                 <span class="toc-t">${esc(d.topic)}</span>
@@ -2395,7 +2398,7 @@
   function init() {
     load();
     const mb = $("#mascotBtn");
-    if (mb && window.BF_ILL) mb.innerHTML = BF_ILL.foxSVG({ eyes: "open" });
+    if (mb) mb.innerHTML = '<img class="mascot-img" src="assets/img/flip-face.webp" width="320" height="320" alt="" decoding="async" />';
     bind();
     paintPanes();
     // 특정 페이지로 바로 열기 (?page=12) — 검수·공유용
