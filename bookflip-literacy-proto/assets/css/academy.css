@@ -1,0 +1,205 @@
+/* ============================================================
+   북플립 주니어 · 학원식 수업 단계 UI (2026-12 개편 3)
+   ① 읽기 전(예측·배경지식) ② 문단 핵심어 ③ 명제 O/X
+   ④ 생각 나누기(찬반 입장) ⑤ 개요 → 글쓰기
+   + 모바일 마스코트 겹침, 읽기 페이지 애니메이션 접기, 카드 뒷면 여백 보정
+   ============================================================ */
+
+/* ---------- 공통 카드 ---------- */
+.page-before,.page-think{--card-line:color-mix(in srgb,var(--accent) 18%, var(--line))}
+.ac-card{
+  border:1.5px solid color-mix(in srgb,var(--accent) 16%, var(--line));
+  border-radius:16px;padding:12px 13px 13px;margin-bottom:10px;
+  background:linear-gradient(180deg,#FFFDF8,#FCF8EF);
+  box-shadow:0 6px 16px -14px rgba(60,45,20,.5);
+}
+.ac-card .step-label{margin:0 0 8px}
+.ac-q{font-size:15px;font-weight:800;line-height:1.55;letter-spacing:-.01em;margin:0 0 9px;color:var(--ink)}
+.ac-q.small{font-size:12.5px;font-weight:700;color:var(--ink-2);margin:9px 0 7px}
+.ac-fb{font-size:11.5px;line-height:1.6;color:var(--ink-2);margin:8px 0 0;min-height:1px}
+.ac-hint{font-size:11px;color:var(--ink-3);margin:7px 0 0;line-height:1.5}
+
+/* ---------- ① 예측 ---------- */
+.predict-grid{display:grid;gap:6px}
+.predict-opt{
+  display:flex;align-items:center;gap:9px;width:100%;text-align:left;cursor:pointer;
+  font-family:inherit;font-size:13.5px;font-weight:700;color:var(--ink);
+  padding:10px 11px;border-radius:12px;border:1.5px solid var(--line);
+  background:#fff;transition:.16s var(--ease);
+}
+.predict-opt:hover{transform:translateY(-1px);border-color:var(--accent)}
+.po-num{
+  flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:900;
+}
+.predict-opt.right{border-color:#2F7D5B;background:#EAF6EF}
+.predict-opt.right .po-num{background:#2F7D5B;color:#fff}
+.predict-opt.wrong{border-color:#C2557E;background:#FCEDF2;animation:shake .4s}
+.predict-opt.dim{opacity:.62}
+.po-ok{margin-left:auto;color:#2F7D5B;font-weight:900}
+
+/* 내가 아는 것 */
+.know-chips{display:grid;gap:6px}
+.know-chip{
+  display:flex;align-items:center;gap:8px;width:100%;text-align:left;cursor:pointer;
+  font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink-2);line-height:1.45;
+  padding:9px 11px;border-radius:11px;border:1.5px dashed var(--line);background:#fff;
+  transition:.16s var(--ease);
+}
+.know-chip .kc-box{
+  flex:none;width:18px;height:18px;border-radius:6px;display:grid;place-items:center;
+  border:1.5px solid var(--line);font-size:11px;color:#fff;background:#fff;
+}
+.know-chip.on{border-style:solid;border-color:#2F7D5B;background:#F1F9F4;color:var(--ink)}
+.know-chip.on .kc-box{background:#2F7D5B;border-color:#2F7D5B}
+
+/* 배경지식 */
+.bg-opts{display:flex;flex-wrap:wrap;gap:6px}
+.bg-opt{
+  flex:1 1 30%;min-height:40px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:800;
+  color:var(--accent);background:#fff;border:1.5px solid color-mix(in srgb,var(--accent) 30%, transparent);
+  border-radius:11px;padding:8px 6px;transition:.16s var(--ease);
+}
+.bg-opt:hover{transform:translateY(-1px)}
+.bg-opt.right{background:#2F7D5B;border-color:#2F7D5B;color:#fff}
+.bg-opt.wrong{background:#FCE9EF;border-color:#C2557E;color:#9E2B52}
+
+/* ---------- ② 문단 핵심어 ---------- */
+.core-box{
+  margin-top:10px;padding:11px 12px 12px;border-radius:14px;
+  border:1.5px dashed color-mix(in srgb,var(--accent) 30%, transparent);
+  background:color-mix(in srgb,var(--accent-soft) 55%, #fff);
+}
+.core-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:7px}
+.core-no{
+  flex:none;font-size:10px;font-weight:900;letter-spacing:.02em;color:#fff;background:var(--accent);
+  border-radius:999px;padding:3px 8px;
+}
+.core-opts{display:flex;flex-wrap:wrap;gap:5px}
+.core-chip{
+  cursor:pointer;font-family:inherit;font-size:12px;font-weight:800;color:var(--ink-2);
+  background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 11px;
+  transition:.14s var(--ease);
+}
+.core-chip:hover{border-color:var(--accent);color:var(--accent)}
+.core-chip.right{background:#2F7D5B;border-color:#2F7D5B;color:#fff}
+.core-chip.wrong{background:#FCE9EF;border-color:#C2557E;color:#9E2B52;animation:shake .4s}
+
+/* ---------- ③ 명제 O/X ---------- */
+.ox-row{
+  border-top:1px solid var(--line-soft);padding:9px 0 8px;
+}
+.ox-row:first-of-type{border-top:none;padding-top:2px}
+.ox-t{font-size:13px;font-weight:700;line-height:1.55;margin:0 0 7px;color:var(--ink)}
+.ox-btns{display:flex;gap:6px}
+.oxb{
+  flex:1;height:38px;cursor:pointer;font-family:inherit;font-size:15px;font-weight:900;
+  border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink-2);
+  transition:.14s var(--ease);
+}
+.oxb:hover{border-color:var(--accent)}
+.oxb.on.right{background:#2F7D5B;border-color:#2F7D5B;color:#fff}
+.oxb.on.wrong{background:#C2557E;border-color:#C2557E;color:#fff}
+.ox-fb{font-size:11px;line-height:1.55;color:var(--ink-3);margin:6px 0 0}
+.ox-row.right .ox-fb{color:#1E6347}
+.ox-row.wrong .ox-fb{color:#9E2B52}
+
+/* ---------- ④ 생각 나누기 ---------- */
+.side-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.side-card{
+  cursor:pointer;font-family:inherit;text-align:center;padding:12px 9px;border-radius:14px;
+  border:2px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:5px;align-items:center;
+  transition:.16s var(--ease);
+}
+.side-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 45%, transparent)}
+.side-card.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 8px 18px -14px rgba(0,0,0,.5)}
+.side-emoji{font-size:24px;line-height:1}
+.side-label{font-size:13px;font-weight:900;color:var(--ink);letter-spacing:-.01em}
+.side-line{font-size:11px;line-height:1.5;color:var(--ink-2);font-weight:700;margin-top:2px}
+.reply-card{background:linear-gradient(180deg,#FFFDF8,#F7F2F5)}
+.friend-line{
+  display:flex;gap:8px;align-items:flex-start;font-size:12.5px;font-weight:700;line-height:1.55;
+  color:var(--ink-2);background:#fff;border-radius:12px;padding:9px 11px;margin:0 0 4px;
+  border:1px dashed var(--line);
+}
+.friend-emoji{flex:none;font-size:16px;line-height:1.2}
+.fact-line{
+  font-size:11.5px;font-weight:800;color:#1E4B46;background:#EAF4EF;border-radius:12px;
+  padding:9px 11px;line-height:1.55;margin:2px 0 0;
+}
+.wonder-back{font-size:11.5px;line-height:1.6;color:var(--ink-2);margin:4px 0 8px}
+.wonder-back b{color:var(--accent)}
+
+/* ---------- ⑤ 개요 ---------- */
+.outline-card{background:linear-gradient(180deg,#FFFDF8,#F8F4E9)}
+.outline-grid{display:grid;gap:7px}
+.outline-cell{display:block}
+.oc-label{display:block;font-size:11.5px;font-weight:900;color:var(--accent);margin-bottom:4px;letter-spacing:-.01em}
+.outline-cell .field{width:100%;height:38px;padding:0 10px;font-size:13px}
+
+/* ---------- 읽기 전 애니메이션 접기 ---------- */
+.anim-toggle{
+  display:flex;align-items:center;gap:8px;width:100%;cursor:pointer;font-family:inherit;
+  background:none;border:none;padding:8px 11px;text-align:left;
+}
+.anim-toggle-t{font-size:11px;font-weight:800;color:var(--accent)}
+.anim-chev{margin-left:auto;font-size:11px;color:var(--ink-3)}
+.anim-card.collapsed .anim-body{display:none}
+.anim-card.collapsed{padding-bottom:0}
+
+/* ---------- 낱말 카드 뒷면 (여백 대신 예문) ---------- */
+.fc-back{justify-content:flex-start;gap:6px;padding-bottom:12px}
+.fc-back .fc-tag{position:static;align-self:flex-start}
+.fc-back .fc-mean{padding-top:2px}
+.fc-ex{
+  display:block;font-size:11.5px;line-height:1.6;color:var(--ink-2);
+  background:#fff;border:1px dashed color-mix(in srgb,var(--accent) 30%, transparent);
+  border-radius:10px;padding:7px 9px;
+}
+.fc-ex i{display:block;font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.06em;color:var(--accent);margin-bottom:1px}
+.fc-back .fc-tip{margin-top:auto}
+
+/* ---------- 부모님 페이지 단계 요약 ---------- */
+.stage-line{font-size:11px;line-height:1.7;color:var(--ink-2);background:#F6F1E6;border-radius:10px;padding:8px 10px;margin:8px 0 0}
+.stage-line b{color:var(--ink)}
+
+/* ---------- 연구 근거 페이지: 학원 5단계 ---------- */
+.ac-steps{margin:0 0 12px;padding:10px 11px;border:1.5px solid #D9E5DE;border-radius:14px;background:#F7FBF9}
+.acs{display:grid;gap:1px;padding:7px 0;border-top:1px dashed #D9E5DE}
+.acs:first-of-type{border-top:none}
+.acs b{font-size:12px;color:#1E4B46}
+.acs span{font-size:11px;line-height:1.5;color:var(--ink-2)}
+.acs i{font-style:normal;font-size:10px;color:var(--ink-3)}
+
+/* ---------- 모바일 보정 ---------- */
+@media (max-width:899px){
+  .ac-card{padding:11px 11px 12px;border-radius:14px}
+  .ac-q{font-size:14px}
+  .predict-opt{font-size:13px;padding:9px 10px}
+  .side-grid{gap:6px}
+  .side-card{padding:10px 7px}
+  .side-emoji{font-size:22px}
+  .side-label{font-size:12px}
+  .bg-opt{font-size:12px}
+  /* 읽기 페이지: 애니메이션을 접어 두면 지문이 바로 시작 */
+  .page-read .pen-tools{
+    position:sticky;top:-1px;z-index:6;background:var(--paper);
+    padding:6px 0 8px;margin-top:-4px;box-shadow:0 10px 12px -12px rgba(40,30,10,.55);
+  }
+  /* 마스코트를 하단 바의 빈 자리(페이지 표시와 '다음' 사이)로 옮겨 지문·버튼을 덮지 않게 */
+  .mascot{
+    right:96px;bottom:calc(13px + env(safe-area-inset-bottom));
+    flex-direction:row;align-items:flex-end;gap:0;
+  }
+  .mascot-btn{width:34px;height:34px;opacity:.92;box-shadow:0 4px 10px -6px rgba(80,45,10,.5),inset 0 0 0 1.5px #fff}
+  .mascot-btn svg{width:30px;height:30px;margin-top:1px}
+  .mascot-bubble{
+    position:absolute;right:0;bottom:38px;max-width:214px;font-size:10.5px;line-height:1.45;
+    padding:7px 9px;pointer-events:none;
+  }
+}
+@media (max-width:359px){
+  .side-grid{grid-template-columns:1fr}
+  .core-opts{gap:4px}
+  .core-chip{font-size:11.5px;padding:5px 9px}
+}

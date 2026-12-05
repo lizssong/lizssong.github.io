@@ -1,7 +1,7 @@
 /* ============================================================
    북플립 주니어 · 생각이 자라는 5일
    프로토타입 앱 로직 (의존성 없음)
-   2026-12 개편: 실증 근거 기반 9쪽 구조
+   2026-12 개편 3: 학원식 5단계(예측·정독·구조화·생각 나누기·표현)를 더한 11쪽 구조
    ============================================================ */
 (function () {
   "use strict";
@@ -25,7 +25,8 @@
     keys: {}, org: {}, summary: {},
     write: {}, writeCheck: {}, script: {}, checks: {},
     speechDone: {}, speech30: {}, fluency: {},
-    pen: {}, tool: "pen", flip: {}, chip: {}, stamp: {}, qStep: {}
+    pen: {}, tool: "pen", flip: {}, chip: {}, stamp: {}, qStep: {},
+    predict: {}, know: {}, bgq: {}, core: {}, ox: {}, side: {}, think: {}, thinkReply: {}, wonder: {}, outline: {}, anim: {}
   };
 
   function load() {
@@ -52,9 +53,10 @@
 
   /* ---------------- 페이지 목록 ---------------- */
   // 0 표지 / 1 이 책에 대하여 / 2 맞춤 설정 / 3 목차 / 4 근거
-  // 5~13 1일차 … 41~49 5일차 / 50 칭찬 카드 / 51 부모님 리포트 / 52 요금제 / 53 안내
-  const DAY_PAGE_TYPES = ["opener", "read", "fluency", "words", "questions", "organize", "write", "speech", "parent"];
-  const DAY_PAGES = DAY_PAGE_TYPES.length; // 9
+  // 5~15 1일차 … 61~71 5일차 / 칭찬 카드 / 부모님 리포트 / 요금제 / 안내
+  // 2026-12 개편 3: 학원 수업 구조(읽기 전 → 정독 → 구조화 → 생각 나누기 → 표현)를 반영해 11쪽으로 확장
+  const DAY_PAGE_TYPES = ["opener", "before", "read", "fluency", "words", "questions", "organize", "think", "write", "speech", "parent"];
+  const DAY_PAGES = DAY_PAGE_TYPES.length; // 11
   const FRONT_PAGES = 5;
   const pages = [];
   pages.push({ type: "cover" }, { type: "colophon" }, { type: "onboard" }, { type: "toc" }, { type: "research" });
@@ -64,12 +66,14 @@
   pages.push({ type: "praise" }, { type: "report" }, { type: "plans" }, { type: "guide" });
 
   const OPENER = (d) => FRONT_PAGES + (d - 1) * DAY_PAGES;
+  const PRAISE_PAGE = FRONT_PAGES + D.days.length * DAY_PAGES;
+  const REPORT_PAGE = PRAISE_PAGE + 1;
   const TOTAL_PAGES = pages.length;
   const MAX_SPREAD = Math.floor((TOTAL_PAGES - 1) / 2);
 
   /* ---------------- 별 계산 ---------------- */
-  const STAR_KINDS = ["읽기", "음독", "단어", "독해", "정리", "작문", "발표"];
-  const MAX_STARS = STAR_KINDS.length * D.days.length; // 35
+  const STAR_KINDS = ["예측", "읽기", "음독", "단어", "독해", "정리", "생각", "작문", "발표"];
+  const MAX_STARS = STAR_KINDS.length * D.days.length; // 45
 
   const eojeolCount = (t) => String(t || "").trim().split(/\s+/).filter(Boolean).length;
   function fluStats(day, att) {
@@ -93,18 +97,32 @@
     const sumLen = (state.summary[d] || "").trim().length;
     const winRows = day.write.rows.filter((_, i) => (state.write[`${d}-r${i}`] || "").trim()).length;
     const sChip = day.words.filter((w, i) => (state.chip[`${d}-${i}`] || "") === w.word).length;
+    /* 학원식 단계(개편 3) 집계 */
+    const knowCnt = (state.know[d] || []).length;
+    const predictOk = state.predict[d] != null;
+    const bgOk = !!(day.before && state.bgq[d] === day.before.bg.correct);
+    const core = day.core || [];
+    const coreOk = core.filter((c, i) => state.core[`${d}-c${i}`] === c.key).length;
+    const ox = day.ox || [];
+    const oxOk = ox.filter((o, i) => state.ox[`${d}-o${i}`] === (o.ok ? 1 : 0)).length;
+    const sideOk = state.side[d] != null;
+    const thinkLen = (state.think[d] || "").trim().length;
+    const outRows = (day.write.outline || []).filter((_, i) => (state.outline[`${d}-u${i}`] || "").trim().length > 1).length;
     const flags = [
-      marked > 0 || circled > 0,
+      predictOk && (knowCnt >= 2 || bgOk),
+      (marked > 0 || circled > 0) && coreOk === core.length,
       flu.length >= 3,
       sChip === day.words.length,
       qsOk === 3 && evOk === 3,
-      keys.length === 3 && orgOk === day.organizer.rows.length && sumLen >= 10,
-      winRows === 3,
+      keys.length === 3 && orgOk === day.organizer.rows.length && sumLen >= 10 && oxOk === ox.length,
+      sideOk && thinkLen > 2,
+      winRows === 3 && outRows >= 2,
       !!state.speechDone[d]
     ];
     return {
       marked, circled, flipped: day.words.filter((_, i) => state.flip[`${d}-${i}`]).length, chipsOk: sChip,
       flu: flu.length, wordsOk, guesses, qsOk, evOk, keys: keys.length, orgOk, sumLen, winRows,
+      knowCnt, predictOk, bgOk, coreOk, coreAll: core.length, oxOk, oxAll: ox.length, sideOk, thinkLen, outRows,
       speech: !!state.speechDone[d], speech30: !!state.speech30[d],
       flags, stars: flags.filter(Boolean).length
     };
@@ -355,7 +373,10 @@
     b.textContent = msg;
     b.classList.add("show");
     clearTimeout(mascotTimer);
-    mascotTimer = setTimeout(() => b.classList.remove("show"), ms || 4400);
+    // 좁은 화면에서는 말풍선이 지문을 오래 가리지 않도록 조금 짧게
+    let dur = ms || 4400;
+    if (typeof window.matchMedia === "function" && window.matchMedia("(max-width: 899px)").matches) dur = Math.min(dur, 3000);
+    mascotTimer = setTimeout(() => b.classList.remove("show"), dur);
   }
   function paintMascot(pageObj) {
     const box = $("#mascot");
@@ -519,7 +540,7 @@
       <h1 class="page-title">한 장씩 넘기는<br>25분 문해력 루틴</h1>
       <p class="page-sub">종이 학습지처럼 넘기고, 디지털처럼 바로 채점합니다. 아이가 혼자 끝낼 수 있게 설계했어요.</p>
       <div class="note" style="margin-bottom:10px">
-        <b>이렇게 써요 · 7단계</b><br>
+        <b>이렇게 써요 · 9단계</b><br>
         ${D.routine.map((r, i) => `${i + 1}) ${esc(r.step)} — ${esc(r.desc)}`).join("<br>")}
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
@@ -583,7 +604,7 @@
     return `<article class="page">
       <div class="kicker"><span class="dot"></span>목차 · 5일 코스</div>
       <h1 class="page-title">무엇을 배우나요?</h1>
-      <p class="page-sub">하루에 한 주제, 9쪽. 1일차는 무료로 전체가 열려 있어요.</p>
+      <p class="page-sub">하루에 한 주제, 11쪽. 1일차는 무료로 전체가 열려 있어요.</p>
       <ul class="toc">
         ${D.days.map((d) => {
           const st = dayStats(d.n);
@@ -602,7 +623,7 @@
         }).join("")}
       </ul>
       <div class="toc-foot">
-        <span>하루 25분 · 7단계</span>
+        <span>하루 25분 · 9단계</span>
         <span>모은 별 <b>${total}</b> / ${MAX_STARS}</span>
       </div>
       ${foot(idx, "목차")}
@@ -614,7 +635,12 @@
     return `<article class="page research">
       <div class="kicker"><span class="dot" style="--accent:#1E4B46"></span>이 워크북의 근거</div>
       <h1 class="page-title">왜 이렇게<br>만들었나요?</h1>
-      <p class="page-sub" style="margin-bottom:10px">7단계 활동마다 실제 실험·메타분석에서 확인된 방법을 하나씩 붙였습니다. 수치는 원문에서 확인한 값입니다.</p>
+      <p class="page-sub" style="margin-bottom:10px">9단계 활동마다 실제 실험·메타분석에서 확인된 방법을 하나씩 붙였습니다. 수치는 원문에서 확인한 값입니다.</p>
+      ${D.academySteps ? `<div class="ac-steps">
+        <p class="step-label" style="color:#1E4B46">국어·독서논술 학원 수업 구조를 옮겼어요</p>
+        ${D.academySteps.map((s) => `<div class="acs"><b>${esc(s.n)} ${esc(s.name)}</b><span>${esc(s.desc)}</span><i>${esc(s.from)}</i></div>`).join("")}
+        <p class="fine">한우리독서토론논술·문해원·대교 솔루니·리딩엠의 공개 자료와 수업 후기를 교차 확인해 공통 단계만 뽑았습니다.</p>
+      </div>` : ""}
       <div class="ev-cards">
         ${D.evidence.map((e) => `
           <button class="ev-card" type="button" data-ev-open="${e.id}">
@@ -629,11 +655,11 @@
   }
 
   /* ---------------- 1일차 표지 ---------------- */
-  const KID_ICO = { opener: "✨", read: "📖", fluency: "🎤", words: "🔤", questions: "🔎", organize: "🧩", write: "✏️", speech: "🎉", parent: "👩‍👦" };
+  const KID_ICO = { opener: "✨", before: "🧠", read: "📖", fluency: "🎤", words: "🔤", questions: "🔎", organize: "🧩", think: "💬", write: "✏️", speech: "🎉", parent: "👩‍👦" };
 
   function starDots(d) {
     const st = dayStats(d);
-    return `<div class="star-dots" aria-label="별 ${st.stars}개 / 7개">` +
+    return `<div class="star-dots" aria-label="별 ${st.stars}개 / ${STAR_KINDS.length}개">` +
       STAR_KINDS.map((k, i) => `<span class="sdot${st.flags[i] ? " on" : ""}" data-sdot="${d}-${i}" title="${k}">${st.flags[i] ? "★" : "☆"}</span>`).join("") +
       `</div>`;
   }
@@ -651,10 +677,72 @@
         ${locked ? "미리보기로 열기" : "시작하기"} <span>→</span>
       </button>
       <div class="opener-foot">
-        <span class="of-left">9쪽 · 25분</span>
-        ${d < 5 ? `<button class="link-next" type="button" data-goto="${OPENER(d + 1)}">${d + 1}일차 ›</button>` : `<button class="link-next" type="button" data-goto="50">칭찬 카드 ›</button>`}
+        <span class="of-left">11쪽 · 25분</span>
+        ${d < 5 ? `<button class="link-next" type="button" data-goto="${OPENER(d + 1)}">${d + 1}일차 ›</button>` : `<button class="link-next" type="button" data-goto="${PRAISE_PAGE}">칭찬 카드 ›</button>`}
       </div>
       ${foot(idx, `${d}일차 표지`)}
+    </article>`;
+  }
+
+  /* ---------------- 읽기 전 · 호기심 열기 (한우리 '생각열기' / 솔루니 '독서 전') ---------------- */
+  function renderBefore(idx, d) {
+    const day = D.days[d - 1];
+    const b = day.before;
+    if (!b) return renderOpener(idx, d);
+    const pick = state.predict[d];
+    const correctIdx = b.predict.options.findIndex((o) => o.ok);
+    const knows = state.know[d] || [];
+    const bgPick = state.bgq[d];
+    return `<article class="page page-before" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
+      <div class="kicker"><span class="k-ico">${KID_ICO.before}</span>${d}일차 · 읽기 전</div>
+      <h1 class="page-title sm">읽기 전에<br>먼저 맞혀 봐요</h1>
+      <p class="page-sub">정답을 몰라도 괜찮아요. 짐작하고 나서 읽으면 머리에 더 오래 남아요.</p>
+
+      <div class="ac-card">
+        <p class="step-label">1. 제목 보고 맞히기</p>
+        <p class="ac-q">${esc(b.predict.q)}</p>
+        <div class="predict-grid">
+          ${b.predict.options.map((o, i) => {
+            const on = pick === i;
+            const cls = pick == null ? "" : (o.ok ? " right" : (on ? " wrong" : " dim"));
+            return `<button class="predict-opt${cls}" type="button" data-predict="${d}-${i}" aria-pressed="${on}">
+              <span class="po-num">${i + 1}</span><span class="po-txt">${esc(o.t)}</span>${pick != null && o.ok ? `<span class="po-ok">✓</span>` : ""}
+            </button>`;
+          }).join("")}
+        </div>
+        <p class="ac-fb" data-predict-fb>${pick == null ? "" : (b.predict.options[pick].ok
+          ? "맞혔어요! 이 글의 주제예요. 읽으면서 어떻게 설명하는지 봐요."
+          : `아쉬워요. 이 글은 ‘${esc(b.predict.options[correctIdx].t)}’에 대한 글이에요.`)}</p>
+      </div>
+
+      <div class="ac-card">
+        <p class="step-label">2. 내가 아는 것 톡톡 <span class="step-sub">${knows.length}/3</span></p>
+        <div class="know-chips">
+          ${b.knows.map((k, i) => `<button class="know-chip${knows.includes(i) ? " on" : ""}" type="button" data-know="${d}-${i}" aria-pressed="${knows.includes(i)}">
+            <span class="kc-box">${knows.includes(i) ? "✓" : ""}</span><span>${esc(k)}</span>
+          </button>`).join("")}
+        </div>
+        <p class="ac-hint">기억나는 것만 눌러도 돼요.</p>
+      </div>
+
+      <div class="ac-card">
+        <p class="step-label">3. 배경지식 확인</p>
+        <p class="ac-q">${esc(b.bg.q)}</p>
+        <div class="bg-opts">
+          ${b.bg.options.map((o, i) => {
+            const cls = bgPick == null ? "" : (i === b.bg.correct ? " right" : (bgPick === i ? " wrong" : ""));
+            return `<button class="bg-opt${cls}" type="button" data-bg="${d}-${i}">${esc(o)}</button>`;
+          }).join("")}
+        </div>
+        <p class="ac-fb" data-bg-fb>${bgPick == null ? "" : (bgPick === b.bg.correct ? "✓ 맞아요. " + esc(b.bgNote) : "✗ 다시 골라 봐요. 글을 읽으면 저절로 알게 돼요.")}</p>
+      </div>
+
+      <div class="ac-card">
+        <p class="step-label">4. 궁금한 것 하나</p>
+        <textarea class="field" rows="2" data-field="wonder:${d}" placeholder="${esc(b.wonder)}" aria-label="궁금한 것">${esc(state.wonder[d] || "")}</textarea>
+        <p class="ac-hint">이 질문은 마지막 ‘생각 나누기’에서 다시 써요.</p>
+      </div>
+      ${foot(idx, `${d}일차 · 읽기 전`)}
     </article>`;
   }
 
@@ -666,20 +754,48 @@
 
   function animCard(d, day) {
     if (!window.BF_ANIM) return "";
-    return `<div class="anim-card" data-anim="${d}">
-      <div class="anim-head">
+    const narrow = typeof window.matchMedia === "function" && window.matchMedia("(max-width: 899px)").matches;
+    const opened = state.anim[d] === undefined ? !narrow : !!state.anim[d];
+    return `<div class="anim-card${opened ? "" : " collapsed"}" data-anim="${d}">
+      <button class="anim-toggle" type="button" data-anim-toggle="${d}" aria-expanded="${opened}">
         <span class="anim-badge">10초 애니메이션</span>
-        <span class="anim-hint">▶ 눌러 보고, 슬라이더로 끌어 보세요</span>
+        <span class="anim-toggle-t">${opened ? "접어 두기" : "펼쳐서 보기"}</span>
+        <span class="anim-chev" aria-hidden="true">${opened ? "▴" : "▾"}</span>
+      </button>
+      <div class="anim-body">
+        <canvas class="anim-canvas" data-anim-canvas="${d}" width="720" height="360"
+          aria-label="${esc(day.topic)} 10초 애니메이션"></canvas>
+        <p class="anim-caption">${esc(BF_ANIM.caption(d))}</p>
+        <div class="anim-ctrl">
+          <button class="anim-play" type="button" data-anim-play="${d}" aria-label="재생">▶</button>
+          <input class="anim-range" type="range" min="0" max="10" step="0.05" value="0"
+            data-anim-range="${d}" aria-label="애니메이션 시간(0~10초)">
+          <span class="anim-time" data-anim-time="${d}">0.0초</span>
+        </div>
       </div>
-      <canvas class="anim-canvas" data-anim-canvas="${d}" width="720" height="360"
-        aria-label="${esc(day.topic)} 10초 애니메이션"></canvas>
-      <p class="anim-caption">${esc(BF_ANIM.caption(d))}</p>
-      <div class="anim-ctrl">
-        <button class="anim-play" type="button" data-anim-play="${d}" aria-label="재생">▶</button>
-        <input class="anim-range" type="range" min="0" max="10" step="0.05" value="0"
-          data-anim-range="${d}" aria-label="애니메이션 시간(0~10초)">
-        <span class="anim-time" data-anim-time="${d}">0.0초</span>
-      </div>
+    </div>`;
+  }
+
+  /* 문단별 핵심어 콕 (한우리·문해원 '문단 중심내용·핵심어') */
+  function coreBlock(d, day) {
+    const core = day.core || [];
+    if (!core.length) return "";
+    const ok = core.filter((c, i) => state.core[`${d}-c${i}`] === c.key).length;
+    return `<div class="core-box">
+      <p class="step-label">문단마다 핵심어 하나 콕! <span class="step-sub">${ok}/${core.length}</span></p>
+      ${core.map((c, i) => {
+        const pick = state.core[`${d}-c${i}`];
+        return `<div class="core-row" data-core-row="${d}-${i}">
+          <span class="core-no">${i + 1}문단</span>
+          <div class="core-opts">
+            ${c.options.map((o, j) => {
+              const cls = pick == null ? "" : (j === c.key ? " right" : (pick === j ? " wrong" : ""));
+              return `<button class="core-chip${cls}" type="button" data-core="${d}-${i}-${j}">${esc(o)}${pick != null && j === c.key ? " ✓" : ""}</button>`;
+            }).join("")}
+          </div>
+        </div>`;
+      }).join("")}
+      <p class="ac-hint">그 문단이 말하는 가장 중요한 낱말을 골라요.</p>
     </div>`;
   }
 
@@ -718,6 +834,7 @@
         <span class="counts"><b data-pen-count="${d}">${pen.length}</b> 동그라미 · <b data-mark-count="${d}">${marked.length}</b> 형광펜</span>
         <span class="hint-soft">다시 누르면 지워져요</span>
       </div>
+      ${coreBlock(d, day)}
       <p class="read-tip">${esc(day.readTip)}</p>
       ${foot(idx, `${d}일차 · 읽기`)}
     </article>`;
@@ -806,6 +923,7 @@
           <span class="fc-face fc-back" aria-hidden="${!flipped}">
             <span class="fc-tag back">뜻</span>
             <span class="fc-mean">${esc(w.mean)}</span>
+            <span class="fc-ex"><i>이렇게 써요</i>${esc(String(w.example || "").replace(/\(\s*\)/, "‘" + w.word + "’"))}</span>
             <span class="fc-tip">한 번 더 누르면 접혀요</span>
           </span>
         </button>
@@ -905,6 +1023,25 @@
       <h1 class="page-title sm">구조를 세우고<br>한 문장으로 줄여요</h1>
       <p class="page-sub">이 글은 <b>${esc(day.textStructure)}</b> 구조예요.</p>
 
+      <div class="flow-card ox-card">
+        <p class="step-label">0. 이 말, 글에 맞아? O / X <span class="step-sub">${dayStats(d).oxOk}/${(day.ox || []).length}</span></p>
+        ${(day.ox || []).map((o, i) => {
+          const pick = state.ox[`${d}-o${i}`];
+          const answer = o.ok ? 1 : 0;
+          const done = pick != null;
+          const right = done && pick === answer;
+          return `<div class="ox-row${done ? (right ? " right" : " wrong") : ""}">
+            <p class="ox-t">${esc(o.t)}</p>
+            <div class="ox-btns">
+              <button class="oxb${done && pick === 1 ? (answer === 1 ? " on right" : " on wrong") : ""}" type="button" data-ox="${d}-${i}-1" aria-pressed="${pick === 1}">O</button>
+              <button class="oxb${done && pick === 0 ? (answer === 0 ? " on right" : " on wrong") : ""}" type="button" data-ox="${d}-${i}-0" aria-pressed="${pick === 0}">X</button>
+            </div>
+            <p class="ox-fb" data-ox-fb="${d}-${i}">${done ? (right ? "✓ 맞아요. " + esc(o.why) : "✗ 글을 다시 찾아봐요. " + esc(o.why)) : ""}</p>
+          </div>`;
+        }).join("")}
+        <p class="ac-hint">맞는 말은 O, 틀린 말은 X. 틀린 까닭을 말로 설명해 봐요.</p>
+      </div>
+
       <div class="flow-card">
         <p class="step-label">1. ${esc(day.organizer.title)}</p>
         <div class="org-table">
@@ -938,6 +1075,52 @@
     </article>`;
   }
 
+  /* ---------------- 생각 나누기 (열린 발문 · 찬반 입장 · 친구 생각) ---------------- */
+  function renderThink(idx, d) {
+    const day = D.days[d - 1];
+    const t = day.think;
+    if (!t) return renderOrganize(idx, d);
+    const pick = state.side[d];
+    const other = pick == null ? 1 : 1 - pick;
+    const wonder = (state.wonder[d] || "").trim();
+    return `<article class="page page-think" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
+      <div class="kicker"><span class="k-ico">${KID_ICO.think}</span>${d}일차 · 생각 나누기</div>
+      <h1 class="page-title sm">틀린 답은 없어요.<br>내 생각을 말해 봐요</h1>
+
+      <div class="ac-card think-q">
+        <p class="step-label">1. 내 입장 고르기</p>
+        <p class="ac-q">${esc(t.q)}</p>
+        <div class="side-grid">
+          ${t.sides.map((s, i) => `<button class="side-card${pick === i ? " on" : ""}" type="button" data-side="${d}-${i}" aria-pressed="${pick === i}" style="--accent:${day.accent}">
+            <span class="side-emoji">${s.emoji}</span>
+            <span class="side-label">${esc(s.label)}</span>
+            ${pick === i ? `<span class="side-line">“${esc(s.line)}”</span>` : ""}
+          </button>`).join("")}
+        </div>
+        ${pick == null ? `<p class="ac-hint">둘 중에 더 끌리는 쪽을 눌러요. 나중에 바꿔도 돼요.</p>` : ""}
+      </div>
+
+      <div class="ac-card">
+        <p class="step-label">2. 그렇게 생각한 까닭</p>
+        <div class="chips starter-chips">
+          ${["왜냐하면", "내가 겪어 보니", "만약 그렇다면"].map((s) => `<button class="chip-word" type="button" data-think-starter="${d}-${esc(s)}">${esc(s)}…</button>`).join("")}
+        </div>
+        <textarea class="field" rows="3" data-field="think:${d}" placeholder="까닭을 하나만 써도 충분해요." aria-label="내 생각의 까닭">${esc(state.think[d] || "")}</textarea>
+      </div>
+
+      <div class="ac-card reply-card">
+        <p class="step-label">3. 친구 생각도 들어 봐요</p>
+        <p class="friend-line"><span class="friend-emoji">${t.sides[other].emoji}</span>“${esc(t.sides[other].line)}”</p>
+        <p class="ac-q small">${esc(t.reply)}</p>
+        <textarea class="field" rows="2" data-field="thinkReply:${d}" placeholder="예: 그래도 나는 …" aria-label="친구에게 답하기">${esc(state.thinkReply[d] || "")}</textarea>
+      </div>
+
+      ${wonder ? `<p class="wonder-back">내가 읽기 전에 궁금했던 것 · <b>${esc(wonder)}</b> — 궁금증이 풀렸나요?</p>` : ""}
+      <p class="fact-line">${esc(t.fact)}</p>
+      ${foot(idx, `${d}일차 · 생각 나누기`)}
+    </article>`;
+  }
+
   /* ---------------- 작문 ---------------- */
   function renderWrite(idx, d) {
     const day = D.days[d - 1];
@@ -946,6 +1129,16 @@
       <div class="kicker"><span class="k-ico">${KID_ICO.write}</span>${d}일차 · 작문</div>
       <h1 class="page-title sm">내 이야기로<br>세 문장을 써요</h1>
       <div class="note" style="margin-bottom:10px"><b>오늘의 글감</b> ${esc(day.write.prompt)}</div>
+      ${(day.write.outline || []).length ? `<div class="ac-card outline-card">
+        <p class="step-label">1. 글감 모으기 · 개요 세 칸 <span class="step-sub">${(day.write.outline || []).filter((_, i) => (state.outline[`${d}-u${i}`] || "").trim().length > 1).length}/3</span></p>
+        <div class="outline-grid">
+          ${day.write.outline.map((o, i) => `<label class="outline-cell">
+            <span class="oc-label">${esc(o.label)}</span>
+            <input class="field" type="text" data-field="outline:${d}:${i}" value="${esc(state.outline[`${d}-u${i}`] || "")}" placeholder="${esc(o.ph)}" aria-label="${esc(o.label)}">
+          </label>`).join("")}
+        </div>
+      </div>` : ""}
+      <p class="step-label">2. 개요를 보고 세 문장으로</p>
       ${day.write.rows.map((r, i) => `
         <div class="write-row">
           <div class="wr-no">${i + 1}</div>
@@ -1053,13 +1246,16 @@
       </div>
 
       <div class="mini-report">
+        <div><b>${st.predictOk ? "★" : "-"}</b><span>예측</span></div>
         <div><b>${st.marked}</b><span>형광펜</span></div>
         <div><b>${st.flu}/3</b><span>음독</span></div>
         <div><b>${st.qsOk}/3</b><span>독해</span></div>
         <div><b>${st.keys}/3</b><span>핵심문장</span></div>
+        <div><b>${st.sideOk ? "★" : "-"}</b><span>생각</span></div>
         <div><b>${st.winRows}/3</b><span>작문</span></div>
         <div><b>${st.speech ? "★" : "-"}</b><span>발표</span></div>
       </div>
+      <p class="stage-line">오늘의 단계 · 예측 <b>${st.predictOk ? "완료" : "-"}</b> · 문단 핵심어 <b>${st.coreOk}/${st.coreAll}</b> · 명제 O/X <b>${st.oxOk}/${st.oxAll}</b> · 내 생각 <b>${st.sideOk ? "완료" : "-"}</b> · 개요 <b>${st.outRows}/3</b></p>
       ${last ? `<p class="flu-summary">음독 마지막 기록 · <b>${last.wpm}어절/분</b> · 정확도 <b>${last.acc}%</b>${flu[0] ? ` (1차 ${fluStats(day, flu[0]).wpm}어절/분)` : ""}</p>` : ""}
       <p class="flu-summary" style="color:var(--ink-3)">정답 근거: ${day.questions.map((q, i) => `Q${i + 1} ${q.evidence.correct + 1}번`).join(" · ")} · 핵심 문장: ${day.summary.keys.map((k) => k + 1).join(", ")}번</p>
 
@@ -1071,7 +1267,7 @@
 
       <div class="mini-actions">
         <button class="btn small" data-print="1">이 날 인쇄</button>
-        <button class="btn small ghost" data-goto="${d < 5 ? OPENER(d + 1) : 50}">${d < 5 ? "다음 날로" : "칭찬 카드로"}</button>
+        <button class="btn small ghost" data-goto="${d < 5 ? OPENER(d + 1) : PRAISE_PAGE}">${d < 5 ? "다음 날로" : "칭찬 카드로"}</button>
       </div>
 
       <div style="margin-top:8px;font-size:11.5px;line-height:1.7;color:var(--ink-2)">
@@ -1092,13 +1288,13 @@
       <div class="kicker"><span class="dot" style="--accent:#C8A24A"></span>5일 완주 · 칭찬 카드</div>
       <div class="praise">
         <div class="stamp">BOOKFLIP<b>★</b>5 DAYS</div>
-        <h2>${total >= 25 ? "5일을 스스로 끝냈어요!" : "여기까지 온 것만으로 충분해요"}</h2>
-        <p>${total >= 25
+        <h2>${total >= Math.round(MAX_STARS * 0.55) ? "5일을 스스로 끝냈어요!" : "여기까지 온 것만으로 충분해요"}</h2>
+        <p>${total >= Math.round(MAX_STARS * 0.55)
           ? "읽고, 소리 내고, 묻고, 정리하고, 쓰고, 말하는 전 과정을 혼자 해냈습니다. 오늘은 아이가 가장 잘한 페이지를 함께 펴 보세요."
           : "남은 별은 내일 채워도 괜찮아요. 오늘 한 페이지를 아이가 직접 골라 소리 내어 읽어 보게 해 주세요."}</p>
-        <div class="stars">${"★".repeat(Math.min(5, Math.ceil(total / 7)))}${"☆".repeat(5 - Math.min(5, Math.ceil(total / 7)))}</div>
+        <div class="stars">${"★".repeat(Math.min(5, Math.ceil(total / 9)))}${"☆".repeat(5 - Math.min(5, Math.ceil(total / 9)))}</div>
         <div style="font-size:11.5px;color:var(--ink-3);margin-top:4px">모은 별 ${total} / ${MAX_STARS}</div>
-        <button class="btn small" style="margin-top:14px" data-goto="51">부모님 리포트 보기</button>
+        <button class="btn small" style="margin-top:14px" data-goto="${REPORT_PAGE}">부모님 리포트 보기</button>
       </div>
       ${foot(idx, "칭찬 카드")}
     </article>`;
@@ -1121,7 +1317,7 @@
         <td>${st.evOk}/3</td>
         <td>${st.sumLen}자</td>
         <td>${chars}자</td>
-        <td class="num">${st.stars}/7</td>
+        <td class="num">${st.stars}/${STAR_KINDS.length}</td>
       </tr>`;
     }).join("");
     const weakest = D.days.map((d) => ({ n: d.n, st: dayStats(d.n) })).sort((a, b) => a.st.stars - b.st.stars)[0];
@@ -1223,11 +1419,13 @@
       case "toc": return renderTOC(idx);
       case "research": return renderResearch(idx);
       case "opener": return renderOpener(idx, p.day);
+      case "before": return renderBefore(idx, p.day);
       case "read": return renderRead(idx, p.day);
       case "fluency": return renderFluency(idx, p.day);
       case "words": return renderWords(idx, p.day);
       case "questions": return renderQuestions(idx, p.day);
       case "organize": return renderOrganize(idx, p.day);
+      case "think": return renderThink(idx, p.day);
       case "write": return renderWrite(idx, p.day);
       case "speech": return renderSpeech(idx, p.day);
       case "parent": return renderParent(idx, p.day);
@@ -1505,6 +1703,163 @@
       const putBtn = e.target.closest("[data-put]");
       if (putBtn) { putChip(putBtn); return; }
 
+      /* ---- 학원식 단계 인터랙션 ---- */
+      const animToggle = e.target.closest("[data-anim-toggle]");
+      if (animToggle) {
+        const d = Number(animToggle.getAttribute("data-anim-toggle"));
+        const card = $(".anim-card", animToggle.closest(".page") || document) || animToggle.closest(".anim-card");
+        const open = !card.classList.contains("collapsed");
+        card.classList.toggle("collapsed", open);
+        state.anim[d] = !open; save();
+        animToggle.setAttribute("aria-expanded", String(!open));
+        const t = $(".anim-toggle-t", animToggle);
+        if (t) t.textContent = open ? "펼쳐서 보기" : "접어 두기";
+        const chev = $(".anim-chev", animToggle);
+        if (chev) chev.textContent = open ? "▾" : "▴";
+        return;
+      }
+
+      const predictBtn = e.target.closest("[data-predict]");
+      if (predictBtn) {
+        const [d, i] = predictBtn.getAttribute("data-predict").split("-").map(Number);
+        state.predict[d] = i; save();
+        const b = D.days[d - 1].before.predict;
+        const correct = b.options.findIndex((o) => o.ok);
+        $$("[data-predict]").forEach((btn) => {
+          const bi = Number(btn.getAttribute("data-predict").split("-")[1]);
+          btn.classList.toggle("right", bi === correct);
+          btn.classList.toggle("wrong", bi === i && i !== correct);
+          btn.classList.toggle("dim", bi !== correct && bi !== i);
+          btn.setAttribute("aria-pressed", String(bi === i));
+          const okMark = $(".po-ok", btn);
+          if (bi === correct && !okMark) btn.insertAdjacentHTML("beforeend", '<span class="po-ok">✓</span>');
+        });
+        const fb = $("[data-predict-fb]");
+        if (fb) fb.textContent = i === correct
+          ? "맞혔어요! 이 글의 주제예요. 읽으면서 어떻게 설명하는지 봐요."
+          : `아쉬워요. 이 글은 ‘${b.options[correct].t}’에 대한 글이에요.`;
+        if (i === correct) { const r = predictBtn.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 6); }
+        updateCounts(d); return;
+      }
+
+      const knowBtn = e.target.closest("[data-know]");
+      if (knowBtn) {
+        const [d, i] = knowBtn.getAttribute("data-know").split("-").map(Number);
+        const arr = state.know[d] || (state.know[d] = []);
+        const at = arr.indexOf(i);
+        if (at >= 0) arr.splice(at, 1); else arr.push(i);
+        save();
+        knowBtn.classList.toggle("on", arr.includes(i));
+        knowBtn.setAttribute("aria-pressed", String(arr.includes(i)));
+        const box = $(".kc-box", knowBtn);
+        if (box) box.textContent = arr.includes(i) ? "✓" : "";
+        const sub = $(".know-chips").closest(".ac-card").querySelector(".step-sub");
+        if (sub) sub.textContent = `${arr.length}/3`;
+        if (arr.length >= 2) stampOnce(d, "예측", "내가 아는 것에서 시작하면 글이 더 잘 읽혀요!");
+        updateCounts(d); return;
+      }
+
+      const bgBtn = e.target.closest("[data-bg]");
+      if (bgBtn) {
+        const [d, i] = bgBtn.getAttribute("data-bg").split("-").map(Number);
+        state.bgq[d] = i; save();
+        const bg = D.days[d - 1].before.bg;
+        $$("[data-bg]").forEach((btn) => {
+          const bi = Number(btn.getAttribute("data-bg").split("-")[1]);
+          btn.classList.toggle("right", bi === bg.correct);
+          btn.classList.toggle("wrong", bi === i && i !== bg.correct);
+        });
+        const fb = $("[data-bg-fb]");
+        if (fb) fb.textContent = i === bg.correct
+          ? "✓ 맞아요. " + D.days[d - 1].before.bgNote
+          : "✗ 다시 골라 봐요. 글을 읽으면 저절로 알게 돼요.";
+        if (i === bg.correct) { const r = bgBtn.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 6); }
+        updateCounts(d); return;
+      }
+
+      const coreBtn = e.target.closest("[data-core]");
+      if (coreBtn) {
+        const [d, ci, cj] = coreBtn.getAttribute("data-core").split("-").map(Number);
+        state.core[`${d}-c${ci}`] = cj; save();
+        const c = D.days[d - 1].core[ci];
+        const row = coreBtn.closest(".core-row");
+        if (row) $$(".core-chip", row).forEach((btn, j) => {
+          btn.classList.toggle("right", j === c.key);
+          btn.classList.toggle("wrong", j === cj && cj !== c.key);
+          btn.textContent = c.options[j] + (j === c.key ? " ✓" : "");
+        });
+        const day0 = D.days[d - 1];
+        const done = day0.core.filter((cc, k) => state.core[`${d}-c${k}`] === cc.key).length;
+        const csub = $(".core-box .step-sub");
+        if (csub) csub.textContent = `${done}/${day0.core.length}`;
+        if (cj === c.key) {
+          const r = coreBtn.getBoundingClientRect();
+          sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 5);
+          if (done === day0.core.length) stampOnce(d, "읽기", "문단마다 핵심어를 다 찾았어!");
+        }
+        updateCounts(d); return;
+      }
+
+      const oxBtn = e.target.closest("[data-ox]");
+      if (oxBtn) {
+        const [d, oi, val] = oxBtn.getAttribute("data-ox").split("-").map(Number);
+        state.ox[`${d}-o${oi}`] = val; save();
+        const o = D.days[d - 1].ox[oi];
+        const row = oxBtn.closest(".ox-row");
+        const right = val === (o.ok ? 1 : 0);
+        if (row) {
+          row.classList.toggle("right", right);
+          row.classList.toggle("wrong", !right);
+          $$(".oxb", row).forEach((b, j) => {
+            const bv = j === 0 ? 1 : 0;
+            b.classList.toggle("on", bv === val);
+            b.classList.toggle("right", bv === val && right);
+            b.classList.toggle("wrong", bv === val && !right);
+            b.setAttribute("aria-pressed", String(bv === val));
+          });
+          const fb = $(".ox-fb", row);
+          if (fb) fb.textContent = (right ? "✓ 맞아요. " : "✗ 글을 다시 찾아봐요. ") + o.why;
+        }
+        const day0 = D.days[d - 1];
+        const oxDone = day0.ox.filter((oo, k) => state.ox[`${d}-o${k}`] === (oo.ok ? 1 : 0)).length;
+        const osub = $(".ox-card .step-sub");
+        if (osub) osub.textContent = `${oxDone}/${day0.ox.length}`;
+        if (right) { const r = oxBtn.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 6); }
+        updateCounts(d); return;
+      }
+
+      const sideBtn = e.target.closest("[data-side]");
+      if (sideBtn) {
+        const [d, i] = sideBtn.getAttribute("data-side").split("-").map(Number);
+        state.side[d] = i; save();
+        const t = D.days[d - 1].think;
+        $$("[data-side]").forEach((btn) => {
+          const bi = Number(btn.getAttribute("data-side").split("-")[1]);
+          btn.classList.toggle("on", bi === i);
+          btn.setAttribute("aria-pressed", String(bi === i));
+          let line = $(".side-line", btn);
+          if (bi === i && !line) btn.insertAdjacentHTML("beforeend", `<span class="side-line">“${t.sides[bi].line}”</span>`);
+          else if (bi !== i && line) line.remove();
+        });
+        const hint = $(".think-q .ac-hint");
+        if (hint) hint.remove();
+        cheer("좋아, 네 편을 골랐어. 이제 까닭을 말해 보자!");
+        stampOnce(d, "생각", "내 입장을 골랐어!");
+        updateCounts(d); return;
+      }
+
+      const thinkStarter = e.target.closest("[data-think-starter]");
+      if (thinkStarter) {
+        const [d, word] = thinkStarter.getAttribute("data-think-starter").split("-");
+        const ta = $(`[data-field="think:${d}"]`);
+        if (ta) {
+          ta.value = (ta.value ? ta.value.replace(/\s*$/, "") + " " : "") + word + " ";
+          state.think[d] = ta.value; save();
+          ta.focus();
+        }
+        return;
+      }
+
       const qtab = e.target.closest("[data-qtab]");
       if (qtab) {
         const parts = qtab.getAttribute("data-qtab").split(":").map(Number);
@@ -1703,9 +2058,22 @@
       else if (kind === "org") { state.org[`${d}-o${i}`] = el.value; }
       else if (kind === "summary") { state.summary[d] = el.value; }
       else if (kind === "write") { state.write[`${d}-r${i}`] = el.value; }
+      else if (kind === "outline") { state.outline[`${d}-u${i}`] = el.value; }
+      else if (kind === "wonder") { state.wonder[d] = el.value; }
+      else if (kind === "think") { state.think[d] = el.value; }
+      else if (kind === "thinkReply") { state.thinkReply[d] = el.value; }
       else if (kind === "script") { state.script[d] = el.value; }
       save();
       updateCounts(d);
+      if (kind === "outline") {
+        const card = el.closest(".outline-card");
+        const sub = card && $(".step-sub", card);
+        const day = D.days[d - 1];
+        if (sub && day) {
+          const n = (day.write.outline || []).filter((_, k) => (state.outline[`${d}-u${k}`] || "").trim().length > 1).length;
+          sub.textContent = `${n}/3`;
+        }
+      }
     });
     document.addEventListener("change", (e) => {
       const el = e.target;
@@ -1886,7 +2254,7 @@
         <p>${esc(D.brand.sub)}</p>
         <p class="p-small">초2 · 탐구형 5일 코스 워크시트 · 인쇄일 ${new Date().toLocaleDateString("ko-KR")}</p>
         <div class="p-box">
-          <p><b>하루 25분 · 7단계</b></p>
+          <p><b>하루 25분 · 9단계</b></p>
           ${D.routine.map((r) => `<p>· ${esc(r.step)} (${esc(r.min)}) — ${esc(r.desc)}</p>`).join("")}
         </div>
         ${state.unlocked ? "" : `<p class="p-small">※ 잠금 해제 전에는 1일차만 인쇄됩니다.</p>`}
@@ -1900,10 +2268,15 @@
         <div class="p-kicker">${d}일차 · ${esc(day.tag)} · ${esc(day.textStructure)}</div>
         <h1>${esc(day.topic)}</h1>
         <p class="p-small">${esc(day.goal)}</p>
+        ${day.before ? `<div class="p-box">
+          <p><b>읽기 전 · 예측</b> ${esc(day.before.predict.q)}</p>
+          <p class="p-small">${day.before.predict.options.map((o, i) => `(${i + 1}) ${esc(o.t)}`).join(" / ")}</p>
+          <p class="p-small">내가 아는 것: ______________________ · 궁금한 것: ______________________________</p>
+        </div>` : ""}
         <div class="p-passage">
           ${day.passage.map((p) => `<p>${esc(p)}</p>`).join("")}
         </div>
-        <p class="p-small">형광펜 문장 ${st.marked}개 · 음독 ${st.flu}/3회 · 별 ${st.stars}/7</p>
+        <p class="p-small">형광펜 문장 ${st.marked}개 · 음독 ${st.flu}/3회 · 별 ${st.stars}/${STAR_KINDS.length}</p>
       </section>
 
       <section class="print-page">
@@ -1940,6 +2313,18 @@
       </section>
 
       <section class="print-page">
+        <h2>${d}일차 · 생각 넓히기</h2>
+        ${day.ox ? `<p><b>이 말, 글에 맞으면 O, 틀리면 X</b></p>
+        ${day.ox.map((o) => `<p class="p-small">(     ) ${esc(o.t)}</p>`).join("")}` : ""}
+        ${day.think ? `<p style="margin-top:4mm"><b>${esc(day.think.q)}</b></p>
+        <p class="p-small">${day.think.sides.map((sd, i) => `(${i + 1}) ${esc(sd.label)}`).join("   /   ")}</p>
+        <p class="p-small">내가 고른 쪽과 까닭</p>
+        <div class="p-line"></div><div class="p-line"></div>
+        <p class="p-small">친구가 반대로 말한다면 나는</p>
+        <div class="p-line"></div>` : ""}
+      </section>
+
+      <section class="print-page">
         <h2>${d}일차 · 정리 (${esc(day.textStructure)})</h2>
         <table>
           ${day.organizer.rows.map((r) => `<tr><td style="width:38%">${esc(r.label)}</td><td></td></tr>`).join("")}
@@ -1950,6 +2335,7 @@
 
         <h2>${d}일차 · 세 문장 작문</h2>
         <p>${esc(day.write.prompt)}</p>
+        ${(day.write.outline || []).length ? `<p class="p-small">개요 · ${day.write.outline.map((o) => esc(o.label) + " __________________").join(" · ")}</p>` : ""}
         ${day.write.rows.map((r) => `
           <p style="margin-top:3mm">${esc(r.pre)} ${r.post ? esc(r.post) : ""}</p>
           <div class="p-line"></div>`).join("")}
@@ -1992,7 +2378,7 @@
           ${D.days.map((d) => {
             const st = dayStats(d.n);
             const chars = d.write.rows.reduce((a, _, i) => a + (state.write[`${d.n}-r${i}`] || "").length, 0);
-            return `<tr><td>${d.n}</td><td>${esc(d.topic)}</td><td>${st.marked}</td><td>${st.flu}/3</td><td>${st.evOk}/3</td><td>${st.sumLen}자</td><td>${chars}자</td><td>${st.stars}/7</td></tr>`;
+            return `<tr><td>${d.n}</td><td>${esc(d.topic)}</td><td>${st.marked}</td><td>${st.flu}/3</td><td>${st.evOk}/3</td><td>${st.sumLen}자</td><td>${chars}자</td><td>${st.stars}/${STAR_KINDS.length}</td></tr>`;
           }).join("")}
         </table>
         <p class="p-small">이 리포트는 아이가 이 브라우저에서 입력한 내용으로만 만들어집니다. 이름·학교·연락처는 저장하지 않습니다.</p>
