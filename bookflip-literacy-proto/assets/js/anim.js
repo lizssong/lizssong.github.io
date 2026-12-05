@@ -912,12 +912,27 @@
     return state;
   }
 
+  function canvasFor(day) {
+    const sel = day ? `[data-anim-canvas="${day}"]` : "[data-anim-canvas]";
+    return document.querySelector("#sheetRight " + sel)
+      || document.querySelector("#sheetLeft " + sel)
+      || document.querySelector("#sheetRight [data-anim-canvas]")
+      || document.querySelector("#sheetLeft [data-anim-canvas]");
+  }
+  function ensure(day) {
+    if (state.canvas && state.day === day) return true;
+    const c = canvasFor(day);
+    if (!c) return false;
+    mount(c);
+    return state.day === day && !!state.canvas;
+  }
+
   function bind() {
     document.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-anim-play]");
       if (btn) {
         const day = Number(btn.getAttribute("data-anim-play"));
-        if (!state.canvas || state.day !== day) return;
+        if (!ensure(day)) return;
         if (state.playing) pause(); else play();
         return;
       }
@@ -926,7 +941,7 @@
       const range = e.target.closest("[data-anim-range]");
       if (!range) return;
       const day = Number(range.getAttribute("data-anim-range"));
-      if (!state.canvas || state.day !== day) return;
+      if (!ensure(day)) return;
       pause();
       seek(Number(range.value));
     });
@@ -942,7 +957,7 @@
     mount,
     caption(day) { return CAPTIONS[day] || CAPTIONS[1]; },
     mountAll() {
-      const canvas = document.querySelector("[data-anim-canvas]");
+      const canvas = canvasFor(null);
       if (!canvas) { state.canvas = null; state.playing = false; cancelAnimationFrame(state.raf); return; }
       mount(canvas);
     },
