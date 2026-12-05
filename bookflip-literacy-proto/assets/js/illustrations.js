@@ -108,11 +108,14 @@
       <path d="M0 178 C60 160 110 172 176 176 C244 180 300 166 360 178 L360 220 L0 220 Z" fill="url(#hillG)"/>
       <path d="M0 196 C80 184 150 194 232 194 C290 194 330 190 360 192 L360 220 L0 220 Z" fill="#6CB07A" opacity=".55"/>
       <g opacity=".85">
-        <rect x="86" y="160" width="26" height="34" rx="4" fill="#F3E3C4" stroke="${INK}" stroke-opacity=".18" stroke-width="1.5"/>
-        <rect x="90" y="164" width="18" height="26" rx="2" fill="#FFFDF7"/>
-        <path d="M99 168 v18" stroke="#D9CFB8" stroke-width="1.4"/>
+        <g fill="#FFF3D0">
+          <circle cx="96" cy="168" r="3"/><circle cx="104" cy="172" r="2.4"/>
+          <circle cx="78" cy="176" r="2.2"/><circle cx="124" cy="176" r="2.6"/>
+        </g>
+        <path d="M96 176 v-6" stroke="#3A6F4B" stroke-width="1.6"/>
+        <path d="M78 178 v-5" stroke="#3A6F4B" stroke-width="1.4"/>
       </g>
-      ${fox({ x: 236, y: 128, s: 0.78, eyes: "open" })}
+      ${fox({ x: 238, y: 96, s: 0.7, eyes: "open" })}
       <g fill="#FFFFFF" opacity=".9">
         <path d="M150 88 q4 -8 8 0 q6 -2 4 4 q-6 3 -12 0 q-4 -2 0 -4" />
       </g>`;
