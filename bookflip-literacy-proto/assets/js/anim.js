@@ -372,6 +372,24 @@
     ctx.fillStyle = "#FFD469";
     ctx.fill();
 
+    // 낱말 상자
+    ctx.save();
+    for (let i = 0; i < 3; i++) {
+      roundRect(ctx, w * 0.02 + i * 3, h * (0.62 - i * 0.02), w * 0.12, h * 0.2, 6);
+      ctx.fillStyle = i === 2 ? "#FFFFFF" : "#EAF4F0";
+      ctx.fill();
+      ctx.strokeStyle = "#C7DCD6";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    ctx.font = "800 9px " + FONT;
+    ctx.fillStyle = "#7FA79C";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText("낱말", w * 0.08, h * 0.7);
+    ctx.fillText("상자", w * 0.08, h * 0.76);
+    ctx.restore();
+
     // 낱말 칩이 끊임없이 날아가요
     const words = ["안녕", "오늘", "날씨", "좋아", "친구", "또", "빛", "하늘"];
     for (let k = 0; k < 10; k++) {
@@ -466,6 +484,15 @@
     ctx.lineTo(0, h * 0.68);
     ctx.closePath();
     ctx.fill();
+
+    // 구름
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    [[0.18, 0.16, 1], [0.5, 0.1, 0.8], [0.86, 0.18, 0.7]].forEach(([cx, cy, sc]) => {
+      ctx.beginPath();
+      ctx.ellipse(w * cx, h * cy, h * 0.07 * sc, h * 0.035 * sc, 0, 0, Math.PI * 2);
+      ctx.ellipse(w * cx + h * 0.05 * sc, h * cy + h * 0.008 * sc, h * 0.05 * sc, h * 0.028 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
 
     // 눈
     for (let i = 0; i < 30; i++) {
@@ -584,6 +611,35 @@
       }
       ctx.restore();
     }
+
+    // 눈사람
+    ctx.save();
+    ctx.translate(w * 0.2, h * 0.76);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#D8E6F2";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, h * 0.06, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, -h * 0.1, h * 0.042, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, -h * 0.158, h * 0.03, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#4A3728";
+    ctx.beginPath();
+    ctx.arc(-h * 0.012, -h * 0.165, h * 0.005, 0, Math.PI * 2);
+    ctx.arc(h * 0.012, -h * 0.165, h * 0.005, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, -h * 0.158);
+    ctx.lineTo(h * 0.028, -h * 0.152);
+    ctx.lineTo(0, -h * 0.148);
+    ctx.closePath();
+    ctx.fillStyle = "#EF7B45";
+    ctx.fill();
+    ctx.restore();
 
     // 체온계
     const temp = lerp(1, 0.42, prog(t, 0.3, 3.2));
