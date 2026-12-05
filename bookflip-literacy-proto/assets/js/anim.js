@@ -375,7 +375,7 @@
     // 낱말 상자
     ctx.save();
     for (let i = 0; i < 3; i++) {
-      roundRect(ctx, w * 0.02 + i * 3, h * (0.62 - i * 0.02), w * 0.12, h * 0.2, 6);
+      roundRect(ctx, w * 0.02 + i * 3, h * (0.14 - i * 0.015), w * 0.11, h * 0.16, 6);
       ctx.fillStyle = i === 2 ? "#FFFFFF" : "#EAF4F0";
       ctx.fill();
       ctx.strokeStyle = "#C7DCD6";
@@ -386,8 +386,8 @@
     ctx.fillStyle = "#7FA79C";
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
-    ctx.fillText("낱말", w * 0.08, h * 0.7);
-    ctx.fillText("상자", w * 0.08, h * 0.76);
+    ctx.fillText("낱말", w * 0.08, h * 0.22);
+    ctx.fillText("상자", w * 0.08, h * 0.28);
     ctx.restore();
 
     // 낱말 칩이 끊임없이 날아가요
