@@ -245,7 +245,15 @@ textarea.field{font-size:14px;line-height:1.7;border-radius:11px;padding:9px 11p
 .anim-ctrl{padding:8px 14px 12px}
 .anim-caption{padding:10px 14px 2px}
 
-/* ---------- 9. 마무리 다듬기 ---------- */
+/* ---------- 9. 빈 면(속표지) ---------- */
+.ic-illo{
+  width:138px;height:138px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 16px;
+  box-shadow:0 16px 30px -16px rgba(80,45,10,.55),inset 0 0 0 3px #FFF8EA;
+}
+.ic-line{font-family:var(--display);font-size:18px;color:#4E4B43;letter-spacing:-.01em}
+.ic-note{font-size:12.5px;line-height:1.9}
+
+/* ---------- 10. 마무리 다듬기 ---------- */
 .page-sheet{gap:0}
 .tag{font-size:12px;height:28px}
 .summary{font-size:13px;line-height:1.75}

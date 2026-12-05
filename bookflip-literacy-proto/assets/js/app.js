@@ -1474,7 +1474,7 @@
   function emptyPage() {
     return `<div class="page-sheet inside-cover">
       <div class="ic-inner">
-        <div class="ic-mark" aria-hidden="true">北</div>
+        <img class="ic-illo" src="assets/img/flip.webp" width="720" height="720" alt="" loading="lazy" decoding="async" />
         <p class="ic-brand">${esc(D.brand.en)}</p>
         <p class="ic-line">${esc(D.brand.line)}</p>
         <span class="ic-rule"></span>
