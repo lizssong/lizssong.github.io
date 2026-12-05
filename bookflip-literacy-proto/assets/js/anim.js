@@ -821,6 +821,7 @@
 
   /* ---------- 플레이어 ---------- */
   const state = { day: null, canvas: null, ctx: null, t: 0, playing: false, raf: 0, last: 0, w: 360, h: 200 };
+  let runToken = 0;   // 재생 체인이 하나만 돌도록 하는 토큰
 
   function sizeCanvas() {
     const c = state.canvas;
@@ -865,28 +866,30 @@
     }
   }
 
-  function tick(now) {
-    if (!state.playing) return;
-    if (!state.last) state.last = now;
-    const dt = Math.min(0.05, (now - state.last) / 1000);
-    state.last = now;
-    state.t += dt;
-    if (state.t >= DUR) state.t = 0;
-    draw();
-    syncUI();
-    state.raf = requestAnimationFrame(tick);
-  }
-
   function play() {
     if (!state.ctx) return;
+    if (state.playing) { syncUI(); return; }
     state.playing = true;
     state.last = 0;
     cancelAnimationFrame(state.raf);
-    state.raf = requestAnimationFrame(tick);
+    const token = ++runToken;
+    const step = (now) => {
+      if (!state.playing || token !== runToken) return;
+      if (!state.last) state.last = now;
+      const dt = Math.min(0.05, (now - state.last) / 1000);
+      state.last = now;
+      state.t += dt;
+      if (state.t >= DUR) state.t = 0;
+      draw();
+      syncUI();
+      state.raf = requestAnimationFrame(step);
+    };
+    state.raf = requestAnimationFrame(step);
     syncUI();
   }
   function pause() {
     state.playing = false;
+    runToken++;
     cancelAnimationFrame(state.raf);
     syncUI();
   }
