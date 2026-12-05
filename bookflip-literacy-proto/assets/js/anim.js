@@ -251,22 +251,21 @@
       ctx.fillStyle = "#FFFFFF";
       slots.forEach(([x, y]) => {
         ctx.beginPath();
-        ctx.ellipse(x, y + pr * 0.52, pr * 0.62, pr * 0.15, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y + 8, pr * 0.66, pr * 0.16, 0, 0, Math.PI * 2);
         ctx.fill();
       });
       ctx.restore();
     }
 
     for (let i = 0; i < 4; i++) {
-      const a0 = -Math.PI / 2 + (Math.PI / 2) * i;
+      const a0 = lerp(-Math.PI / 2 + (Math.PI / 2) * i, -Math.PI * 0.75, move);
       const g = cut * 0.03;
       const [tx, ty] = slots[i];
       const x = lerp(cx, tx, move);
       const y = lerp(cy, ty, move) - Math.sin(move * Math.PI) * h * 0.16;
-      const sc = lerp(1, 0.78, move);
+      const sc = lerp(1, 0.8, move);
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(lerp(0, (i - 1.5) * 0.09, move));
       ctx.scale(sc, sc);
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -300,7 +299,7 @@
       ctx.globalAlpha = lab;
       slots.forEach(([x, y], i) => {
         const bob = Math.sin(t * 3 + i) * h * 0.01;
-        pill(ctx, x - 25, y - pr * 0.62 + bob, 50, 21, "rgba(255,255,255,.96)", "1/4", "#EF7B45", 12);
+        pill(ctx, x - 25, y - pr * 0.95 + bob, 50, 21, "rgba(255,255,255,.96)", "1/4", "#EF7B45", 12);
       });
       ctx.restore();
     }
@@ -338,6 +337,15 @@
 
     // 로봇
     const bx = w * 0.7, by = h * 0.52, bw = w * 0.19, bh = h * 0.5;
+    ctx.strokeStyle = "#B9CBDD";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(bx - bw / 2 + 4, by);
+    ctx.lineTo(bx - bw * 0.74, by + Math.sin(t * 3) * h * 0.02);
+    ctx.moveTo(bx + bw / 2 - 4, by);
+    ctx.lineTo(bx + bw * 0.74, by - Math.sin(t * 3) * h * 0.02);
+    ctx.stroke();
     roundRect(ctx, bx - bw / 2, by - bh / 2, bw, bh, bh * 0.2);
     ctx.fillStyle = "#FBFDFF";
     ctx.fill();
@@ -363,16 +371,6 @@
     ctx.arc(bx, by - bh / 2 - h * 0.065, h * 0.02 + Math.sin(t * 4) * 1, 0, Math.PI * 2);
     ctx.fillStyle = "#FFD469";
     ctx.fill();
-    // 팔
-    ctx.strokeStyle = "#B9CBDD";
-    ctx.lineWidth = 4;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(bx - bw / 2, by);
-    ctx.lineTo(bx - bw * 0.72, by + Math.sin(t * 3) * h * 0.02);
-    ctx.moveTo(bx + bw / 2, by);
-    ctx.lineTo(bx + bw * 0.72, by - Math.sin(t * 3) * h * 0.02);
-    ctx.stroke();
 
     // 낱말 칩이 끊임없이 날아가요
     const words = ["안녕", "오늘", "날씨", "좋아", "친구", "또", "빛", "하늘"];
@@ -511,7 +509,7 @@
     });
 
     // 굴 (반원 동굴)
-    const bx = w * 0.66, by = h * 0.82, brw = w * 0.17, brh = h * 0.19;
+    const bx = w * 0.64, by = h * 0.84, brw = w * 0.145, brh = h * 0.17;
     ctx.fillStyle = "#7B5334";
     ctx.beginPath();
     ctx.moveTo(bx - brw, by);
