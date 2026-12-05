@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>selftest</title>
+<style>
+  body{margin:0;background:#111;color:#ddd;font:12px/1.5 system-ui,sans-serif}
+  .row{display:flex;gap:12px;padding:10px;align-items:flex-start}
+  iframe{border:0;background:#fff;border-radius:8px}
+  #out{white-space:pre-wrap;padding:10px;font-family:ui-monospace,monospace;font-size:11px;max-height:45vh;overflow:auto}
+  .ok{color:#7dffa8}.bad{color:#ff8a8a}
+</style></head>
+<body>
+<div class="row">
+  <iframe id="desk" src="./index.html" width="1280" height="800" title="desktop"></iframe>
+  <iframe id="mob" src="./index.html" width="390" height="844" title="mobile"></iframe>
+</div>
+<pre id="out">running…</pre>
+<script>
+const results = [];
+const errors = [];
+const paywalls = [];
+
+function hookErrors(win, tag) {
+  win.addEventListener('error', (e) => errors.push(tag + ': ' + (e.message || e.type) + ' @' + (e.filename || '') + ':' + (e.lineno || '')));
+  win.addEventListener('unhandledrejection', (e) => errors.push(tag + ' promise: ' + e.reason));
+}
+
+function snapshotFrame(win, tag) {
+  const doc = win.document;
+  const label = doc.querySelector('#pageLabel')?.textContent?.trim() || '?';
+  const sheets = doc.querySelectorAll('.page-sheet');
+  const right = doc.querySelector('#sheetRight');
+  const left = doc.querySelector('#sheetLeft');
+  const rightText = (right?.innerText || '').replace(/\s+/g, ' ').trim();
+  const leftText = (left?.innerText || '').replace(/\s+/g, ' ').trim();
+  const hasContent = (rightText.length > 20) || (leftText.length > 20);
+  const title = rightText.slice(0, 42);
+  return { tag, label, hasContent, title };
+}
+
+async function walk(win, tag, steps) {
+  hookErrors(win, tag);
+  await new Promise(r => setTimeout(r, 900));
+  results.push({ ...snapshotFrame(win, tag), step: 0 });
+  for (let i = 0; i < steps; i++) {
+    const btn = win.document.querySelector('#nextBtn');
+    if (!btn || btn.disabled) break;
+    btn.click();
+    await new Promise(r => setTimeout(r, 700));
+    const modal = win.document.querySelector('.modal.open');
+    if (modal) {
+      paywalls.push(tag + ':' + (win.document.querySelector('#pageLabel')?.textContent || ''));
+      const un = win.document.querySelector('[data-action="unlock"]');
+      if (un) un.click();
+      await new Promise(r => setTimeout(r, 900));
+    }
+    await new Promise(r => setTimeout(r, 260));
+    results.push({ ...snapshotFrame(win, tag), step: i + 1 });
+  }
+}
+
+async function run() {
+  const desk = document.getElementById('desk').contentWindow;
+  const mob = document.getElementById('mob').contentWindow;
+  await walk(desk, 'D', 60);
+  await walk(mob, 'M', 60);
+
+  const bad = results.filter(r => !r.hasContent);
+  const lines = [];
+  lines.push('RESULTS ' + results.length + ' · ERRORS ' + errors.length + ' · EMPTY ' + bad.length + ' · PAYWALL ' + paywalls.length + ' [' + paywalls.join(', ') + ']');
+  const byTag = {};
+  results.forEach(r => { (byTag[r.tag] = byTag[r.tag] || []).push(r.label + ' ' + (r.title || '(empty)')); });
+  Object.entries(byTag).forEach(([t, arr]) => {
+    lines.push('[' + t + '] ' + arr.join(' | '));
+  });
+  if (errors.length) lines.push('ERRORS:\n' + errors.join('\n'));
+  const out = document.getElementById('out');
+  out.textContent = lines.join('\n');
+  out.className = bad.length || errors.length ? 'bad' : 'ok';
+  document.title = 'DONE ' + results.length + ' err' + errors.length + ' empty' + bad.length;
+}
+window.addEventListener('load', () => setTimeout(run, 400));
+</script>
+</body></html>
