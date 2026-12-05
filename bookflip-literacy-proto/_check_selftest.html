@@ -18,6 +18,7 @@
 <script>
 const results = [];
 const errors = [];
+const paywalls = [];
 
 function hookErrors(win, tag) {
   win.addEventListener('error', (e) => errors.push(tag + ': ' + (e.message || e.type) + ' @' + (e.filename || '') + ':' + (e.lineno || '')));
@@ -45,7 +46,15 @@ async function walk(win, tag, steps) {
     const btn = win.document.querySelector('#nextBtn');
     if (!btn || btn.disabled) break;
     btn.click();
-    await new Promise(r => setTimeout(r, 880));
+    await new Promise(r => setTimeout(r, 700));
+    const modal = win.document.querySelector('.modal.open');
+    if (modal) {
+      paywalls.push(tag + ':' + (win.document.querySelector('#pageLabel')?.textContent || ''));
+      const un = win.document.querySelector('[data-action="unlock"]');
+      if (un) un.click();
+      await new Promise(r => setTimeout(r, 900));
+    }
+    await new Promise(r => setTimeout(r, 260));
     results.push({ ...snapshotFrame(win, tag), step: i + 1 });
   }
 }
@@ -58,7 +67,7 @@ async function run() {
 
   const bad = results.filter(r => !r.hasContent);
   const lines = [];
-  lines.push('RESULTS ' + results.length + ' · ERRORS ' + errors.length + ' · EMPTY ' + bad.length);
+  lines.push('RESULTS ' + results.length + ' · ERRORS ' + errors.length + ' · EMPTY ' + bad.length + ' · PAYWALL ' + paywalls.length + ' [' + paywalls.join(', ') + ']');
   const byTag = {};
   results.forEach(r => { (byTag[r.tag] = byTag[r.tag] || []).push(r.label + ' ' + (r.title || '(empty)')); });
   Object.entries(byTag).forEach(([t, arr]) => {

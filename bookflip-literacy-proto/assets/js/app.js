@@ -128,6 +128,8 @@
     const d = timer.day;
     if (!d) return;
     timer.remain = 0; timerPaint();
+    const stamp = timer.root && $("[data-stamp]", timer.root);
+    if (stamp) { stamp.classList.add("on", "pop"); setTimeout(() => stamp.classList.remove("pop"), 700); }
     if (!state.speechDone[d]) {
       state.speechDone[d] = true; save();
       burstConfetti();
@@ -441,6 +443,7 @@
             <div class="timer-time" data-timer-time>1:00</div>
             <div class="timer-lbl">${done ? "완료 ★" : "1 MINUTE"}</div>
           </div>
+          <span class="stamp-mini ${done ? "on" : ""}" data-stamp aria-hidden="true">60초<b>완료</b></span>
         </div>
         <div class="timer-ctrl">
           <div class="row">
@@ -927,8 +930,11 @@
       if (reset) {
         if (window.confirm("이 브라우저에 저장된 답과 별을 모두 지울까요? 되돌릴 수 없어요.")) {
           try { localStorage.removeItem(STORE_KEY); } catch (err) {}
-          Object.assign(state, { mark: {}, words: {}, q: {}, write: {}, script: {}, checks: {}, speechDone: {} });
-          pos = 0; paintPanes(); toast("기록을 지웠어요");
+          Object.assign(state, {
+            mark: {}, words: {}, q: {}, write: {}, script: {}, checks: {}, speechDone: {},
+            unlocked: false, interest: null
+          });
+          pos = 0; paintPanes(); paintHeader(); toast("기록을 지웠어요 · 처음 상태로 돌아갔어요");
         }
         return;
       }
