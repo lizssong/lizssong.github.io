@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>desktop check · 1280×800</title>
+<style>
+  html,body{margin:0;background:#1b1b1b;color:#bbb;font:12px/1.5 system-ui,sans-serif}
+  .wrap{display:flex;gap:16px;padding:12px;align-items:flex-start}
+  iframe{width:1280px;height:800px;border:0;background:#fff;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .side{max-width:240px}
+  h1{font-size:13px;color:#eee;margin:0 0 6px}
+  code{color:#F2D48D}
+</style></head>
+<body>
+<div class="wrap">
+  <iframe id="frame" src="about:blank" title="desktop 1280x800"></iframe>
+  <div class="side">
+    <h1>1280 × 800 데스크톱 검수</h1>
+    <p>실제 1280×800 뷰포트입니다.</p>
+    <p><code>?p=6</code> 처럼 페이지 번호를 넘겨 바로 열 수 있습니다.</p>
+    <p><code>noindex</code> · 검수용 페이지</p>
+  </div>
+</div>
+<script>
+  const p = new URLSearchParams(location.search).get('p');
+  document.getElementById('frame').src = './index.html?t=' + Date.now() + (p ? '&page=' + encodeURIComponent(p) : '');
+</script>
+</body></html>
