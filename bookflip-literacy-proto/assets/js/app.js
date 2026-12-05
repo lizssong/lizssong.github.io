@@ -413,6 +413,7 @@
     const at = arr.indexOf(key);
     const tap = el.querySelector(".tap-hint");
     if (tap) tap.remove();
+    $$(".tap-hint").forEach((x) => x.remove());
     if (at >= 0) {
       arr.splice(at, 1);
       el.classList.remove("circl");
