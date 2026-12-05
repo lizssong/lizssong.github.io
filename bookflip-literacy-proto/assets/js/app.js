@@ -130,6 +130,8 @@
     timer.remain = 0; timerPaint();
     const stamp = timer.root && $("[data-stamp]", timer.root);
     if (stamp) { stamp.classList.add("on", "pop"); setTimeout(() => stamp.classList.remove("pop"), 700); }
+    const lbl = timer.root && $(".timer-lbl", timer.root);
+    if (lbl) lbl.textContent = "완료 ★";
     if (!state.speechDone[d]) {
       state.speechDone[d] = true; save();
       burstConfetti();
