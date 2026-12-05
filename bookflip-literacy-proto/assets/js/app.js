@@ -496,15 +496,6 @@
         ${day.ask.map((q) => `<p class="q">· ${esc(q)}</p>`).join("")}
       </div>
 
-      <div style="margin-top:10px;font-size:11.5px;line-height:1.7;color:var(--ink-2)">
-        <b style="color:var(--ink)">오늘의 코칭</b> ${esc(day.coach)}
-      </div>
-
-      <div class="tips">
-        ${tips.map((t) => `<div class="tip"><b>${esc(t.title)}</b> — ${esc(t.body)}</div>`).join("")}
-      </div>
-      <p class="fine" style="margin-top:6px">발표 코칭 팁 8가지는 '부모님 리포트'와 인쇄 가이드에 모두 담았습니다.</p>
-
       <div class="mini-report">
         <div><b>${st.marked}</b><span>형광펜</span></div>
         <div><b>${st.qsOk}/3</b><span>독해</span></div>
@@ -512,9 +503,17 @@
         <div><b>${st.speech ? "★" : "-"}</b><span>발표</span></div>
       </div>
 
-      <div style="display:flex;gap:6px;margin-top:10px">
+      <div style="display:flex;gap:6px;margin-top:8px">
         <button class="btn small" data-print="1">이 날 인쇄</button>
         <button class="btn small ghost" data-goto="${d < 5 ? OPENER(d + 1) : 39}">${d < 5 ? "다음 날로" : "칭찬 카드로"}</button>
+      </div>
+
+      <div style="margin-top:10px;font-size:11.5px;line-height:1.7;color:var(--ink-2)">
+        <b style="color:var(--ink)">오늘의 코칭</b> ${esc(day.coach)}
+      </div>
+
+      <div class="tips">
+        ${tips.map((t) => `<div class="tip"><b>${esc(t.title)}</b> — ${esc(t.body)}</div>`).join("")}
       </div>
       ${foot(idx, `${d}일차 · 부모님 가이드`)}
     </article>`;
