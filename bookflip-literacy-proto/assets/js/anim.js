@@ -80,7 +80,7 @@
       stages: [
         { t: 0.0, text: "AI는 책과 글을 아주 많이 읽으며 배워요" },
         { t: 3.3, text: "앞에 온 낱말 다음에 올 말을 골라요" },
-        { t: 6.6, text: "\"안녕\" 다음에는 \"하이\"처럼 자주 온 말을 말해요" }
+        { t: 6.6, text: "‘안녕’ 다음에는 ‘하이’처럼 자주 오는 말을 말해요" }
       ]
     },
     4: {
@@ -262,7 +262,7 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (let k = 0; k < 12; k++) {
-      const local = (t * 0.62 + k * 0.86) % 5.2;
+      const local = (t * 0.62 + k * 0.71) % 5.2;
       const p = local / 2.6;
       if (p < 0 || p > 1) continue;
       const e = easeInOut(p);
