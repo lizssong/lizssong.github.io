@@ -14,7 +14,8 @@
 </style></head>
 <body>
 <div class="wrap">
-  <iframe class="frame" src="./index.html" title="mobile 390x844"></iframe>
+  <iframe class="frame" id="frame" src="about:blank" title="mobile 390x844"></iframe>
+  <script>document.getElementById("frame").src = "./index.html?t=" + Date.now();</script>
   <div class="side">
     <h1>390 × 844 모바일 검수</h1>
     <p>이 프레임은 실제 390×844 뷰포트입니다. 안쪽 페이지에서 스와이프·버튼·타이머를 확인하세요.</p>
