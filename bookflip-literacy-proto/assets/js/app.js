@@ -120,7 +120,7 @@
     if (!timer.root) return;
     const s = $('[data-timer-action="start"]', timer.root);
     const p = $('[data-timer-action="pause"]', timer.root);
-    if (s) s.textContent = timer.running ? "진행 중…" : (timer.remain < 60 && timer.remain > 0 ? "이어서" : "시작");
+    if (s) s.textContent = timer.running ? "진행 중" : (timer.remain < 60 && timer.remain > 0 ? "이어서" : "시작");
     if (s) s.disabled = timer.running;
     if (p) p.disabled = !timer.running;
   }
@@ -1192,6 +1192,12 @@
     load();
     bind();
     paintPanes();
+    // 특정 페이지로 바로 열기 (?page=12) — 검수·공유용
+    const q = new URLSearchParams(location.search).get("page");
+    if (q) {
+      const n = Number(q);
+      if (Number.isFinite(n) && n >= 1 && n <= TOTAL_PAGES) jumpTo(n - 1);
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
