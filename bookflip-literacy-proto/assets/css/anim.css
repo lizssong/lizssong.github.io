@@ -1,0 +1,54 @@
+/* ---------- 10초 애니메이션 카드 ---------- */
+.anim-card{
+  margin:0 0 12px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,#FFFDF7,#FBF6EC);
+  box-shadow:0 8px 18px -14px rgba(60,45,20,.5);
+}
+.anim-head{
+  display:flex;align-items:center;gap:8px;padding:7px 11px 6px;
+}
+.anim-badge{
+  font-size:10px;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--accent);
+  border-radius:999px;padding:3px 9px;
+}
+.anim-hint{font-size:10.5px;color:var(--ink-3)}
+.anim-canvas{
+  display:block;width:100%;height:auto;aspect-ratio:2.55;max-height:208px;
+  background:#EDF4FA;touch-action:pan-y;
+}
+.anim-caption{
+  margin:0;padding:8px 12px 2px;font-size:12.5px;font-weight:800;color:var(--ink);
+  letter-spacing:-.01em;
+}
+.anim-ctrl{
+  display:flex;align-items:center;gap:9px;padding:6px 11px 10px;
+}
+.anim-play{
+  flex:none;width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;
+  background:var(--accent);color:#fff;font-size:15px;line-height:1;
+  box-shadow:0 6px 14px -8px rgba(0,0,0,.6);transition:transform .15s var(--ease);
+}
+.anim-play:hover{transform:translateY(-1px)}
+.anim-play[aria-pressed="true"]{background:#1E4B46}
+.anim-range{
+  flex:1;min-width:80px;height:6px;appearance:none;-webkit-appearance:none;
+  background:linear-gradient(90deg,var(--accent),#BBD4EC);border-radius:999px;outline:none;
+  touch-action:auto;
+}
+.anim-range::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;
+  border:2.5px solid var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:grab;
+}
+.anim-range::-moz-range-thumb{
+  width:18px;height:18px;border-radius:50%;background:#fff;border:2.5px solid var(--accent);cursor:grab;
+}
+.anim-time{
+  flex:none;font-size:11.5px;font-weight:800;color:var(--ink-3);
+  font-variant-numeric:tabular-nums;min-width:44px;text-align:right;
+}
+@media (max-width:899px){
+  .anim-canvas{aspect-ratio:2.1;max-height:186px}
+  .anim-caption{font-size:12px}
+  .anim-hint{display:none}
+  .anim-play{width:40px;height:40px}
+}

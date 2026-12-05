@@ -590,7 +590,7 @@
               <span class="toc-n" style="color:${d.accent}">${String(d.n).padStart(2, "0")}</span>
               <span class="toc-body">
                 <span class="toc-t">${esc(d.topic)}</span>
-                <span class="toc-s">${esc(d.tag)} · 9쪽 · 25분 · ${esc(d.textStructure)}</span>
+                <span class="toc-s">${esc(d.tag)} · 25분</span>
               </span>
               <span class="toc-stars">${"★".repeat(st.stars)}${"☆".repeat(STAR_KINDS.length - st.stars)}</span>
               <span class="toc-lock">${locked ? "🔒" : "›"}</span>
@@ -598,13 +598,9 @@
           </li>`;
         }).join("")}
       </ul>
-      <div class="routine">
-        <div style="display:flex;align-items:baseline;justify-content:space-between">
-          <b style="font-size:12.5px">하루 25분 루틴</b>
-          <span style="font-size:11px;color:var(--ink-3)">별 <b style="color:var(--gold)">${total}</b> / ${MAX_STARS}</span>
-        </div>
-        ${D.routine.map((r) => `<div class="routine-row"><b>${esc(r.step)}</b><span class="m">${esc(r.min)}</span><span>${esc(r.desc)}</span></div>`).join("")}
-        <div class="routine-total">합계 약 25분 · 아이가 혼자 끝낼 수 있는 분량으로 나눴어요.</div>
+      <div class="toc-foot">
+        <span>하루 25분 · 7단계</span>
+        <span>모은 별 <b>${total}</b> / ${MAX_STARS}</span>
       </div>
       ${foot(idx, "목차")}
     </article>`;
@@ -665,6 +661,25 @@
     marker: "문장을 누르면 노란 형광펜이 칠해져요"
   };
 
+  function animCard(d, day) {
+    if (!window.BF_ANIM) return "";
+    return `<div class="anim-card" data-anim="${d}">
+      <div class="anim-head">
+        <span class="anim-badge">10초 애니메이션</span>
+        <span class="anim-hint">▶ 눌러 보고, 슬라이더로 끌어 보세요</span>
+      </div>
+      <canvas class="anim-canvas" data-anim-canvas="${d}" width="720" height="360"
+        aria-label="${esc(day.topic)} 10초 애니메이션"></canvas>
+      <p class="anim-caption">${esc(BF_ANIM.caption(d))}</p>
+      <div class="anim-ctrl">
+        <button class="anim-play" type="button" data-anim-play="${d}" aria-label="재생">▶</button>
+        <input class="anim-range" type="range" min="0" max="10" step="0.05" value="0"
+          data-anim-range="${d}" aria-label="애니메이션 시간(0~10초)">
+        <span class="anim-time" data-anim-time="${d}">0.0초</span>
+      </div>
+    </div>`;
+  }
+
   function renderRead(idx, d) {
     const day = D.days[d - 1];
     const marked = state.mark[d] || [];
@@ -689,6 +704,7 @@
     }).join("");
     return `<article class="page page-read" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
       <div class="kicker"><span class="k-ico">${KID_ICO.read}</span>${d}일차 · 읽기</div>
+      ${animCard(d, day)}
       <div class="pen-tools" data-tool-wrap="${d}" data-tool="${tool}">
         <button class="ptool${tool === "pen" ? " on" : ""}" type="button" data-tool="pen" aria-pressed="${tool === "pen"}"><span class="pt-ico">✏️</span>파란 동그라미</button>
         <button class="ptool${tool === "marker" ? " on" : ""}" type="button" data-tool="marker" aria-pressed="${tool === "marker"}"><span class="pt-ico">🖍</span>형광펜</button>
@@ -1248,6 +1264,7 @@
     paintMeter();
     paintHeader();
     paintMascot((mobile ? pages[pos] : pages[2 * s]) || pages[TOTAL_PAGES - 1]);
+    if (window.BF_ANIM) window.BF_ANIM.mountAll();
     $("#book").classList.remove("flipping");
   }
   function emptyPage() {

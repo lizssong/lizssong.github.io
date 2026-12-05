@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>애니메이션 검수 · seek(t) 0~10초</title>
+<style>
+  body{margin:0;padding:14px;background:#141210;color:#e8e2d6;font:12px/1.6 system-ui,sans-serif}
+  h1{font-size:14px;margin:0 0 8px}
+  #out{white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:11px;background:#1d1a16;padding:10px;border-radius:8px;max-height:40vh;overflow:auto}
+  .ok{color:#8ef0b0}.bad{color:#ff9a9a}
+  .row{display:flex;gap:10px;margin-top:10px}
+  iframe{border:0;background:#fff;border-radius:8px}
+</style></head>
+<body>
+<h1>10초 애니메이션 검수 — window.seek(t)</h1>
+<div id="out">running…</div>
+<div class="row">
+  <iframe id="desk" src="./index.html?page=6" width="1280" height="800" title="desktop"></iframe>
+</div>
+<script>
+const out = document.getElementById('out');
+const errors = [];
+const rows = [];
+const win = document.getElementById('desk').contentWindow;
+
+win.addEventListener('error', (e) => errors.push('error: ' + e.message));
+win.addEventListener('unhandledrejection', (e) => errors.push('promise: ' + e.reason));
+
+function canvasStats(win, idx) {
+  const cs = win.document.querySelectorAll('[data-anim-canvas]');
+  const c = cs[idx || 0];
+  if (!c) return null;
+  const ctx = win.BF_ANIM && c.getContext('2d');
+  if (!ctx) return { blank: true, note: 'no ctx' };
+  const d = ctx.getImageData(0, 0, c.width, c.height).data;
+  let sum = 0, nonWhite = 0;
+  for (let i = 0; i < d.length; i += 4 * 97) {
+    const v = d[i] + d[i+1] + d[i+2];
+    sum += v;
+    if (v < 720) nonWhite++;
+  }
+  return { w: c.width, h: c.height, avg: Math.round(sum / (d.length / (4*97))), nonWhite, blank: nonWhite < 5 };
+}
+
+function run() {
+      const t0 = Date.now();
+      if (!win.BF_ANIM) { out.textContent = 'BF_ANIM 없음'; out.className='bad'; return; }
+      if (typeof win.seek !== 'function') { out.textContent = 'window.seek 없음'; out.className='bad'; return; }
+      const c = win.document.querySelector('[data-anim-canvas]');
+      if (!c) { out.textContent = '캔버스 없음 (페이지 6이 아닐 수 있음)'; out.className='bad'; return; }
+      [0, 2, 4, 6, 8, 10].forEach((t) => {
+        win.seek(t);
+        const s = canvasStats(win);
+        rows.push(`t=${t.toFixed(0)}s  ${s.w}×${s.h}  avg=${s.avg}  nonWhite=${s.nonWhite}  ${s.blank ? 'BLANK!' : 'drawn'}`);
+      });
+      // 슬라이더와 버튼 확인
+      const range = win.document.querySelector('[data-anim-range]');
+      const play = win.document.querySelector('[data-anim-play]');
+      const cap = win.document.querySelector('.anim-caption');
+      rows.push('slider: ' + (range ? `${range.min}~${range.max} step ${range.step}` : '없음'));
+      rows.push('play button: ' + (play ? play.textContent.trim() : '없음'));
+      rows.push('caption: ' + (cap ? cap.textContent.trim() : '없음'));
+      rows.push('elapsed ' + (Date.now() - t0) + 'ms');
+      const bad = errors.length || rows.some(r => r.includes('BLANK') || r.includes('없음'));
+      out.textContent = rows.join('\n') + (errors.length ? '\n\nERRORS:\n' + errors.join('\n') : '\n\nERRORS: 0');
+      out.className = bad ? 'bad' : 'ok';
+      document.title = (bad ? 'FAIL' : 'OK') + ' anim';
+}
+setTimeout(run, 1400);
+</script>
+</body></html>
