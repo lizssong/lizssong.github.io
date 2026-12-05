@@ -157,7 +157,7 @@
 
   /* ---------------- 표지 ---------------- */
   function renderCover(idx) {
-    return `<article class="page" style="min-height:100%">
+    return `<article class="page page-cover" style="min-height:100%">
       <div class="cover">
         <div class="cover-top">
           <div>
