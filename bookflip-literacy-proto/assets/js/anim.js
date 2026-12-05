@@ -787,6 +787,20 @@
     seek,
     play,
     pause,
+    /* 검수·미리보기용: 특정 캔버스에 특정 일차·시각을 그립니다 */
+    drawAt(canvas, day, t) {
+      const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(220, Math.round(rect.width || 360));
+      const h = Math.max(120, Math.round(rect.height || 200));
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      (SCENES[Number(day)] || SCENES[1])(ctx, w, h, t);
+    },
     get t() { return state.t; }
   };
   // 요청한 이름 그대로: window.seek(t) 로 0~10초 장면을 그립니다.
