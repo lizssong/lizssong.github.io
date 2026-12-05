@@ -225,78 +225,98 @@
   function scenePizza(ctx, w, h, t) {
     ctx.fillStyle = "#FFF0D8";
     ctx.fillRect(0, 0, w, h);
-    // 테이블
     ctx.fillStyle = "#E8C79B";
-    ctx.fillRect(0, h * 0.82, w, h * 0.18);
+    ctx.fillRect(0, h * 0.84, w, h * 0.16);
 
-    const cut = prog(t, 0.4, 1.6);
-    const spread = easeInOut(prog(t, 2.0, 5.4));
-    const px = w * 0.5, py = h * 0.44, pr = h * 0.3;
+    const pr = h * 0.27;
+    const cx = w * 0.5, cy = h * 0.4;
+    const cut = prog(t, 0.3, 1.6);
+    const move = easeInOut(prog(t, 2.0, 5.0));
+    const slots = [0.15, 0.38, 0.61, 0.84].map((f) => [w * f, h * 0.56]);
 
-    // 피자(조각 4개)
+    // 큰 접시 (피자가 통째로 있을 때)
+    if (move < 0.7) {
+      ctx.save();
+      ctx.globalAlpha = 1 - move * 1.3;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + pr * 0.66, pr * 1.04, pr * 0.24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    // 조각마다 작은 접시
+    if (move > 0.3) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (move - 0.3) * 3);
+      ctx.fillStyle = "#FFFFFF";
+      slots.forEach(([x, y]) => {
+        ctx.beginPath();
+        ctx.ellipse(x, y + pr * 0.52, pr * 0.62, pr * 0.15, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
     for (let i = 0; i < 4; i++) {
       const a0 = -Math.PI / 2 + (Math.PI / 2) * i;
-      const gap = cut * 0.02;
-      const tx = lerp(0, Math.cos(a0 + Math.PI / 4) * w * 0.34, spread);
-      const ty = lerp(0, Math.sin(a0 + Math.PI / 4) * h * 0.3, spread);
-      const s = 1 - spread * 0.32;
+      const g = cut * 0.03;
+      const [tx, ty] = slots[i];
+      const x = lerp(cx, tx, move);
+      const y = lerp(cy, ty, move) - Math.sin(move * Math.PI) * h * 0.16;
+      const sc = lerp(1, 0.78, move);
       ctx.save();
-      ctx.translate(px + tx, py + ty);
-      ctx.scale(s, s);
+      ctx.translate(x, y);
+      ctx.rotate(lerp(0, (i - 1.5) * 0.09, move));
+      ctx.scale(sc, sc);
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.arc(0, 0, pr, a0 + gap, a0 + Math.PI / 2 - gap);
+      ctx.arc(0, 0, pr, a0 + g, a0 + Math.PI / 2 - g);
       ctx.closePath();
       ctx.fillStyle = "#E8B368";
       ctx.fill();
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.arc(0, 0, pr * 0.84, a0 + gap, a0 + Math.PI / 2 - gap);
+      ctx.arc(0, 0, pr * 0.86, a0 + g, a0 + Math.PI / 2 - g);
       ctx.closePath();
       ctx.fillStyle = "#F6D98F";
       ctx.fill();
-      ctx.fillStyle = "#D9503F";
+      ctx.beginPath();
+      ctx.arc(0, 0, pr * 0.94, a0 + g, a0 + Math.PI / 2 - g);
+      ctx.strokeStyle = "#D9A15B";
+      ctx.lineWidth = pr * 0.1;
+      ctx.stroke();
       const ca = a0 + Math.PI / 4;
       ctx.beginPath();
-      ctx.arc(Math.cos(ca) * pr * 0.55, Math.sin(ca) * pr * 0.55, pr * 0.12, 0, Math.PI * 2);
+      ctx.arc(Math.cos(ca) * pr * 0.5, Math.sin(ca) * pr * 0.5, pr * 0.11, 0, Math.PI * 2);
+      ctx.fillStyle = "#D9503F";
       ctx.fill();
       ctx.restore();
     }
 
-    // 접시
-    ctx.fillStyle = "#FFFFFF";
-    ctx.beginPath();
-    ctx.ellipse(px, py + pr * 0.55, pr * 1.06, pr * 0.3, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 조각 위 1/4 라벨
-    const lab = prog(t, 5.0, 6.4);
+    // 1/4 라벨
+    const lab = prog(t, 5.1, 6.1);
     if (lab > 0) {
       ctx.save();
       ctx.globalAlpha = lab;
-      for (let i = 0; i < 4; i++) {
-        const a0 = -Math.PI / 2 + (Math.PI / 2) * i;
-        const tx = px + Math.cos(a0 + Math.PI / 4) * w * 0.34;
-        const ty = py + Math.sin(a0 + Math.PI / 4) * h * 0.3 - pr * 0.42;
-        const bob = Math.sin(t * 3 + i) * h * 0.008;
-        pill(ctx, tx - 26, ty - 11 + bob, 52, 22, "rgba(255,255,255,.95)", "1/4", "#EF7B45", 12);
-      }
+      slots.forEach(([x, y], i) => {
+        const bob = Math.sin(t * 3 + i) * h * 0.01;
+        pill(ctx, x - 25, y - pr * 0.62 + bob, 50, 21, "rgba(255,255,255,.96)", "1/4", "#EF7B45", 12);
+      });
       ctx.restore();
     }
 
-    // 식판 위 화살표 + 문장
-    const note = prog(t, 6.2, 7.4);
+    const note = prog(t, 6.3, 7.4);
     if (note > 0) {
       ctx.save();
       ctx.globalAlpha = note;
       ctx.font = "800 12px " + FONT;
       ctx.textAlign = "center";
       ctx.fillStyle = "#8A5A2B";
-      ctx.fillText("한 판 ÷ 4명 = 한 사람 1/4판", w * 0.5, h * 0.94);
+      ctx.fillText("한 판 ÷ 4명 = 한 사람 1/4판", w * 0.5, h * 0.95);
       ctx.restore();
     }
 
-    const label = t < 1.8 ? "① 피자를 네 조각으로" : t < 5.2 ? "② 넷이 똑같이 나눠요" : "③ 한 사람 몫은 1/4판!";
+    const label = t < 1.8 ? "① 피자를 네 조각으로" : t < 5.1 ? "② 넷이 똑같이 나눠요" : "③ 한 사람 몫은 1/4판!";
     phase(ctx, label, w);
   }
 
@@ -304,85 +324,106 @@
   function sceneAI(ctx, w, h, t) {
     ctx.fillStyle = "#E7F5EF";
     ctx.fillRect(0, 0, w, h);
+    // 배경 장식
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = "#9FC9BE";
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(w * (0.12 + i * 0.07), h * (0.2 + i * 0.22), 12 + i * 6, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
 
     // 로봇
-    const bx = w * 0.72, by = h * 0.52, bw = w * 0.16, bh = h * 0.42;
-    roundRect(ctx, bx - bw / 2, by - bh / 2, bw, bh, bh * 0.18);
+    const bx = w * 0.7, by = h * 0.52, bw = w * 0.19, bh = h * 0.5;
+    roundRect(ctx, bx - bw / 2, by - bh / 2, bw, bh, bh * 0.2);
     ctx.fillStyle = "#FBFDFF";
     ctx.fill();
     ctx.strokeStyle = "#B9CBDD";
     ctx.lineWidth = 2;
     ctx.stroke();
-    roundRect(ctx, bx - bw * 0.36, by - bh * 0.3, bw * 0.72, bh * 0.42, bh * 0.1);
+    roundRect(ctx, bx - bw * 0.36, by - bh * 0.26, bw * 0.72, bh * 0.38, bh * 0.1);
     ctx.fillStyle = "#2F3E52";
     ctx.fill();
-    // 눈
-    const blink = Math.sin(t * 1.6) > 0.97 ? 0.15 : 1;
+    const blink = Math.sin(t * 1.7) > 0.96 ? 0.12 : 1;
     ctx.fillStyle = "#8FE3C6";
     ctx.beginPath();
-    ctx.ellipse(bx - bw * 0.15, by - bh * 0.13, bw * 0.06, bw * 0.06 * blink, 0, 0, Math.PI * 2);
-    ctx.ellipse(bx + bw * 0.15, by - bh * 0.13, bw * 0.06, bw * 0.06 * blink, 0, 0, Math.PI * 2);
+    ctx.ellipse(bx - bw * 0.15, by - bh * 0.1, bw * 0.055, bw * 0.055 * blink, 0, 0, Math.PI * 2);
+    ctx.ellipse(bx + bw * 0.15, by - bh * 0.1, bw * 0.055, bw * 0.055 * blink, 0, 0, Math.PI * 2);
     ctx.fill();
-    // 안테나
     ctx.strokeStyle = "#B9CBDD";
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(bx, by - bh / 2);
-    ctx.lineTo(bx, by - bh / 2 - h * 0.06);
+    ctx.lineTo(bx, by - bh / 2 - h * 0.055);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(bx, by - bh / 2 - h * 0.07, h * 0.022 + Math.sin(t * 4) * 1, 0, Math.PI * 2);
+    ctx.arc(bx, by - bh / 2 - h * 0.065, h * 0.02 + Math.sin(t * 4) * 1, 0, Math.PI * 2);
     ctx.fillStyle = "#FFD469";
     ctx.fill();
+    // 팔
+    ctx.strokeStyle = "#B9CBDD";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(bx - bw / 2, by);
+    ctx.lineTo(bx - bw * 0.72, by + Math.sin(t * 3) * h * 0.02);
+    ctx.moveTo(bx + bw / 2, by);
+    ctx.lineTo(bx + bw * 0.72, by - Math.sin(t * 3) * h * 0.02);
+    ctx.stroke();
 
-    // 낱말 칩이 로봇으로 날아가요
-    const words = ["안녕", "오늘", "날씨", "좋아", "친구", "또"];
-    for (let i = 0; i < words.length; i++) {
-      const st = 0.4 + i * 0.42;
-      const p = prog(t, st, st + 1.1);
-      if (p <= 0 || p >= 1) continue;
+    // 낱말 칩이 끊임없이 날아가요
+    const words = ["안녕", "오늘", "날씨", "좋아", "친구", "또", "빛", "하늘"];
+    for (let k = 0; k < 10; k++) {
+      const local = ((t * 1.05 + k * 0.62) % 7.2);
+      const p = local / 1.5;
+      if (p < 0 || p > 1) continue;
+      const i = k % words.length;
       const e = easeInOut(p);
-      const x0 = w * 0.06, y0 = h * (0.2 + i * 0.1);
+      const x0 = w * 0.02, y0 = h * (0.16 + (i % 4) * 0.17);
       const x = lerp(x0, bx - bw * 0.55, e);
-      const y = lerp(y0, by - bh * 0.1, e) - Math.sin(p * Math.PI) * h * 0.06;
+      const y = lerp(y0, by - bh * 0.08, e) - Math.sin(p * Math.PI) * h * 0.05;
       ctx.save();
-      ctx.globalAlpha = Math.min(1, p * 2.2) * (1 - Math.max(0, p - 0.85) * 6.7);
+      ctx.globalAlpha = Math.min(1, p * 3) * (1 - Math.max(0, p - 0.85) * 6.7);
       ctx.font = "800 11px " + FONT;
       const tw = ctx.measureText(words[i]).width;
       pill(ctx, x, y - 10, tw + 18, 20, "#FFFFFF", words[i], "#2C6A5F", 11);
       ctx.restore();
     }
 
-    // 확률 막대
-    const bars = prog(t, 4.6, 6.2);
+    // 다음 말 후보 막대
+    const bars = prog(t, 3.4, 4.6);
     if (bars > 0) {
-      const cx = w * 0.2, cy = h * 0.62;
+      const cx = w * 0.08, cy = h * 0.62;
       const items = [["안녕", 0.62], ["오늘", 0.24], ["날씨", 0.14]];
       ctx.save();
-      ctx.globalAlpha = Math.min(1, bars * 1.5);
+      ctx.globalAlpha = Math.min(1, bars * 1.6);
       ctx.font = "800 10px " + FONT;
       ctx.fillStyle = "#3E6B62";
       ctx.textAlign = "left";
-      ctx.fillText("다음에 올 말?", cx - 26, cy - 26);
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText("다음에 올 말?", cx, cy - 24);
       items.forEach(([label, v], i) => {
         const y = cy - 8 + i * 20;
-        const grow = easeOut(prog(t, 4.8 + i * 0.15, 6.0 + i * 0.15));
-        roundRect(ctx, cx + 20, y, w * 0.2 * v * grow, 12, 6);
-        ctx.fillStyle = i === 0 ? "#2E6FBE" : "#9FC3C0";
+        const grow = easeOut(prog(t, 3.6 + i * 0.15, 4.9 + i * 0.15));
+        roundRect(ctx, cx + 34, y, Math.max(2, w * 0.22 * v * grow), 12, 6);
+        ctx.fillStyle = i === 0 ? "#2E6FBE" : "#A9C8C3";
         ctx.fill();
         ctx.fillStyle = "#3E6B62";
-        ctx.fillText(label, cx - 24, y + 10);
+        ctx.fillText(label, cx, y + 10);
       });
       ctx.restore();
     }
 
     // 로봇이 말해요
-    const say = prog(t, 6.6, 7.6);
+    const say = prog(t, 6.4, 7.4);
     if (say > 0) {
-      const s = easeBack(say);
+      const s2 = easeBack(say);
       ctx.save();
-      ctx.translate(bx - bw * 0.95, by - bh * 0.55);
-      ctx.scale(s, s);
+      ctx.translate(bx - bw * 0.9, by - bh * 0.5);
+      ctx.scale(s2, s2);
       ctx.font = "800 15px " + FONT;
       const tw = ctx.measureText("안녕!").width + 26;
       roundRect(ctx, -tw, -16, tw, 32, 14);
@@ -399,131 +440,166 @@
       ctx.textBaseline = "middle";
       ctx.fillText("안녕!", -tw / 2, 1);
       ctx.restore();
-      if (t > 7.4) spark(ctx, bx + bw * 0.5, by - bh * 0.5, h * 0.05, "#E8B93F");
+      if (t > 7.2) spark(ctx, bx + bw * 0.55, by - bh * 0.55, h * 0.05, "#E8B93F");
     }
 
-    const label = t < 4.6 ? "① 낱말을 잔뜩 읽어요" : t < 6.6 ? "② 다음 말을 골라요" : "③ 짝이 맞는 말을 말해요!";
+    const label = t < 3.4 ? "① 낱말을 잔뜩 읽어요" : t < 6.4 ? "② 다음 말을 골라요" : "③ 짝이 맞는 말을 말해요!";
     phase(ctx, label, w);
   }
 
   /* ---------- 4일차 · 겨울잠 ---------- */
   function sceneWinter(ctx, w, h, t) {
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#C7DDF3");
+    g.addColorStop(0, "#BFD8F2");
     g.addColorStop(1, "#EDF5FC");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
 
+    // 먼 산
+    ctx.fillStyle = "#DCEAF8";
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.58);
+    ctx.lineTo(w * 0.22, h * 0.34);
+    ctx.lineTo(w * 0.4, h * 0.58);
+    ctx.lineTo(w * 0.62, h * 0.38);
+    ctx.lineTo(w * 0.9, h * 0.58);
+    ctx.lineTo(w, h * 0.5);
+    ctx.lineTo(w, h * 0.68);
+    ctx.lineTo(0, h * 0.68);
+    ctx.closePath();
+    ctx.fill();
+
     // 눈
-    ctx.fillStyle = "#FFFFFF";
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 30; i++) {
       const x = ((i * 97) % w);
-      const y = ((t * (26 + (i % 5) * 9) + i * 53) % (h * 0.72));
-      const r = 1.4 + (i % 3) * 0.7;
-      ctx.globalAlpha = 0.85;
+      const y = ((t * (22 + (i % 5) * 8) + i * 53) % (h * 0.7));
+      ctx.globalAlpha = 0.9;
       ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.arc(x, y, 1.4 + (i % 3) * 0.8, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF";
       ctx.fill();
     }
     ctx.globalAlpha = 1;
 
-    // 땅 + 굴
+    // 눈밭
     ctx.fillStyle = "#FFFFFF";
-    ctx.fillRect(0, h * 0.66, w, h * 0.34);
-    ctx.fillStyle = "#8B6547";
     ctx.beginPath();
-    ctx.ellipse(w * 0.62, h * 0.86, w * 0.2, h * 0.14, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#5E4230";
-    ctx.beginPath();
-    ctx.ellipse(w * 0.62, h * 0.88, w * 0.15, h * 0.09, 0, 0, Math.PI * 2);
+    ctx.moveTo(0, h * 0.66);
+    ctx.quadraticCurveTo(w * 0.3, h * 0.6, w * 0.6, h * 0.66);
+    ctx.quadraticCurveTo(w * 0.85, h * 0.7, w, h * 0.64);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
     ctx.fill();
 
     // 나무
-    [[0.08, 0.66], [0.93, 0.66]].forEach(([fx, fy]) => {
+    [[0.07, 0.68], [0.95, 0.68]].forEach(([fx, fy]) => {
       ctx.fillStyle = "#2F6B5B";
       ctx.beginPath();
-      ctx.moveTo(w * fx, h * (fy - 0.22));
-      ctx.lineTo(w * fx - h * 0.09, h * fy);
-      ctx.lineTo(w * fx + h * 0.09, h * fy);
+      ctx.moveTo(w * fx, h * (fy - 0.3));
+      ctx.lineTo(w * fx - h * 0.1, h * fy);
+      ctx.lineTo(w * fx + h * 0.1, h * fy);
       ctx.closePath();
       ctx.fill();
       ctx.fillStyle = "#FFFFFF";
       ctx.beginPath();
-      ctx.moveTo(w * fx, h * (fy - 0.22));
-      ctx.lineTo(w * fx - h * 0.05, h * (fy - 0.1));
-      ctx.lineTo(w * fx + h * 0.05, h * (fy - 0.1));
+      ctx.moveTo(w * fx, h * (fy - 0.3));
+      ctx.lineTo(w * fx - h * 0.055, h * (fy - 0.16));
+      ctx.lineTo(w * fx + h * 0.055, h * (fy - 0.16));
       ctx.closePath();
       ctx.fill();
     });
 
-    // 동물이 굴로
-    const walk = easeInOut(prog(t, 0.6, 3.6));
-    const sleep = prog(t, 4.0, 5.6);
+    // 굴 (반원 동굴)
+    const bx = w * 0.66, by = h * 0.82, brw = w * 0.17, brh = h * 0.19;
+    ctx.fillStyle = "#7B5334";
+    ctx.beginPath();
+    ctx.moveTo(bx - brw, by);
+    ctx.arc(bx, by, brw, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#4A3020";
+    ctx.beginPath();
+    ctx.moveTo(bx - brw * 0.78, by);
+    ctx.arc(bx, by, brw * 0.78, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    // 눈 더미
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.ellipse(bx, by - brh * 0.02, brw * 1.05, h * 0.03, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 동물들이 굴로 걸어가요
+    const walk = easeInOut(prog(t, 0.5, 3.4));
+    const sleep = prog(t, 3.8, 5.2);
     const animals = [
-      { x0: 0.12, y0: 0.74, c: "#A57B55", r: 0.055, face: "bear" },
-      { x0: 0.24, y0: 0.70, c: "#C58B58", r: 0.04, face: "squirrel" },
-      { x0: 0.34, y0: 0.76, c: "#7FA86A", r: 0.035, face: "frog" }
+      { x0: 0.1, y0: 0.72, c: "#A57B55", r: 0.06, i: 0 },
+      { x0: 0.22, y0: 0.68, c: "#C58B58", r: 0.042, i: 1 },
+      { x0: 0.3, y0: 0.75, c: "#7FA86A", r: 0.036, i: 2 }
     ];
-    animals.forEach((a, i) => {
-      const tx = w * (0.56 + i * 0.045), ty = h * (0.84 + i * 0.015);
+    animals.forEach((a) => {
+      const tx = bx - brw * 0.34 + a.i * brw * 0.3;
+      const ty = by - h * 0.02;
       const x = lerp(w * a.x0, tx, walk);
-      const y = lerp(h * a.y0, ty, walk) + Math.sin(walk * Math.PI * 3 + i) * h * 0.012 * (1 - walk);
-      const rr = h * a.r * (1 - sleep * 0.25);
+      const y = lerp(h * a.y0, ty, walk) + Math.abs(Math.sin(walk * Math.PI * 3 + a.i)) * h * 0.013 * (1 - walk);
+      const rr = h * a.r * (1 - sleep * 0.22);
       ctx.save();
       ctx.translate(x, y);
-      if (sleep > 0) ctx.rotate(sleep * 0.2 * (i % 2 ? -1 : 1));
+      if (sleep > 0) ctx.rotate(sleep * 0.25 * (a.i % 2 ? -1 : 1));
       ctx.fillStyle = a.c;
-      ctx.globalAlpha = sleep > 0 ? 0.95 : 1;
       ctx.beginPath();
-      ctx.ellipse(0, 0, rr * 1.3, rr, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, rr * 1.35, rr, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(rr * 1.05, -rr * 0.35, rr * 0.62, 0, Math.PI * 2);
+      ctx.arc(rr * 1.1, -rr * 0.4, rr * 0.62, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#4A3728";
-      if (sleep > 0.5) {
-        ctx.lineWidth = 1.6;
-        ctx.strokeStyle = "#4A3728";
+      // 귀
+      ctx.beginPath();
+      ctx.arc(rr * 0.95, -rr * 0.95, rr * 0.22, 0, Math.PI * 2);
+      ctx.arc(rr * 1.28, -rr * 0.95, rr * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#4A3728";
+      ctx.lineWidth = 1.6;
+      if (sleep > 0.4) {
         ctx.beginPath();
-        ctx.arc(rr * 1.05, -rr * 0.35, rr * 0.22, 0.2, Math.PI - 0.2);
+        ctx.arc(rr * 1.1, -rr * 0.4, rr * 0.2, 0.2, Math.PI - 0.2);
         ctx.stroke();
       } else {
+        ctx.fillStyle = "#4A3728";
         ctx.beginPath();
-        ctx.arc(rr * 1.15, -rr * 0.45, rr * 0.07, 0, Math.PI * 2);
+        ctx.arc(rr * 1.2, -rr * 0.48, rr * 0.08, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
     });
 
     // zzz
-    const zz = prog(t, 5.2, 7.0);
-    if (zz > 0) {
+    if (t > 4.6) {
       ctx.save();
       ctx.font = "800 14px " + FONT;
-      ctx.fillStyle = "rgba(74,55,40,.75)";
+      ctx.fillStyle = "rgba(74,55,40,.8)";
       for (let i = 0; i < 3; i++) {
-        const p = ((t - 5.2 + i * 0.6) % 2.4) / 2.4;
-        if (p < 0) continue;
+        const p = ((t - 4.6 + i * 0.6) % 2.4) / 2.4;
         ctx.globalAlpha = (1 - p) * 0.9;
-        ctx.fillText("z", w * 0.72 + p * w * 0.05, h * 0.7 - p * h * 0.18);
+        ctx.fillText("z", bx + brw * 0.3 + p * w * 0.05, by - h * 0.16 - p * h * 0.16);
       }
       ctx.restore();
     }
 
     // 체온계
-    const temp = lerp(1, 0.45, prog(t, 0.4, 3.4));
+    const temp = lerp(1, 0.42, prog(t, 0.3, 3.2));
     ctx.save();
     ctx.translate(w * 0.035, h * 0.2);
-    roundRect(ctx, 0, 0, 8, h * 0.3, 4);
-    ctx.fillStyle = "rgba(255,255,255,.9)";
+    roundRect(ctx, 0, 0, 9, h * 0.3, 4.5);
+    ctx.fillStyle = "rgba(255,255,255,.92)";
     ctx.fill();
-    roundRect(ctx, 1.5, h * 0.3 * (1 - temp), 5, h * 0.3 * temp, 2.5);
+    roundRect(ctx, 1.6, h * 0.3 * (1 - temp) + 1, 5.8, h * 0.3 * temp - 1, 2.9);
     ctx.fillStyle = "#E4572E";
     ctx.fill();
     ctx.restore();
 
-    const label = t < 3.8 ? "① 겨울이 와요, 몸이 차가워져요" : t < 5.4 ? "② 굴 속으로 들어가요" : "③ 잠을 자며 겨울을 나요";
+    const label = t < 3.4 ? "① 겨울이 오면 몸이 차가워져요" : t < 4.6 ? "② 굴 속으로 들어가요" : "③ 잠을 자며 겨울을 나요";
     phase(ctx, label, w);
   }
 
@@ -532,73 +608,95 @@
     ctx.fillStyle = "#FFF7E8";
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = "#EBD6B6";
-    ctx.fillRect(0, h * 0.88, w, h * 0.12);
+    ctx.fillRect(0, h * 0.86, w, h * 0.14);
 
     // 진열장
-    const sx = w * 0.34, sy = h * 0.14, sw = w * 0.34, sh = h * 0.66;
+    const sx = w * 0.3, sy = h * 0.12, sw = w * 0.34, sh = h * 0.68;
     roundRect(ctx, sx, sy, sw, sh, 8);
     ctx.fillStyle = "#FFFFFF";
     ctx.fill();
     ctx.strokeStyle = "#E2CDAB";
     ctx.lineWidth = 2;
     ctx.stroke();
-    // 선반 3줄 + 상품
     for (let r = 0; r < 3; r++) {
-      const yy = sy + sh * (0.26 + r * 0.25);
+      const yy = sy + sh * (0.28 + r * 0.24);
       ctx.fillStyle = "#F5E7D0";
       ctx.fillRect(sx, yy, sw, 4);
       for (let i = 0; i < 6; i++) {
-        const bw = sw * 0.1, bh = sh * 0.14;
+        const bw = sw * 0.1, bh = sh * 0.13;
         const x = sx + sw * 0.06 + i * sw * 0.15;
         ctx.fillStyle = ["#EF7B45", "#4E9B87", "#E8C24B", "#6E9AD6", "#D96A8A", "#8BC07A"][(i + r) % 6];
         roundRect(ctx, x, yy - bh - 2, bw, bh, 3);
         ctx.fill();
       }
     }
+
     // 냉장고
-    roundRect(ctx, w * 0.72, sy, w * 0.16, sh, 8);
+    const fx = w * 0.7, fy = h * 0.12, fw = w * 0.16, fh = h * 0.68;
+    roundRect(ctx, fx, fy, fw, fh, 8);
     ctx.fillStyle = "#E4F1F7";
     ctx.fill();
     ctx.strokeStyle = "#BFD8E4";
     ctx.stroke();
-    [[0.4, "#6E9AD6"], [0.62, "#EF7B45"]].forEach(([py, c], i) => {
-      roundRect(ctx, w * 0.745 + i * w * 0.05, sy + sh * py, w * 0.035, sh * 0.16, 4);
+    [[0.42, "#6E9AD6"], [0.64, "#EF7B45"]].forEach(([py, c]) => {
+      roundRect(ctx, fx + fw * 0.24, fy + fh * py, fw * 0.22, fh * 0.15, 4);
       ctx.fillStyle = c;
       ctx.fill();
     });
 
-    // 우유 (안쪽 끝)
-    const milkGlow = prog(t, 6.6, 7.6);
-    if (milkGlow > 0) {
+    // 우유(안쪽 끝) + 눈높이 표시
+    const milkX = sx + sw * 0.86, milkY = sy + sh * 0.34;
+    roundRect(ctx, milkX - 6, milkY - 8, 12, 26, 3);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.strokeStyle = "#C9D8E4";
+    ctx.stroke();
+
+    const eye = prog(t, 6.8, 7.8);
+    if (eye > 0) {
       ctx.save();
       ctx.globalAlpha = 0.35 + Math.sin(t * 5) * 0.15;
       ctx.beginPath();
-      ctx.arc(sx + sw * 0.9, sy + sh * 0.36, h * 0.075, 0, Math.PI * 2);
+      ctx.arc(milkX, milkY + 4, h * 0.075, 0, Math.PI * 2);
       ctx.fillStyle = "#FFD469";
       ctx.fill();
       ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = eye;
+      ctx.setLineDash([4, 5]);
+      ctx.strokeStyle = "#EF7B45";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(sx - 10, sy + sh * 0.34);
+      ctx.lineTo(w * 0.99, sy + sh * 0.34);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = "800 10px " + FONT;
+      ctx.fillStyle = "#C25A2E";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText("손님 눈높이", w * 0.975, sy + sh * 0.34 - 7);
+      ctx.restore();
     }
 
-    // 손님 동선
-    const path = easeInOut(prog(t, 1.2, 6.4));
-    const pts = [[w * 0.08, h * 0.9], [w * 0.22, h * 0.62], [w * 0.5, h * 0.5], [w * 0.66, h * 0.36], [w * 0.86, h * 0.36], [w * 0.9, h * 0.7]];
+    // 손님 동선 (바닥을 따라)
+    const path = easeInOut(prog(t, 0.9, 6.2));
+    const pts = [[w * 0.04, h * 0.93], [w * 0.2, h * 0.93], [w * 0.42, h * 0.93], [w * 0.6, h * 0.93]];
     const segs = pts.length - 1;
+    const total = path * segs;
     ctx.save();
     ctx.setLineDash([7, 7]);
-    ctx.lineDashOffset = -t * 18;
+    ctx.lineDashOffset = -t * 16;
     ctx.strokeStyle = "#2E6FBE";
-    ctx.globalAlpha = 0.75;
-    ctx.lineWidth = 2.4;
+    ctx.globalAlpha = 0.7;
+    ctx.lineWidth = 2.6;
     ctx.lineCap = "round";
     ctx.beginPath();
-    const total = path * segs;
     ctx.moveTo(pts[0][0], pts[0][1]);
     for (let i = 1; i <= segs; i++) {
       const p = clamp(total - (i - 1), 0, 1);
       if (p <= 0) break;
-      const x = lerp(pts[i - 1][0], pts[i][0], p);
-      const y = lerp(pts[i - 1][1], pts[i][1], p);
-      ctx.lineTo(x, y);
+      ctx.lineTo(lerp(pts[i - 1][0], pts[i][0], p), lerp(pts[i - 1][1], pts[i][1], p));
     }
     ctx.stroke();
     ctx.restore();
@@ -607,44 +705,54 @@
     const si = Math.min(segs - 1, Math.floor(total));
     const sp = total - si;
     const cx = lerp(pts[si][0], pts[si + 1][0], sp);
-    const cy = lerp(pts[si][1], pts[si + 1][1], sp) - h * 0.06;
-    const bob = Math.sin(t * 8) * (path < 1 ? h * 0.006 : 0);
+    const cy = lerp(pts[si][1], pts[si + 1][1], sp);
+    const step = Math.sin(t * 9) * (path < 0.99 ? 2.2 : 0);
     ctx.save();
-    ctx.translate(cx, cy + bob);
+    ctx.translate(cx, cy);
     ctx.fillStyle = "#4E9B87";
-    roundRect(ctx, -h * 0.03, 0, h * 0.06, h * 0.1, h * 0.02);
+    roundRect(ctx, -h * 0.028, -h * 0.1 + step * 0.2, h * 0.056, h * 0.075, h * 0.02);
     ctx.fill();
+    ctx.strokeStyle = "#3C7E6C";
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.arc(0, -h * 0.025, h * 0.032, 0, Math.PI * 2);
+    ctx.moveTo(-h * 0.012, -h * 0.03);
+    ctx.lineTo(-h * 0.014, -h * 0.005 + step * 0.4);
+    ctx.moveTo(h * 0.012, -h * 0.03);
+    ctx.lineTo(h * 0.014, -h * 0.005 - step * 0.4);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, -h * 0.118, h * 0.028, 0, Math.PI * 2);
     ctx.fillStyle = "#F6D2B0";
     ctx.fill();
-    ctx.fillStyle = "#4A3728";
     ctx.beginPath();
-    ctx.arc(0, -h * 0.04, h * 0.032, Math.PI, Math.PI * 2);
+    ctx.arc(0, -h * 0.128, h * 0.029, Math.PI, Math.PI * 2);
+    ctx.fillStyle = "#4A3728";
     ctx.fill();
     ctx.restore();
 
-    // 눈높이 표시
-    const eye = prog(t, 7.4, 8.4);
-    if (eye > 0) {
+    // 우유로 손 뻗기
+    const reach = prog(t, 6.2, 7.0);
+    if (reach > 0) {
       ctx.save();
-      ctx.globalAlpha = eye;
-      ctx.setLineDash([4, 5]);
-      ctx.strokeStyle = "#EF7B45";
+      ctx.globalAlpha = reach;
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = "#2E6FBE";
       ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(sx - 8, sy + sh * 0.4);
-      ctx.lineTo(w * 0.98, sy + sh * 0.4);
+      ctx.moveTo(cx + h * 0.03, cy - h * 0.1);
+      ctx.quadraticCurveTo(w * 0.68, h * 0.5, milkX - 8, milkY + 2);
       ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.font = "800 10px " + FONT;
-      ctx.fillStyle = "#C25A2E";
-      ctx.textAlign = "right";
-      ctx.fillText("손님 눈높이", w * 0.965, sy + sh * 0.4 - 6);
       ctx.restore();
+      const px = lerp(cx + h * 0.03, milkX - 10, easeOut(reach));
+      const py = lerp(cy - h * 0.1, milkY + 2, easeOut(reach));
+      ctx.beginPath();
+      ctx.arc(px, py, 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#2E6FBE";
+      ctx.fill();
     }
 
-    const label = t < 1.2 ? "① 손님이 들어와요" : t < 6.4 ? "② 안쪽까지 걸어가요" : "③ 우유는 맨 안쪽, 눈높이 진열!";
+    const label = t < 0.9 ? "① 손님이 들어와요" : t < 6.2 ? "② 안쪽까지 걸어가요" : "③ 우유는 맨 안쪽, 눈높이 진열!";
     phase(ctx, label, w);
   }
 
