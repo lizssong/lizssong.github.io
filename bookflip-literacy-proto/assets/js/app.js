@@ -680,9 +680,9 @@
           const k = `${si}-${wi++}`;
           const on = pen.includes(k);
           const hint = (!pen.length && !marked.length && k === "0-0") ? `<span class="tap-hint" aria-hidden="true">여기 콕!</span>` : "";
-          return `<span class="wd${on ? " circl" : ""}" data-w="${d}:${k}" role="button" tabindex="0" aria-label="낱말 동그라미">${esc(tok)}${on ? BF_ILL.penRing() : ""}${hint}</span>`;
+          return `<span class="wd${on ? " circl" : ""}" data-w="${d}:${k}">${esc(tok)}${on ? BF_ILL.penRing() : ""}${hint}</span>`;
         }).join("");
-        return `<span class="sent${marked.includes(si) ? " marked" : ""}" data-sent="${d}-${si}">${t}</span>`;
+        return `<span class="sent${marked.includes(si) ? " marked" : ""}" data-sent="${d}-${si}" role="button" tabindex="0">${t}</span>`;
       }).join("");
       return `<p>${inner}</p>`;
     }).join("");

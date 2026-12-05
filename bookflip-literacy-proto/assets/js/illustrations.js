@@ -50,15 +50,7 @@
     </g>`;
   }
 
-  /* 공통 바탕 */
-  function frame(inner, o) {
-    o = o || {};
-    const w = o.w || 360, h = o.h || 220;
-    return `<svg class="illo-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${o.label || "삽화"}">
-      ${inner}
-      <rect x="0" y="0" width="${w}" height="${h}" fill="url(#grain-${o.id || "d"})" opacity=".5"/>
-    </svg>`;
-  }
+  /* 종이 입자 패턴 */
   function grain(id) {
     return `<defs>
       <pattern id="grain-${id}" width="26" height="26" patternUnits="userSpaceOnUse">
@@ -373,7 +365,10 @@
   window.BF_ILL = {
     scene(n, cls) {
       const fn = SCENES[n] || SCENES.cover;
-      return `<div class="illo ${cls || ""}" data-scene="${n}">${fn()}</div>`;
+      const label = { 1: "하늘이 파란 까닭을 그린 삽화", 2: "피자를 나누는 분수 삽화", 3: "로봇과 대화하는 삽화", 4: "겨울잠 자는 동물들 삽화", 5: "편의점 진열 삽화", cover: "책과 북플립 캐릭터" }[n] || "삽화";
+      return `<div class="illo ${cls || ""}" data-scene="${n}">
+        <svg class="illo-svg" viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${fn()}</svg>
+      </div>`;
     },
     foxSVG(o) { return `<svg class="mascot-svg" viewBox="0 0 100 100" aria-hidden="true">${fox(o)}</svg>`; },
     /* 손그림 파란 동그라미 — viewBox 100x44, non-scaling stroke */
