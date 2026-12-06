@@ -461,7 +461,7 @@ function drawAurora(a,t){
     {y:0.395, amp:0.040, f:1.30, sp:0.20,  hue:168, w:26, al:0.22},
     {y:0.470, amp:0.060, f:1.02, sp:-0.15, hue:196, w:22, al:0.20},
     {y:0.545, amp:0.050, f:1.70, sp:0.28,  hue:322, w:30, al:0.17},
-    {y:0.620, amp:0.036, f:2.20, sp:-0.22, hue:44,  w:18, al:0.22},
+    {y:0.620, amp:0.036, f:2.20, sp:-0.22, hue:44,  w:18, al:0.30},
     {y:0.345, amp:0.028, f:2.80, sp:0.34,  hue:276, w:20, al:0.15}
   ];
   ctx.save(); ctx.globalCompositeOperation='lighter';
@@ -518,22 +518,16 @@ function drawTree(a,t){
   ctx.globalAlpha=1;
   const build=smooth(0,5,t);
   const pulse=(Math.sin(t*1.05)*0.5+0.5);
-  // 줄기 빛
+  const baseY=H*0.90;
+
+  // 줄기 빛 + 눈밭의 은은한 띠
   glow(CX, H*0.93, W*0.20, H*0.055, 255,206,140, 0.13*a*build);
-  for(const p of tree){
-    const u=p.u;
-    const appear=smooth(0.15,1.0, build*1.15-u*0.35);
-    if(appear<=0) continue;
-    const ang=p.ang+t*0.16*(0.5+u);
-    const x=CX+Math.cos(ang)*p.rad;
-    const z=Math.sin(ang);
-    const y=p.y+Math.sin(t*0.7+p.ph)*2.2;
-    const depth=(z+1)/2;
-    const sp=p.h==='gold'?SP.gold:(p.h==='emerald'?SP.emerald:SP.ruby);
-    const al=a*appear*(0.24+0.62*depth)*(0.62+0.38*pulse);
-    sprite(sp, x, y, p.size*(0.62+0.55*depth)*(0.9+0.1*Math.sin(t*1.3+p.ph)), al);
-    if(depth>0.7 && Math.random()<0.004) sprite(SP.gold,x,y,p.size*2.6,al*0.5);
-  }
+  glow(CX, H*0.885, W*0.34, H*0.014, 190,210,245, 0.06*a*build);
+
+  // 바닥 반사(매우 옅게)
+  drawTreeLayer(a,t,build,pulse,baseY,true);
+  drawTreeLayer(a,t,build,pulse,baseY,false);
+
   // 꼭대기 별
   const starY=H*0.19, starA=a*smooth(1.5,5,t);
   glow(CX, starY, W*0.11, W*0.11, 255,224,170, 0.24*starA*(0.75+0.25*pulse));
@@ -546,6 +540,29 @@ function drawTree(a,t){
   ctx.strokeStyle=g; ctx.lineWidth=1.1*UNIT;
   ctx.beginPath(); ctx.moveTo(CX-90*UNIT,starY); ctx.lineTo(CX+90*UNIT,starY); ctx.stroke();
   ctx.restore();
+}
+function drawTreeLayer(a,t,build,pulse,baseY,mirror){
+  for(const p of tree){
+    const u=p.u;
+    const appear=smooth(0.15,1.0, build*1.15-u*0.35);
+    if(appear<=0) continue;
+    const ang=p.ang+t*0.16*(0.5+u);
+    const x=CX+Math.cos(ang)*p.rad;
+    const z=Math.sin(ang);
+    let y=p.y+Math.sin(t*0.7+p.ph)*2.2;
+    const depth=(z+1)/2;
+    const sp=p.h==='gold'?SP.gold:(p.h==='emerald'?SP.emerald:SP.ruby);
+    let al=a*appear*(0.24+0.62*depth)*(0.62+0.38*pulse);
+    let size=p.size*(0.62+0.55*depth)*(0.9+0.1*Math.sin(t*1.3+p.ph));
+    if(mirror){
+      y=baseY+(baseY-y)*0.72;
+      if(y>H+20) continue;
+      al*=0.10*(1-(y-baseY)/(H-baseY+1));
+      size*=0.85;
+    }
+    sprite(sp, x, y, size, al);
+    if(!mirror && depth>0.7 && Math.random()<0.004) sprite(SP.gold,x,y,size*2.6,al*0.5);
+  }
 }
 
 /* ─────────────────────────── 상호작용 요소 ─────────────────────────── */
@@ -912,7 +929,7 @@ if(qAuto){
   titleEl.classList.add('gone');
   if(qSound) setTimeout(()=>Audio_.ensure(),300);
 }
-if(qAct>0) titleEl.classList.add('gone');
+if(qAct>0) { titleEl.classList.add('gone'); ui.classList.remove('intro'); }
 
 requestAnimationFrame(t=>{lastT=t;frame(t);});
 })();
