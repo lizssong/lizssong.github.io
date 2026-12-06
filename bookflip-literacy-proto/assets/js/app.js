@@ -412,6 +412,8 @@
       return;
     }
     RA.playing = false; RA.finished = true; RA.paused = false;
+    RA.idx = -1;
+    $$("[data-ra-line].on").forEach((row) => row.classList.remove("on"));
     raPaintPlay();
     const bar = $("[data-ra-bar]");
     if (bar) bar.style.width = "100%";
