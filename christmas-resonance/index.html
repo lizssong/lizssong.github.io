@@ -164,7 +164,7 @@ const ACTS=[
 ];
 
 const state={
-  act:0, prev:0, fade:0, t:0, actT:0, actTimes:[0,0,0,0], time:0,
+  act:0, prev:0, fade:0, t:0, actT:0, actTimes:[0,0,0,0], time:0, openT:0, ambT:0,
   immersive:false, auto:false, started:false,
   pointer:{x:0,y:0,px:0,py:0,active:false,last:0},
   idle:0
@@ -347,7 +347,7 @@ function resize(){
 /* ─────────────────────────── 1막: 겨울의 문 ─────────────────────────── */
 function drawGate(a,t){
   ctx.globalAlpha=1;
-  const open=smooth(0,9,t);
+  const open=smooth(0,9,state.openT);
   const pulse=1+0.035*Math.sin(t*0.38);
   const gw=lerp(1.2, Math.min(W*0.052,92), open)*pulse;
   const gh=H*lerp(0.34,0.70,open);
@@ -723,6 +723,7 @@ function frame(now){
   const dt=Math.min(0.05,(now-lastT)/1000||0.016); lastT=now;
   state.time+=dt; state.t+=dt; state.actT+=dt;
   state.actTimes[state.act]=state.actT;
+  if(state.started && state.act===0) state.openT=Math.min(state.openT+dt,14);
   if(state.fade>0) state.fade=Math.max(0,state.fade-dt/2.2);
 
   ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
