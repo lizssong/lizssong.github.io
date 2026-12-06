@@ -94,12 +94,14 @@
 
   @media (max-width:600px){
     .top{padding:18px 18px;font-size:8.5px;letter-spacing:.26em}
-    .caption{left:18px;bottom:78px}
-    .acts{left:18px;bottom:56px}
-    .controls{right:14px;bottom:16px;gap:4px}
+    .caption{left:18px;bottom:74px}
+    .acts{left:18px;bottom:52px}
+    .controls{right:12px;bottom:14px;gap:4px}
     .ctrl{padding:8px 9px;font-size:8px;letter-spacing:.14em}
     .caption .ko{font-size:18px}
-    .hint{bottom:130px;font-size:8px;letter-spacing:.22em}
+    .hint{bottom:118px;font-size:8px;letter-spacing:.2em}
+    .title .credit{display:none}
+    .title h1{font-size:clamp(26px,8vw,34px)}
   }
 </style>
 </head>
@@ -717,7 +719,7 @@ function frame(now){
   ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
   ctx.fillStyle='#04060d'; ctx.fillRect(0,0,W,H);
 
-  const A=state.act, aCur=1;
+  const A=state.act, aCur=state.started?1:0.55;
 
   // 이전 막 잔상
   if(state.fade>0 && state.prev!==A){
@@ -727,7 +729,6 @@ function frame(now){
   }
   drawBackground(aCur,A,state.actT);
   drawActBody(A,aCur,state.actT,dt);
-
   // 공통 레이어
   updateRipples(dt); updateFlakes(dt);
   drawStars(state.fade>0?0.85:1,state.time, A===0?1:(A===3?0.55:0.8));
@@ -852,6 +853,8 @@ function begin(){
   state.started=true;
   ui.classList.remove('intro');
   titleEl.classList.add('gone');
+  setTimeout(()=>addRipple(CX,CY,1.3,205),240);
+  setTimeout(()=>Audio_.swell(),300);
   if(Audio_.on) Audio_.ensure();
   setTimeout(()=>hintEl.classList.add('show'),1200);
   setTimeout(()=>hintEl.classList.remove('show'),9000);
