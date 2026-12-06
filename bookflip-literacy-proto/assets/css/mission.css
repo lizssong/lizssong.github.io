@@ -39,6 +39,7 @@ body.ms-open{overflow:hidden}
   background:#F4EDE0;color:#7A6E58;font-size:19px;line-height:1;
 }
 .ms-close:hover{background:#EBE1CE}
+.ms-sheet.game .ms-close{display:none}
 
 /* ---------- 도장판 머리 ---------- */
 .ms-kicker{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#B08A34;margin:0 0 6px}

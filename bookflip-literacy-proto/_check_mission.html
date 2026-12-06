@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>mission check</title>
+<style>
+  body{margin:0;background:#111;color:#ddd;font:12px/1.5 system-ui,sans-serif}
+  .row{display:flex;gap:12px;padding:10px;align-items:flex-start}
+  iframe{border:0;background:#fff;border-radius:8px}
+  #out{white-space:pre-wrap;padding:10px;font-family:ui-monospace,monospace;font-size:11px;max-height:60vh;overflow:auto}
+  .ok{color:#7dffa8}.bad{color:#ff8a8a}
+</style></head>
+<body>
+<div class="row">
+  <iframe id="desk" src="./index.html" width="1280" height="800" title="desktop"></iframe>
+  <iframe id="mob" src="./index.html" width="390" height="844" title="mobile"></iframe>
+</div>
+<pre id="out">running…</pre>
+<script>
+const errors = [], log = [];
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+function chosung(str) {
+  return Array.from(String(str)).map((ch) => {
+    const c = ch.charCodeAt(0);
+    if (c >= 0xac00 && c <= 0xd7a3) return CHO[Math.floor((c - 0xac00) / 588)];
+    return ch;
+  }).join("");
+}
+function hook(win, tag) {
+  win.addEventListener("error", (e) => errors.push(tag + " error: " + (e.message || e.type) + " @" + (e.filename || "").split("/").pop() + ":" + (e.lineno || "")));
+  win.addEventListener("unhandledrejection", (e) => errors.push(tag + " promise: " + e.reason));
+  win.console.error = (...a) => errors.push(tag + " console.error: " + a.join(" "));
+}
+async function play(win, tag) {
+  const D = win.document, W = win;
+  const q = (s) => D.querySelector(s);
+  log.push("[" + tag + "] title=" + D.title + " data days=" + (W.BF_DATA ? W.BF_DATA.days.length : "?") + " themes=" + (W.BF_DATA && W.BF_DATA.themes ? W.BF_DATA.themes.length : "?"));
+
+  q("#missionBtn").click(); await sleep(350);
+  log.push("[" + tag + "] board open=" + !q("#msOverlay").hidden + " stamps=" + q("#missionCount").textContent);
+  q("[data-ms-unlock]").click(); await sleep(350);
+  log.push("[" + tag + "] after unlock stamps=" + q("#missionCount").textContent);
+
+  // 낱말 퀴즈 8문제
+  q('[data-ms-game="word"]').click(); await sleep(350);
+  let right = 0;
+  for (let i = 0; i < 8; i++) {
+    const cho = q(".gm-cho"), mean = q(".gm-q");
+    if (!cho) break;
+    const target = W.BF_DATA.days.flatMap((d) => d.words).find((w) => chosung(w.word) === cho.textContent.trim() && w.mean === mean.textContent.trim());
+    const opts = Array.from(D.querySelectorAll("[data-gm-opt]"));
+    const pick = target ? opts.find((b) => b.getAttribute("data-gm-opt") === target.word) : opts[0];
+    if (target) right++;
+    pick.click();
+    await sleep(1250);
+  }
+  log.push("[" + tag + "] word quiz done=" + !!q(".gm-end") + " score=" + (q(".gm-end h3") ? q(".gm-end h3").textContent : "-") + " (script matched " + right + "/8)");
+  q('[data-ms-game="back"]').click(); await sleep(300);
+
+  // 숨은 그림 찾기 6개
+  q('[data-ms-game="hide"]').click(); await sleep(350);
+  log.push("[" + tag + "] hide items=" + D.querySelectorAll("[data-hs]").length);
+  for (let i = 0; i < 8; i++) {
+    const it = D.querySelector("[data-hs]:not(.on)");
+    if (!it) break;
+    it.click();
+    await sleep(220);
+  }
+  await sleep(300);
+  log.push("[" + tag + "] hide done=" + !!q(".hs-done") + " found=" + (q(".gm-score") ? q(".gm-score").textContent : "-"));
+  q('[data-ms-game="back"]').click(); await sleep(300);
+
+  // 쿠폰
+  q('[data-ms-game="coupon"]').click(); await sleep(350);
+  const nm = q("[data-cp-name]");
+  if (nm) {
+    nm.value = "김민서";
+    nm.dispatchEvent(new W.Event("input", { bubbles: true }));
+    await sleep(200);
+    q("[data-cp-enter]").click(); await sleep(400);
+    log.push("[" + tag + "] coupon code=" + (q(".cp-code") ? q(".cp-code").textContent : "-") + " entered=" + !!q(".cp-card.entered"));
+  } else {
+    log.push("[" + tag + "] coupon locked (unlock did not apply)");
+  }
+  q('[data-ms-close]').click(); await sleep(250);
+  log.push("[" + tag + "] closed=" + q("#msOverlay").hidden);
+
+  // 2일차 새 테마 지문 확인
+  W.BF_APP.goTo(18); await sleep(700);
+  const passage = q("#sheetRight .passage") || q("#sheetLeft .passage");
+  log.push("[" + tag + "] day2 read page=" + (passage ? passage.innerText.slice(0, 40).replace(/\s+/g, " ") : "MISSING"));
+}
+async function run() {
+  const desk = document.getElementById("desk").contentWindow;
+  const mob = document.getElementById("mob").contentWindow;
+  hook(desk, "D"); hook(mob, "M");
+  await sleep(1200);
+  try { await play(desk, "D"); } catch (e) { errors.push("D flow: " + e.message); }
+  try { await play(mob, "M"); } catch (e) { errors.push("M flow: " + e.message); }
+  const out = document.getElementById("out");
+  out.textContent = "ERRORS " + errors.length + "\n" + log.join("\n") + (errors.length ? "\n\n" + errors.join("\n") : "");
+  out.className = errors.length ? "bad" : "ok";
+  document.title = "DONE err" + errors.length;
+}
+window.addEventListener("load", () => setTimeout(run, 500));
+</script>
+</body></html>

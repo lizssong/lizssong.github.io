@@ -110,6 +110,8 @@
   }
 
   function paint() {
+    const sheet = $(".ms-sheet", root);
+    if (sheet) sheet.classList.toggle("game", view.tab !== "board");
     if (view.tab === "word") return paintWord();
     if (view.tab === "hide") return paintHide();
     if (view.tab === "coupon") return paintCoupon();
