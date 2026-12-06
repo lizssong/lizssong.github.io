@@ -239,6 +239,9 @@ ul{margin:0;padding:0;list-style:none}
 .sticker__txt{font-size:12.5px;line-height:1.42;font-weight:600;color:var(--ink-2);letter-spacing:-0.01em}
 .sticker__txt b{display:block;font-size:13px;color:var(--ink);font-weight:800}
 
+@media(max-width:619px){
+  .sticker{display:none}
+}
 @media(min-width:900px){
   .hero{padding:64px 0 16px}
   .hero__grid{grid-template-columns:1.02fr .98fr;gap:56px;align-items:start}
@@ -559,7 +562,9 @@ ul{margin:0;padding:0;list-style:none}
             </picture>
             <figcaption><span>송민경 · 쏭리즈</span><span>2026</span></figcaption>
             <div class="sticker">
-              <span class="sticker__badge" aria-hidden="true">A</span>
+              <span class="sticker__badge" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
               <span class="sticker__txt"><b>2026 공인 자격 2종</b>Google 교육자 L1 · Gemini 교육 전문가</span>
             </div>
           </figure>
@@ -576,7 +581,7 @@ ul{margin:0;padding:0;list-style:none}
           <span class="fact__d">서초여성가족플라자 · 송정복지관 · 금나래도서관</span>
         </div>
         <div class="fact">
-          <span class="fact__k">Teacher training</span>
+          <span class="fact__k">Training</span>
           <span class="fact__t">교사 연수 1년째</span>
           <span class="fact__d">잠원동 국공립 어린이집 캔바 AI 연수</span>
         </div>
