@@ -179,7 +179,7 @@ window.BF_DATA = {
       n: 1,
       topic: "하늘은 왜 파랄까?",
       theme: "하늘·우주",
-      tag: "과학 · 하늘·우주",
+      tag: "과학 · 빛",
       accent: "#2E6FBE",
       accentSoft: "#EAF2FB",
       goal: "색이 생기는 원리를 찾아 읽고, 낮과 밤 하늘 이야기로 표현해요.",

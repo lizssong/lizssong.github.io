@@ -503,9 +503,13 @@
 
     if (e.target.closest("[data-ms-unlock]")) {
       M.unlockAll = !M.unlockAll;
+      if (M.unlockAll) {
+        /* 검수용: 다섯 칸 도장을 채워 쿠폰북과 쿠폰을 바로 보여 줍니다 */
+        D.days.forEach((d) => { M.stamps[d.n] = true; });
+      }
       save();
       paint();
-      if (M.unlockAll && window.BF_APP && window.BF_APP.toast) window.BF_APP.toast("검수용: 모든 보상을 열었어요.");
+      if (M.unlockAll && window.BF_APP && window.BF_APP.toast) window.BF_APP.toast("검수용: 도장 5칸과 모든 보상을 열었어요.");
       return;
     }
     if (e.target.closest("[data-cp-enter]")) {

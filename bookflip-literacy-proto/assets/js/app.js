@@ -989,7 +989,7 @@
               <span class="toc-n" style="color:${d.accent}">${String(d.n).padStart(2, "0")}</span>
               <span class="toc-body">
                 <span class="toc-t">${esc(d.topic)}</span>
-                <span class="toc-s">${tm ? esc(tm.emoji + " " + tm.name + " · ") : ""}${esc(d.tag)} · 25분</span>
+                <span class="toc-s">${esc(d.tag)} · 25분</span>
               </span>
               <span class="toc-stars">${"★".repeat(st.stars)}${"☆".repeat(STAR_KINDS.length - st.stars)}</span>
               <span class="toc-lock">${locked ? "🔒" : "›"}</span>

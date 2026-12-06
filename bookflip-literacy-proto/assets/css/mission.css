@@ -27,7 +27,7 @@
 .ms-overlay[hidden]{display:none}
 body.ms-open{overflow:hidden}
 .ms-sheet{
-  position:relative;width:min(560px,100%);max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;
+  position:relative;width:min(560px,100%);min-height:min(620px,88dvh);max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;
   background:linear-gradient(180deg,#FFFDF8 0%,#FFFBF2 100%);
   border-radius:22px;box-shadow:0 30px 70px -30px rgba(20,40,32,.55),inset 0 0 0 1px rgba(255,255,255,.8);
   padding:22px 20px 18px;
@@ -286,7 +286,7 @@ body.ms-open{overflow:hidden}
 
 @media (max-width:899px){
   .ms-overlay{padding:8px;align-items:flex-end}
-  .ms-sheet{max-height:94dvh;border-radius:20px 20px 14px 14px;padding:18px 14px 14px}
+  .ms-sheet{max-height:94dvh;min-height:min(600px,90dvh);border-radius:20px 20px 14px 14px;padding:18px 14px 14px}
   .ms-cells{gap:4px}
   .ms-cell{min-height:66px;padding:8px 1px 6px}
   .msc-stamp i{font-size:19px}
