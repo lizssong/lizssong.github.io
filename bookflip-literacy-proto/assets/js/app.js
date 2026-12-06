@@ -297,6 +297,10 @@
     if (RA.audio) return RA.audio;
     const a = new Audio();
     a.preload = "auto";
+    // 효과음 엔진이 '낭독 중'을 알아채 볼륨을 낮출 수 있도록 DOM에 숨겨 둡니다.
+    a.setAttribute("data-ra-audio", "");
+    a.style.display = "none";
+    document.body.appendChild(a);
     a.addEventListener("timeupdate", raTick);
     a.addEventListener("ended", raEnded);
     a.addEventListener("error", () => { if (a.currentSrc || a.src) raFallback(); });
