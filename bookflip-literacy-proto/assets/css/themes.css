@@ -1,0 +1,78 @@
+/* ============================================================
+   북플립 주니어 · 7대 테마 책장 & 표지·목차 테마 UI (2026-12 개편 7)
+   ============================================================ */
+
+/* ---------- 표지: 작은 테마 칩 줄 ---------- */
+.cover-themes{
+  display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:12px 0 0;
+}
+.cover-themes .ct-label{
+  font-size:9.5px;font-weight:800;letter-spacing:.1em;color:#8A8375;margin-right:1px;
+}
+.ct-chip{
+  font-size:10.5px;line-height:1;padding:5px 8px;border-radius:999px;
+  background:#FFFFFF;border:1px solid #E9E1D2;color:#5D574B;white-space:nowrap;font-weight:600;
+}
+.ct-chip.in{background:#FFF4DC;border-color:#E7C98E;color:#7A5A12;font-weight:800}
+
+/* ---------- 표지: 미션 버튼 ---------- */
+.cover-cta-wrap{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.cover-mission{
+  align-self:flex-start;border:1px solid rgba(30,75,70,.22);background:#FFFFFF;color:#1E4B46;
+  font:inherit;font-size:12.5px;font-weight:800;border-radius:999px;padding:9px 15px;cursor:pointer;
+  box-shadow:0 6px 14px -10px rgba(30,75,70,.6);
+  transition:transform .15s var(--ease),background .15s;
+}
+.cover-mission:hover{background:#F3FBF6;transform:translateY(-1px)}
+.cover-mission:active{transform:scale(.98)}
+
+/* ---------- 목차: 테마 책장 ---------- */
+.themeshelf{
+  margin:0 0 14px;padding:10px 11px 11px;border-radius:14px;
+  border:1px solid #EFE7D8;
+  background:linear-gradient(180deg,#FFFDF8,#FFF8EC);
+}
+.ts-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ts-head b{font-size:13px;letter-spacing:-.01em;color:#2B2A26}
+.ts-head span{font-size:10.5px;color:var(--ink-3)}
+.ts-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ts-card{
+  display:flex;align-items:center;gap:7px;min-width:0;
+  background:#FFFFFF;border:1px solid #F0E9DC;border-radius:11px;padding:6px 8px;
+}
+.ts-card.in{
+  border-color:#E5CD99;
+  background:linear-gradient(180deg,#FFFBEF,#FFF5E1);
+}
+.ts-emoji{font-size:15px;line-height:1;flex:none}
+.ts-body{display:flex;flex-direction:column;min-width:0;flex:1}
+.ts-name{font-size:12px;font-weight:800;letter-spacing:-.01em;color:#2B2A26;white-space:nowrap}
+.ts-line{font-size:10px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-badge{
+  margin-left:auto;flex:none;font-size:9px;font-weight:800;color:#7A5A12;
+  background:#FFF1CF;border:1px solid #E7C98E;border-radius:999px;padding:2.5px 6px;white-space:nowrap;
+}
+.ts-badge.ghost{color:#8A8375;background:#F7F3EA;border-color:#E9E1D2}
+.ts-foot{font-size:10.5px;line-height:1.65;color:var(--ink-3);margin:8px 0 0}
+.ts-foot b{color:#7A5A12}
+
+/* ---------- 목차: 미션 안내 ---------- */
+.toc-mission{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 11px}
+.btn.small.accent{background:linear-gradient(180deg,#2C6A5F,#1E4B46);color:#FFF8E6;border:0}
+.toc-mission-n{font-size:10.5px;color:var(--ink-3);line-height:1.5}
+
+/* ---------- 1일차 표지: 테마 배지 ---------- */
+.k-theme{
+  margin-left:6px;font-size:9.5px;font-weight:800;letter-spacing:0;padding:2.5px 7px;border-radius:999px;
+  background:var(--accent-soft,#F1ECE3);color:var(--accent,#4B4A45);white-space:nowrap;
+}
+
+@media (max-width:899px){
+  .cover-themes{gap:4px;margin-top:10px}
+  .ct-chip{font-size:10px;padding:4px 7px}
+  .cover-themes .ct-label{font-size:9px}
+  .ts-grid{grid-template-columns:1fr}
+  .ts-line{white-space:normal}
+  .cover-mission{width:100%;text-align:center}
+  .cover-cta-wrap{gap:7px}
+}

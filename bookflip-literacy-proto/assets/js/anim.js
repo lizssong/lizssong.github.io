@@ -53,66 +53,66 @@
     1: {
       src: "assets/img/day1.webp",
       accent: "#2E6FBE", deep: "#1B4A87",
-      ken: { x0: 0.72, y0: 0.30, x1: 0.46, y1: 0.56, z0: 1.12, z1: 1.0 },
+      ken: { x0: 0.58, y0: 0.10, x1: 0.16, y1: 0.62, z0: 1.04, z1: 1.16 },
       fx: "rays",
       stages: [
-        { t: 0.0, text: "햇빛 속에는 여러 가지 색이 섞여 있어요" },
-        { t: 3.3, text: "공기 알갱이와 부딪히면 색마다 길이 달라져요" },
+        { t: 0.0, text: "낮에는 하늘이 파랗고, 밤에는 별이 반짝여요" },
+        { t: 3.3, text: "햇빛 속 여러 색이 공기와 부딪히면 길이 달라져요" },
         { t: 6.6, text: "파란빛만 사방으로 퍼져서 하늘이 파래요" }
       ]
     },
     2: {
       src: "assets/img/day2.webp",
-      accent: "#EF7B45", deep: "#B4542A",
-      ken: { x0: 0.60, y0: 0.66, x1: 0.54, y1: 0.60, z0: 1.14, z1: 1.02 },
-      fx: "fraction",
+      accent: "#D3901F", deep: "#9A6410",
+      ken: { x0: 0.30, y0: 0.44, x1: 0.52, y1: 0.56, z0: 1.16, z1: 1.02 },
+      fx: "coins",
       stages: [
-        { t: 0.0, text: "피자 한 판을 똑같이 네 조각으로 나눠요" },
-        { t: 3.3, text: "네 명이 한 조각씩 가지면 공평해요" },
-        { t: 6.6, text: "한 사람 몫은 전체의 4분의 1이에요" }
+        { t: 0.0, text: "갖고 싶은 것은 둘, 가진 용돈은 하나예요" },
+        { t: 3.3, text: "하나를 고르면 다른 하나는 포기해야 해요" },
+        { t: 6.6, text: "포기한 것 중 가장 아까운 것이 ‘기회비용’이에요" }
       ]
     },
     3: {
       src: "assets/img/day3.webp",
-      accent: "#2C6A5F", deep: "#1E4B46",
-      ken: { x0: 0.30, y0: 0.56, x1: 0.72, y1: 0.56, z0: 1.08, z1: 1.12 },
-      fx: "words",
+      accent: "#2F8E9E", deep: "#1E6B78",
+      ken: { x0: 0.24, y0: 0.46, x1: 0.64, y1: 0.54, z0: 1.02, z1: 1.14 },
+      fx: "hello",
       stages: [
-        { t: 0.0, text: "AI는 책과 글을 아주 많이 읽으며 배워요" },
-        { t: 3.3, text: "앞에 온 낱말 다음에 올 말을 골라요" },
-        { t: 6.6, text: "‘안녕’ 다음에는 ‘하이’처럼 자주 오는 말을 말해요" }
+        { t: 0.0, text: "나라마다 인사법이 달라요" },
+        { t: 3.3, text: "식사 도구도 젓가락, 포크, 손으로 달라요" },
+        { t: 6.6, text: "다른 것은 틀린 것이 아니에요" }
       ]
     },
     4: {
       src: "assets/img/day4.webp",
-      accent: "#3E7FA8", deep: "#2B5F82",
-      ken: { x0: 0.34, y0: 0.60, x1: 0.68, y1: 0.56, z0: 1.06, z1: 1.12 },
-      fx: "snow",
+      accent: "#2F9C7E", deep: "#1E7560",
+      ken: { x0: 0.62, y0: 0.54, x1: 0.22, y1: 0.46, z0: 1.14, z1: 1.02 },
+      fx: "bubbles",
       stages: [
-        { t: 0.0, text: "겨울이 오면 몸이 차가워지고 먹을 것도 줄어요" },
-        { t: 3.3, text: "동물들은 따뜻한 굴 속에 모여 들어요" },
-        { t: 6.6, text: "몸을 낮추고 잠을 자며 겨울을 나요" }
+        { t: 0.0, text: "문어는 몸 색을 바꿔 바위처럼 숨죠" },
+        { t: 3.3, text: "북극여우는 계절마다 털 색을 바꿔요" },
+        { t: 6.6, text: "흰동가리와 말미잘은 서로 도우며 살아요" }
       ]
     },
     5: {
       src: "assets/img/day5.webp",
       accent: "#C2557E", deep: "#9E2B52",
-      ken: { x0: 0.52, y0: 0.52, x1: 0.64, y1: 0.44, z0: 1.0, z1: 1.10 },
-      fx: "path",
+      ken: { x0: 0.30, y0: 0.54, x1: 0.58, y1: 0.38, z0: 1.04, z1: 1.14 },
+      fx: "idea",
       stages: [
-        { t: 0.0, text: "손님은 가게에 들어와 천천히 안쪽으로 걸어요" },
-        { t: 3.3, text: "자주 사는 물건은 안쪽에 놓아 두어요" },
-        { t: 6.6, text: "우유는 손님 눈높이에 놓여 있어요" }
+        { t: 0.0, text: "털에 붙은 도꼬마리 씨앗을 가만히 보았어요" },
+        { t: 3.3, text: "갈고리와 고리를 만들자 ‘찍’ 하고 붙었죠" },
+        { t: 6.6, text: "작은 관찰이 생활을 바꾸는 발명이 돼요" }
       ]
     }
   };
 
   const CAPTIONS = {
     1: "파란빛이 사방으로 흩어져 하늘이 파래요!",
-    2: "한 판을 똑같이 나누면 한 사람 몫은 1/4판!",
-    3: "AI는 앞말 다음에 자주 오는 말을 골라요!",
-    4: "겨울이 오면 동물들은 잠을 자며 겨울을 나요!",
-    5: "손님 동선을 따라 물건을 진열해요!"
+    2: "하나를 고르면 하나를 포기해요 — 기회비용!",
+    3: "나라마다 인사와 식사 문화가 달라요!",
+    4: "숨고, 돕고 — 동물들의 살아남는 지혜!",
+    5: "작은 관찰이 큰 발명이 돼요!"
   };
 
   /* ---------- 그림 그리기 ---------- */
@@ -339,7 +339,129 @@
     }
   }
 
-  const FX = { rays: fxRays, fraction: fxFrac, words: fxWords, snow: fxSnow, path: fxPath };
+  /* --- 이펙트: 동전이 동동 (경제·용돈) --- */
+  function fxCoins(ctx, w, h, t) {
+    ctx.save();
+    const n = 9;
+    for (let i = 0; i < n; i++) {
+      const p = ((t * (0.18 + rnd(i, 2) * 0.10)) + rnd(i, 3)) % 1;
+      const x = w * (0.10 + rnd(i, 5) * 0.80) + Math.sin(t * 0.9 + i) * h * 0.02;
+      const y = h * (1.02 - p * 1.06);
+      const r = Math.max(4, h * (0.022 + rnd(i, 7) * 0.012));
+      const a = Math.min(1, Math.sin(p * Math.PI) * 1.6);
+      if (a <= 0.02) continue;
+      ctx.globalAlpha = a * 0.9;
+      const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.15, x, y, r);
+      g.addColorStop(0, "#FFF3C4");
+      g.addColorStop(0.6, "#F0C24B");
+      g.addColorStop(1, "#C98C1E");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * (0.72 + 0.28 * Math.abs(Math.sin(t * 1.6 + i))), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = a * 0.5;
+      ctx.strokeStyle = "#9A6410";
+      ctx.lineWidth = Math.max(0.8, r * 0.10);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* --- 이펙트: 인사 말풍선 (세계·문화) --- */
+  function fxHello(ctx, w, h, t) {
+    const hellos = ["안녕", "Hello", "Bonjour", "Namaste", "Hola"];
+    const fs = Math.max(10, h * 0.055);
+    ctx.save();
+    ctx.font = "800 " + fs + "px " + FONT;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i < hellos.length; i++) {
+      const t0 = 0.5 + i * 1.05;
+      const p = prog(t, t0, t0 + 1.1);
+      if (p <= 0) continue;
+      const fade = 1 - Math.max(0, t - (t0 + 4.0)) / 1.2;
+      const a = Math.min(1, p * 2.2) * Math.max(0, Math.min(1, fade));
+      if (a <= 0.02) continue;
+      const pop = easeBack(Math.min(1, p * 2));
+      const word = hellos[i];
+      const tw = ctx.measureText(word).width + fs * 1.9;
+      const th = fs * 1.9;
+      const x = w * (0.18 + ((i * 0.41) % 0.62)) + Math.sin(t * 0.8 + i) * 5;
+      const y = h * (0.30 - Math.min(0.16, (t - t0) * 0.045)) + (i % 2) * h * 0.06;
+      ctx.globalAlpha = a;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(pop, pop);
+      roundRect(ctx, -tw / 2, -th / 2, tw, th, th * 0.48);
+      ctx.fillStyle = "rgba(255,255,255,.96)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(47,142,158,.35)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-th * 0.16, th * 0.42);
+      ctx.lineTo(0, th * 0.66);
+      ctx.lineTo(th * 0.16, th * 0.42);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(255,255,255,.96)";
+      ctx.fill();
+      ctx.fillStyle = "#1E6B78";
+      ctx.fillText(word, 0, 1);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /* --- 이펙트: 물방울 (자연·동물) --- */
+  function fxBubbles(ctx, w, h, t) {
+    ctx.save();
+    for (let i = 0; i < 26; i++) {
+      const sp = 0.10 + rnd(i, 2) * 0.16;
+      const p = ((t * sp) + rnd(i, 4)) % 1;
+      const x = w * (0.06 + rnd(i, 6) * 0.88) + Math.sin(t * 1.1 + i) * h * 0.02;
+      const y = h * (1.04 - p * 1.10);
+      const r = Math.max(1.5, h * (0.004 + rnd(i, 8) * 0.010));
+      ctx.globalAlpha = 0.20 + 0.45 * Math.sin(p * Math.PI);
+      ctx.strokeStyle = "rgba(255,255,255,.95)";
+      ctx.lineWidth = Math.max(0.8, r * 0.28);
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* --- 이펙트: 아이디어 전구 빛 (과학·발명) --- */
+  function fxIdea(ctx, w, h, t) {
+    const a = prog(t, 4.6, 5.4);
+    ctx.save();
+    for (let i = 0; i < 16; i++) {
+      const ang = rnd(i, 3) * Math.PI * 2;
+      const p = ((t * 0.5) + rnd(i, 5)) % 1;
+      const r0 = h * 0.06 + p * h * 0.20;
+      const x = w * 0.62 + Math.cos(ang) * r0;
+      const y = h * 0.30 + Math.sin(ang) * r0 * 0.85;
+      ctx.globalAlpha = (1 - p) * 0.8;
+      ctx.fillStyle = i % 3 === 0 ? "#FFF2C0" : "#F6C34F";
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(1, h * 0.006), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (a > 0) {
+      ctx.globalAlpha = a * (0.55 + 0.25 * Math.sin(t * 4));
+      const x = w * 0.62, y = h * 0.30;
+      const g = ctx.createRadialGradient(x, y, 1, x, y, h * 0.26);
+      g.addColorStop(0, "rgba(255,240,170,.95)");
+      g.addColorStop(1, "rgba(255,240,170,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, h * 0.26, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  const FX = { rays: fxRays, fraction: fxFrac, words: fxWords, snow: fxSnow, path: fxPath, coins: fxCoins, hello: fxHello, bubbles: fxBubbles, idea: fxIdea };
 
   /* --- 단계 자막 카드 --- */
   function wrapText(ctx, text, maxW) {

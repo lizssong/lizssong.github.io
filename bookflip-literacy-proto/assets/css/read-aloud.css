@@ -136,6 +136,9 @@
 .ra-reward-note{font-size:10.5px;color:var(--ink-3);margin:6px 0 0}
 
 /* ---------- 녹음 탭 ---------- */
+.rec-top{display:flex;align-items:center;justify-content:center;gap:10px}
+.rec-live-label{display:none;font-size:10.5px;font-weight:800;color:#C0392B;letter-spacing:-.01em}
+.rec-box[data-rec-state="recording"] .rec-live-label{display:inline}
 .rec-intro{
   font-size:12px;line-height:1.7;color:var(--ink-2);
   background:color-mix(in srgb,var(--accent) 7%, #FFFFFF);
@@ -143,13 +146,30 @@
 }
 .rec-box{
   border:1px dashed color-mix(in srgb,var(--accent) 35%, var(--line));
-  border-radius:14px;background:#FFFFFF;padding:14px 12px;text-align:center;
+  border-radius:14px;background:#FFFFFF;padding:12px 12px 11px;text-align:center;
 }
+/* 녹음하며 볼 지문 — 녹음 컨트롤 바로 아래 */
+.rec-read{
+  margin-top:11px;border:1px solid color-mix(in srgb,var(--accent) 18%, var(--line));
+  border-radius:14px;background:linear-gradient(180deg,#FFFFFF,#FFFCF3);
+  padding:10px 12px 11px;
+}
+.rec-read-h{
+  display:flex;align-items:center;gap:6px;margin:0 0 7px;
+  font-size:11.5px;font-weight:800;letter-spacing:-.01em;color:var(--accent);
+}
+.rec-read-h span{font-size:13px}
+.rec-passage{
+  font-size:16px;line-height:1.95;letter-spacing:-.003em;color:var(--read-ink,#1C2023);
+}
+.rec-passage p{margin:0 0 9px}
+.rec-passage p:last-child{margin-bottom:2px}
+.rec-passage .slash{color:color-mix(in srgb,var(--accent) 60%, #9A927F);font-weight:700;padding:0 3px;opacity:.8}
 .rec-timer{
-  font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:.02em;
+  font-family:var(--serif);font-size:26px;font-weight:700;letter-spacing:.02em;
   color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.1;
 }
-.rec-wave{display:flex;align-items:center;justify-content:center;gap:4px;height:26px;margin:6px 0 10px}
+.rec-wave{display:flex;align-items:center;justify-content:center;gap:4px;height:22px;margin:0}
 .rec-wave i{
   display:block;width:4px;height:6px;border-radius:2px;background:var(--accent);opacity:.28;
 }
@@ -160,7 +180,7 @@
 .rec-box[data-rec-state="recording"] .rec-wave i:nth-child(5){animation-delay:.48s}
 .rec-box[data-rec-state="recording"] .rec-timer{color:#C0392B}
 @keyframes recWave{0%,100%{height:6px;opacity:.4}50%{height:22px;opacity:1}}
-.rec-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.rec-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .rec-btns .btn{min-width:118px}
 .rec-hint{font-size:10.5px;color:var(--ink-3);margin:9px 0 0;line-height:1.6}
 .rec-result{margin-top:12px}
@@ -186,5 +206,8 @@
   .chunk-line .chunk-play{width:26px;height:26px;font-size:10px}
   .ra-tip > b{font-size:13px}
   .ra-tip p,.ra-tip .ra-eg{font-size:12px}
-  .rec-timer{font-size:28px}
+  .rec-timer{font-size:24px}
+  .rec-box{padding:10px 10px 9px}
+  .rec-read{margin-top:9px;padding:9px 11px 10px}
+  .rec-passage{font-size:16.5px;line-height:1.95}
 }

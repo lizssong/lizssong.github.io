@@ -833,6 +833,48 @@
     }, 430);
   }
 
+  /* ---------------- 7대 테마 책장 ---------------- */
+  function themeById(id) { return (D.themes || []).find((t) => t.id === id); }
+  function dayTheme(d) {
+    const day = D.days[d - 1];
+    if (!day) return null;
+    return (D.themes || []).find((t) => t.day === d) || { name: day.theme || day.tag, emoji: day.art || "📚" };
+  }
+  /* 표지용: 아주 작은 테마 칩 한 줄 */
+  function coverThemeStrip() {
+    const th = D.themes || [];
+    if (!th.length) return "";
+    return `<div class="cover-themes" aria-label="7대 테마 책장 미리보기">
+      <span class="ct-label">7대 테마 책장</span>
+      ${th.map((t) => `<span class="ct-chip${t.day ? " in" : ""}">${t.emoji} ${esc(t.name)}</span>`).join("")}
+    </div>`;
+  }
+  /* 목차용: 테마 카드 책장 */
+  function themeShelf() {
+    const th = D.themes || [];
+    if (!th.length) return "";
+    return `<div class="themeshelf" aria-label="7대 테마 책장">
+      <div class="ts-head">
+        <b>7대 테마 책장</b>
+        <span>구독하면 매주 다른 분야의 글을 만나요</span>
+      </div>
+      <div class="ts-grid">
+        ${th.map((t) => {
+          const day = t.day ? D.days[t.day - 1] : null;
+          return `<div class="ts-card${t.day ? " in" : " soon"}">
+            <span class="ts-emoji" aria-hidden="true">${t.emoji}</span>
+            <span class="ts-body">
+              <span class="ts-name">${esc(t.name)}</span>
+              <span class="ts-line">${esc(t.line)}</span>
+            </span>
+            ${day ? `<span class="ts-badge">체험판 ${t.day}일차</span>` : `<span class="ts-badge ghost">다음 코스</span>`}
+          </div>`;
+        }).join("")}
+      </div>
+      <p class="ts-foot">이번 5일 체험판은 <b>${th.filter((t) => t.day).map((t) => esc(t.name)).join(" · ")}</b> 다섯 가지로 구성했어요.</p>
+    </div>`;
+  }
+
   /* ---------------- 표지 ---------------- */
   function renderCover(idx) {
     return `<article class="page page-cover" style="min-height:100%">
@@ -843,12 +885,16 @@
         </div>
         ${BF_ILL.scene("cover", "illo-cover")}
         <div class="cover-mid">
-          <div class="cover-day">5 DAYS · 하루 25분</div>
+          <div class="cover-day">5 DAYS · 하루 25분 · 7대 테마</div>
           <h1>한 장씩 넘기면<br><span>생각이 자라요</span></h1>
-          <p>동그라미를 쓱 그리고, 카드를 톡 뒤집고,<br>낱말을 콕 끼워 넣어요.</p>
+          <p>동그라미를 쓱 그리고, 카드를 톡 뒤집고,<br>낱말을 콕 끼워 넣어요. 아기 토끼 <b>솜이</b>와 함께요.</p>
+          ${coverThemeStrip()}
         </div>
         <div class="cover-bottom">
-          <button class="cover-cta" data-goto="2">1일차 무료로 시작 <span>→</span></button>
+          <div class="cover-cta-wrap">
+            <button class="cover-cta" data-goto="2">1일차 무료로 시작 <span>→</span></button>
+            <button class="cover-mission" type="button" data-mission-open>🎯 오늘의 미션 · 도장판</button>
+          </div>
           <div class="cover-free">카드 등록 없이<br>1일차 전체를 볼 수 있어요</div>
         </div>
       </div>
@@ -926,18 +972,24 @@
     return `<article class="page">
       <div class="kicker"><span class="dot"></span>목차 · 5일 코스</div>
       <h1 class="page-title">무엇을 배우나요?</h1>
-      <p class="page-sub">하루에 한 주제, 11쪽. 1일차는 무료로 전체가 열려 있어요.</p>
+      <p class="page-sub">하루에 한 주제, 11쪽. 다섯 가지 테마로 구성했고, 1일차는 무료로 전체가 열려 있어요.</p>
+      ${themeShelf()}
+      <div class="toc-mission">
+        <button class="btn small accent" type="button" data-mission-open>🎯 오늘의 미션 · 도장판 열기</button>
+        <span class="toc-mission-n">미션 3개 → 도장 1개 · 5개 모으면 쿠폰</span>
+      </div>
       <ul class="toc">
         ${D.days.map((d) => {
           const st = dayStats(d.n);
           const locked = d.n > 1 && !state.unlocked;
+          const tm = dayTheme(d.n);
           return `<li>
             <button class="toc-item ${locked ? "locked" : ""}" data-goto="${OPENER(d.n)}">
               <span class="toc-thumb" aria-hidden="true"><img src="assets/img/day${d.n}.webp" alt="" width="1200" height="800" loading="lazy" decoding="async" /></span>
               <span class="toc-n" style="color:${d.accent}">${String(d.n).padStart(2, "0")}</span>
               <span class="toc-body">
                 <span class="toc-t">${esc(d.topic)}</span>
-                <span class="toc-s">${esc(d.tag)} · 25분</span>
+                <span class="toc-s">${tm ? esc(tm.emoji + " " + tm.name + " · ") : ""}${esc(d.tag)} · 25분</span>
               </span>
               <span class="toc-stars">${"★".repeat(st.stars)}${"☆".repeat(STAR_KINDS.length - st.stars)}</span>
               <span class="toc-lock">${locked ? "🔒" : "›"}</span>
@@ -990,9 +1042,11 @@
   function renderOpener(idx, d) {
     const day = D.days[d - 1];
     const locked = d > 1 && !state.unlocked;
+    const tm = dayTheme(d) || {};
     return `<article class="page page-opener" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
       ${BF_ILL.scene(d, "illo-hero")}
-      <div class="kicker"><span class="k-ico">${KID_ICO.opener}</span>${d}일차 · ${esc(day.tag)}</div>
+      <div class="kicker"><span class="k-ico">${KID_ICO.opener}</span>${d}일차 · ${esc(day.tag)}
+        <span class="k-theme">${tm.emoji || ""} ${esc(tm.name || day.theme || "")}</span></div>
       <h1 class="opener-title">${esc(day.topic)}</h1>
       <p class="opener-lead">${esc(day.lead || day.goal)}</p>
       ${starDots(d)}
@@ -1233,16 +1287,27 @@
       </section>
 
       <section class="ra-panel" data-ra-panel="rec" role="tabpanel" hidden>
-        <p class="rec-intro">내 목소리로 한 번 읽고 다시 들어 보면, 어디를 더 또박또박 읽으면 좋을지 스스로 알 수 있어요.</p>
         <div class="rec-box" data-rec-state="idle">
-          <div class="rec-timer" data-rec-timer>00:00</div>
-          <div class="rec-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="rec-top">
+            <div class="rec-timer" data-rec-timer>00:00</div>
+            <div class="rec-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="rec-live-label">녹음 중</span>
+          </div>
           <div class="rec-btns">
             <button class="btn small accent" type="button" style="background:${day.accent}" data-rec="start">🎙️ 녹음 시작</button>
             <button class="btn small ghost" type="button" data-rec="stop" disabled>■ 그만</button>
           </div>
-          <p class="rec-hint" data-rec-hint>마이크를 켜면 바로 녹음이 시작돼요. 2분이 지나면 스스로 멈춰요.</p>
+          <p class="rec-hint" data-rec-hint>마이크를 켜면 바로 녹음이 시작돼요. 아래 지문을 보며 읽어 보세요.</p>
         </div>
+
+        <div class="rec-read">
+          <p class="rec-read-h"><span>📖</span>이 지문을 보며 읽어 보세요</p>
+          <div class="rec-passage">
+            ${(clips.length ? clips : day.fluency.chunks.map((c) => ({ text: c }))).map((c) => `<p>${chunkHTML(c.text)}</p>`).join("")}
+          </div>
+          <p class="ra-note">빗금(<b>/</b>)에서 한 박자 쉬고 숨을 골라요.</p>
+        </div>
+
         <div class="rec-result" data-rec-result hidden>
           <p class="ra-h"><span class="ra-num">▶</span>내 목소리 들어 보기</p>
           <audio controls preload="metadata" data-rec-audio aria-label="내가 읽은 목소리 녹음"></audio>
@@ -2790,6 +2855,30 @@
       if (Number.isFinite(n) && n >= 1 && n <= TOTAL_PAGES) jumpTo(n - 1);
     }
   }
+  /* ---------------- 미션·도장판 연동 API ---------------- */
+  window.BF_APP = {
+    /* 일차별 미션 진행 상황: 읽기(동그라미/형광펜) · 소리 내어 읽기 · 퀴즈+O/X */
+    progress(n) {
+      const day = D.days[n - 1];
+      if (!day) return { read: false, aloud: false, quiz: false, done: 0 };
+      const read = (state.pen[n] || []).length > 0 || (state.mark[n] || []).length > 0;
+      const aloud = !!state.readAloud[n];
+      const evOk = day.questions.filter((q, i) => state.evidence[`${n}-q${i}`] === q.evidence.correct).length;
+      const oxAll = (day.ox || []).length > 0 && (day.ox || []).every((o, i) => state.ox[`${n}-o${i}`] != null);
+      const quiz = evOk >= 1 && oxAll;
+      return { read, aloud, quiz, evOk, oxAll, done: [read, aloud, quiz].filter(Boolean).length };
+    },
+    days: () => D.days.map((d) => d.n),
+    /* jumpTo와 같은 0부터 시작하는 페이지 번호 */
+    goTo: (i) => jumpTo(Number(i) || 0),
+    currentDay() {
+      const i = Math.max(0, Math.min(TOTAL_PAGES - 1, pos));
+      if (i < FRONT_PAGES) return 1;
+      return Math.min(D.days.length, Math.floor((i - FRONT_PAGES) / DAY_PAGES) + 1);
+    },
+    cheer, toast, confetti: burstConfetti,
+  };
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

@@ -44,163 +44,184 @@ window.BF_AUDIO = {
    "fullSlowDur": 32.88
   },
   "2": {
-   "total": 23.33,
-   "totalSlow": 28.42,
+   "total": 26.43,
+   "totalSlow": 32.16,
    "clips": [
     {
      "src": "assets/audio/d2_c0.mp3",
      "slow": "assets/audio/d2_c0_slow.mp3",
-     "dur": 3.41,
-     "durSlow": 4.13,
-     "text": "이때 필요한 것이 / 분수입니다."
+     "dur": 4.15,
+     "durSlow": 5.06,
+     "text": "서준이는 / 한 달에 용돈 5,000원을 받습니다."
     },
     {
      "src": "assets/audio/d2_c1.mp3",
      "slow": "assets/audio/d2_c1_slow.mp3",
-     "dur": 5.98,
-     "durSlow": 7.3,
-     "text": "분수는 / 전체를 똑같이 나눈 것 중 / 몇 개인지를 나타내는 수입니다."
+     "dur": 4.2,
+     "durSlow": 5.11,
+     "text": "무언가를 고르면 / 다른 것을 포기해야 합니다."
     },
     {
      "src": "assets/audio/d2_c2.mp3",
      "slow": "assets/audio/d2_c2_slow.mp3",
-     "dur": 8.59,
-     "durSlow": 10.46,
-     "text": "아래쪽 수인 분모는 / 전체를 몇으로 나누었는지, / 위쪽 수인 분자는 / 그중 몇 개를 가졌는지를 보여 줍니다."
+     "dur": 6.7,
+     "durSlow": 8.14,
+     "text": "이렇게 하나를 고를 때, / 포기한 것 중에서 가장 아까운 것을 / '기회비용'이라고 합니다."
     },
     {
      "src": "assets/audio/d2_c3.mp3",
      "slow": "assets/audio/d2_c3_slow.mp3",
-     "dur": 5.35,
-     "durSlow": 6.53,
-     "text": "사분의 삼이라면 / 네 조각으로 나눈 것 중 / 세 조각입니다."
+     "dur": 5.14,
+     "durSlow": 6.24,
+     "text": "게임을 하는 한 시간 동안 / 책을 읽을 수도 있기 때문입니다."
+    },
+    {
+     "src": "assets/audio/d2_c4.mp3",
+     "slow": "assets/audio/d2_c4_slow.mp3",
+     "dur": 6.24,
+     "durSlow": 7.61,
+     "text": "작은 선택을 연습하면 / 어른이 되어서도 / 돈을 현명하게 쓸 수 있습니다."
     }
    ],
    "full": "assets/audio/d2_full.mp3",
    "fullSlow": "assets/audio/d2_full_slow.mp3",
-   "fullDur": 23.33,
-   "fullSlowDur": 28.42
+   "fullDur": 26.42,
+   "fullSlowDur": 32.16
   },
   "3": {
-   "total": 23.67,
-   "totalSlow": 28.8,
+   "total": 27.65,
+   "totalSlow": 33.66,
    "clips": [
     {
      "src": "assets/audio/d3_c0.mp3",
      "slow": "assets/audio/d3_c0_slow.mp3",
-     "dur": 6.22,
-     "durSlow": 7.56,
-     "text": "사람은 / 엄마 아빠의 말을 들으며 / 말의 규칙을 자연스럽게 배웁니다."
+     "dur": 4.51,
+     "durSlow": 5.5,
+     "text": "세계 여러 나라에는 / 저마다 다른 인사법이 있습니다."
     },
     {
      "src": "assets/audio/d3_c1.mp3",
      "slow": "assets/audio/d3_c1_slow.mp3",
-     "dur": 4.49,
-     "durSlow": 5.45,
-     "text": "하지만 AI는 / 규칙 책을 외우지 않습니다."
+     "dur": 6.89,
+     "durSlow": 8.38,
+     "text": "우리나라는 / 고개를 숙여 인사하고, / 미국이나 영국에서는 / 악수를 많이 합니다."
     },
     {
      "src": "assets/audio/d3_c2.mp3",
      "slow": "assets/audio/d3_c2_slow.mp3",
-     "dur": 5.04,
-     "durSlow": 6.14,
-     "text": "대신 패턴, / 즉 자주 반복되는 모양을 / 찾아냅니다."
+     "dur": 5.57,
+     "durSlow": 6.77,
+     "text": "인도와 중동의 여러 나라에서는 / 오른손으로 음식을 집어 먹습니다."
     },
     {
      "src": "assets/audio/d3_c3.mp3",
      "slow": "assets/audio/d3_c3_slow.mp3",
-     "dur": 7.92,
-     "durSlow": 9.65,
-     "text": "그래서 AI가 만든 문장은 / 매끄러워 보여도, / 가끔 사실과 다른 내용을 / 자신 있게 말합니다."
+     "dur": 5.9,
+     "durSlow": 7.2,
+     "text": "왼손은 / 몸을 씻는 데 쓰기 때문에, / 음식은 오른손으로만 만듭니다."
+    },
+    {
+     "src": "assets/audio/d3_c4.mp3",
+     "slow": "assets/audio/d3_c4_slow.mp3",
+     "dur": 4.78,
+     "durSlow": 5.81,
+     "text": "작은 관심이 / 서로를 존중하는 / 첫걸음이 됩니다."
     }
    ],
    "full": "assets/audio/d3_full.mp3",
    "fullSlow": "assets/audio/d3_full_slow.mp3",
-   "fullDur": 23.66,
-   "fullSlowDur": 28.8
+   "fullDur": 27.65,
+   "fullSlowDur": 33.65
   },
   "4": {
-   "total": 24.12,
-   "totalSlow": 29.33,
+   "total": 28.68,
+   "totalSlow": 34.87,
    "clips": [
     {
      "src": "assets/audio/d4_c0.mp3",
      "slow": "assets/audio/d4_c0_slow.mp3",
-     "dur": 3.38,
-     "durSlow": 4.1,
-     "text": "겨울이 오면 / 먹이가 줄어듭니다."
+     "dur": 4.32,
+     "durSlow": 5.23,
+     "text": "바다에는 / 눈에 잘 띄지 않는 동물이 많습니다."
     },
     {
      "src": "assets/audio/d4_c1.mp3",
      "slow": "assets/audio/d4_c1_slow.mp3",
-     "dur": 5.86,
-     "durSlow": 7.13,
-     "text": "그래서 다람쥐, 곰, 개구리 같은 동물은 / 겨울잠을 잡니다."
+     "dur": 4.75,
+     "durSlow": 5.78,
+     "text": "문어는 / 몸의 색깔을 바꾸어 / 바위처럼 보입니다."
     },
     {
      "src": "assets/audio/d4_c2.mp3",
      "slow": "assets/audio/d4_c2_slow.mp3",
-     "dur": 3.79,
-     "durSlow": 4.61,
-     "text": "다람쥐는 / 겨울 내내 자지는 않습니다."
+     "dur": 6.6,
+     "durSlow": 8.04,
+     "text": "눈 덮인 땅에서는 흰 털이, / 풀밭에서는 갈색 털이 / 더 안전하기 때문입니다."
     },
     {
      "src": "assets/audio/d4_c3.mp3",
      "slow": "assets/audio/d4_c3_slow.mp3",
-     "dur": 4.73,
-     "durSlow": 5.74,
-     "text": "도토리를 미리 모아 두었다가, / 잠깐씩 깨어 먹습니다."
+     "dur": 7.99,
+     "durSlow": 9.72,
+     "text": "흰동가리는 / 독이 있는 말미잘 속에 숨어 살고, / 대신 먹이를 나누어 주고 / 말미잘을 청소합니다."
     },
     {
      "src": "assets/audio/d4_c4.mp3",
      "slow": "assets/audio/d4_c4_slow.mp3",
-     "dur": 6.36,
-     "durSlow": 7.75,
-     "text": "몸속 지방을 아끼면서도 / 배가 고프면 / 저장한 먹이를 꺼내 먹는 것입니다."
+     "dur": 5.02,
+     "durSlow": 6.1,
+     "text": "위장과 공생은 / 살아남기 위한 / 오랜 지혜입니다."
     }
    ],
    "full": "assets/audio/d4_full.mp3",
    "fullSlow": "assets/audio/d4_full_slow.mp3",
-   "fullDur": 24.12,
-   "fullSlowDur": 29.33
+   "fullDur": 28.68,
+   "fullSlowDur": 34.87
   },
   "5": {
-   "total": 20.46,
-   "totalSlow": 24.9,
+   "total": 36.21,
+   "totalSlow": 44.1,
    "clips": [
     {
      "src": "assets/audio/d5_c0.mp3",
      "slow": "assets/audio/d5_c0_slow.mp3",
-     "dur": 6.05,
-     "durSlow": 7.37,
-     "text": "편의점에 들어가면 / 우유는 대부분 / 맨 안쪽 냉장고에 있습니다."
+     "dur": 4.99,
+     "durSlow": 6.07,
+     "text": "옷이나 가방에 붙어 있는 '찍찍이'는 / 벨크로라고 부릅니다."
     },
     {
      "src": "assets/audio/d5_c1.mp3",
      "slow": "assets/audio/d5_c1_slow.mp3",
-     "dur": 1.97,
-     "durSlow": 2.38,
-     "text": "왜 그럴까요?"
+     "dur": 6.24,
+     "durSlow": 7.61,
+     "text": "씨앗에는 작은 갈고리가 촘촘히 있어서 / 개의 털에 잘 달라붙었습니다."
     },
     {
      "src": "assets/audio/d5_c2.mp3",
      "slow": "assets/audio/d5_c2_slow.mp3",
-     "dur": 6.1,
-     "durSlow": 7.42,
-     "text": "우유를 찾으러 / 안쪽까지 가는 동안 / 다른 물건이 눈에 띄기 때문입니다."
+     "dur": 8.3,
+     "durSlow": 10.1,
+     "text": "한쪽 천에는 작은 갈고리를, / 다른 쪽에는 부드러운 고리를 만들자 / 두 천이 '찍' 소리를 내며 붙었습니다."
     },
     {
      "src": "assets/audio/d5_c3.mp3",
      "slow": "assets/audio/d5_c3_slow.mp3",
-     "dur": 6.34,
-     "durSlow": 7.73,
-     "text": "손님이 움직이는 길을 / 미리 계산해 물건을 놓는 것을 / '동선'이라고 합니다."
+     "dur": 9.07,
+     "durSlow": 11.06,
+     "text": "눈이 보이지 않는 사람이 / 손끝으로 글을 읽을 수 있도록, / 루이 브라유는 / 볼록한 점 여섯 개로 글자를 만들었습니다."
+    },
+    {
+     "src": "assets/audio/d5_c4.mp3",
+     "slow": "assets/audio/d5_c4_slow.mp3",
+     "dur": 7.61,
+     "durSlow": 9.26,
+     "text": "좋은 발명은 거창한 기계가 아니라, / 생활 속 불편을 / 작은 관찰로 바꾸는 데서 시작됩니다."
     }
    ],
    "full": "assets/audio/d5_full.mp3",
    "fullSlow": "assets/audio/d5_full_slow.mp3",
-   "fullDur": 20.45,
-   "fullSlowDur": 24.89
+   "fullDur": 36.22,
+   "fullSlowDur": 44.11
   }
  }
 };
