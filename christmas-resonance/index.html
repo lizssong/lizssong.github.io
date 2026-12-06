@@ -444,7 +444,7 @@ function rippleBoost(x,y){
 function updateFlakes(dt){
   if(state.act===1){
     // 파동 끝에서 눈꽃이 태어난다
-    if(Math.random()<dt*1.15){
+    if(Math.random()<dt*(W<700?1.0:2.1)){
       flakes.push({x:rand(W*0.1,W*0.9), y:rand(H*0.12,H*0.82),
         r:rand(16,44)*UNIT*1.4, rot:rand(0,TAU), spin:rand(-0.12,0.12),
         life:0, max:rand(5,10), hue:rand(180,205), vy:rand(2,9), ph:rand(0,TAU)});
@@ -461,7 +461,7 @@ function updateFlakes(dt){
     f.y+=(f.vy||4)*dt; f.x+=Math.sin(state.time*0.5+f.ph)*4*dt;
     if(f.life>f.max) flakes.splice(i,1);
   }
-  const capFlakes = W<700?16:26;
+  const capFlakes = W<700?16:34;
   if(flakes.length>capFlakes) flakes.splice(0,flakes.length-capFlakes);
 }
 
