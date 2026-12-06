@@ -458,31 +458,35 @@ function updateFlakes(dt){
 function drawAurora(a,t){
   ctx.globalAlpha=1;
   const bands=[
-    {y:0.395, amp:0.040, f:1.30, sp:0.20,  hue:168, w:26, al:0.20},
-    {y:0.470, amp:0.060, f:1.02, sp:-0.15, hue:196, w:22, al:0.18},
-    {y:0.545, amp:0.050, f:1.70, sp:0.28,  hue:322, w:30, al:0.16},
-    {y:0.620, amp:0.036, f:2.20, sp:-0.22, hue:44,  w:18, al:0.13},
-    {y:0.345, amp:0.028, f:2.80, sp:0.34,  hue:276, w:20, al:0.13}
+    {y:0.395, amp:0.040, f:1.30, sp:0.20,  hue:168, w:26, al:0.22},
+    {y:0.470, amp:0.060, f:1.02, sp:-0.15, hue:196, w:22, al:0.20},
+    {y:0.545, amp:0.050, f:1.70, sp:0.28,  hue:322, w:30, al:0.17},
+    {y:0.620, amp:0.036, f:2.20, sp:-0.22, hue:44,  w:18, al:0.22},
+    {y:0.345, amp:0.028, f:2.80, sp:0.34,  hue:276, w:20, al:0.15}
   ];
   ctx.save(); ctx.globalCompositeOperation='lighter';
 
   // 중앙의 스펙트럼 축 — 1막의 문과 4막의 나무를 잇는 빛의 기둥
-  for(let i=0;i<6;i++){
-    const hue=[196,168,300,330,44,158][i];
-    const x=CX+Math.sin(t*0.3+i)*3;
-    glow(x, H*0.46, W*0.004, H*0.24, 220,230,255, 0.05*a);
-    ctx.fillStyle=`hsla(${hue},90%,74%,${0.05*a})`;
-    ctx.fillRect(x-W*0.002, H*0.24, W*0.004, H*0.44);
-  }
-  glow(CX,H*0.46,W*0.12,H*0.34,180,205,255,0.055*a);
+  [196,168,300,330,44,158].forEach((hue,i)=>{
+    const x=CX+Math.sin(t*0.28+i*1.4)*4;
+    glow(x, H*0.47+i*H*0.012, W*0.0065, H*0.24, 225,220,255, 0.11*a);
+  });
+  glow(CX,H*0.46,W*0.12,H*0.34,180,205,255,0.05*a);
 
   // 리본: 테이퍼진 폴리곤 3겹 (균일한 체인 모양을 피함)
   for(const b of bands){
     const layers=[[1.0,0.30],[0.58,0.42],[0.26,0.50]];
     for(const [wm,am] of layers){
       bandPath(b,t,wm);
-      ctx.fillStyle=`hsla(${b.hue},92%,${78}%,${b.al*a*am})`;
+      ctx.fillStyle=`hsla(${b.hue},92%,${80}%,${b.al*a*am})`;
       ctx.fill();
+    }
+    // 리본을 타고 흐르는 빛의 입자
+    for(let k=0;k<3;k++){
+      const u=((t*0.045*(k%2?1:-1)+k*0.31+b.y*2)%1+1)%1;
+      const x=u*W, y=bandY(b,x,t);
+      const fade=Math.pow(Math.sin(Math.PI*u),0.5);
+      sprite(SP.ice, x, y, 14*UNIT, 0.55*a*fade);
     }
   }
   ctx.restore();
