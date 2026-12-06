@@ -217,6 +217,7 @@ function glow(x,y,rx,ry,r,g,b,a){
 
 /* ─────────────────────────── 오브젝트 ─────────────────────────── */
 let stars=[], snow=[], flakes=[], ripples=[], seeds=[], trail=[], tree=[], motes=[];
+let TREE_BASE=0;
 
 function buildScene(){
   stars=[]; snow=[]; tree=[]; motes=[];
@@ -229,11 +230,12 @@ function buildScene(){
   for(let i=0;i<nSnow;i++) snow.push(newSnow(true));
 
   // 빛의 나무(4막): 원뿔 나선
+  TREE_BASE = W<760 ? H*0.815 : H*0.90;
+  const treeTop = W<760 ? H*0.175 : H*0.20;
   const nTree=Math.round(clamp(W*0.32,180,340));
   for(let i=0;i<nTree;i++){
     const u=i/nTree;
-    const yBase=H*0.90, yTop=H*0.20;
-    const y=lerp(yBase,yTop,Math.pow(u,0.86));
+    const y=lerp(TREE_BASE,treeTop,Math.pow(u,0.86));
     const rad=(1-u)*Math.min(W*0.19,H*0.30);
     const ang=i*2.399963;
     tree.push({u, rad, ang, y, sp:rand(0.05,0.16), ph:rand(0,TAU),
@@ -356,16 +358,15 @@ function drawGate(a,t){
   glow(CX,CY, gw*9.0, gh*0.56, 146,190,252, 0.16*a*open);
   glow(CX,CY, gw*2.4, gh*0.40, 220,238,255, 0.26*a*open);
 
-  // 문살 프레임(아주 옅게) — 빛의 문이라는 구조를 읽게 하는 장치
+  // 문턱(바닥) 빛금 — 빛의 문이 땅에 닿는 자리
   ctx.save(); ctx.globalCompositeOperation='lighter';
-  const fw=Math.min(W*0.125, gw*4.2);
-  const fr=ctx.createLinearGradient(0,y0,0,y1);
-  fr.addColorStop(0,`rgba(170,205,255,0)`);
-  fr.addColorStop(0.2,`rgba(170,205,255,${0.10*a*open})`);
-  fr.addColorStop(0.8,`rgba(170,205,255,${0.10*a*open})`);
-  fr.addColorStop(1,`rgba(170,205,255,0)`);
-  ctx.strokeStyle=fr; ctx.lineWidth=1;
-  ctx.strokeRect(CX-fw, y0, fw*2, gh);
+  const fw=Math.min(W*0.20, Math.max(gw*9, W*0.06));
+  const th=ctx.createLinearGradient(CX-fw,0,CX+fw,0);
+  th.addColorStop(0,'rgba(170,205,255,0)');
+  th.addColorStop(0.5,`rgba(196,222,255,${0.30*a*open})`);
+  th.addColorStop(1,'rgba(170,205,255,0)');
+  ctx.fillStyle=th;
+  ctx.fillRect(CX-fw, y1-0.5, fw*2, 1.4);
   ctx.restore();
 
   // 문 열림면 — 가장자리로 사라지는 수직 스트립
@@ -430,6 +431,16 @@ function drawCrystal(x,y,r,rot,alpha,hue){
   }
   sprite(SP.ice,0,0,r*0.9,0.55*alpha);
   ctx.restore();
+}
+
+function rippleBoost(x,y){
+  let b=0;
+  for(const r of ripples){
+    const d=Math.abs(Math.hypot(x-r.x,y-r.y)-r.r);
+    const k=1-Math.min(1, d/(70*UNIT));
+    if(k>0) b=Math.max(b, k*(1-r.life/r.max));
+  }
+  return b;
 }
 
 function updateFlakes(dt){
@@ -520,18 +531,18 @@ function drawTree(a,t){
   ctx.globalAlpha=1;
   const build=smooth(0,5,t);
   const pulse=(Math.sin(t*1.05)*0.5+0.5);
-  const baseY=H*0.90;
+  const baseY=TREE_BASE;
 
   // 줄기 빛 + 눈밭의 은은한 띠
-  glow(CX, H*0.93, W*0.20, H*0.055, 255,206,140, 0.13*a*build);
-  glow(CX, H*0.885, W*0.34, H*0.014, 190,210,245, 0.06*a*build);
+  glow(CX, baseY+H*0.03, W*0.20, H*0.055, 255,206,140, 0.13*a*build);
+  glow(CX, baseY-H*0.012, W*0.34, H*0.014, 190,210,245, 0.06*a*build);
 
   // 바닥 반사(매우 옅게)
   drawTreeLayer(a,t,build,pulse,baseY,true);
   drawTreeLayer(a,t,build,pulse,baseY,false);
 
   // 꼭대기 별
-  const starY=H*0.19, starA=a*smooth(1.5,5,t);
+  const starY=(W<760?H*0.175:H*0.20)-2, starA=a*smooth(1.5,5,t);
   glow(CX, starY, W*0.11, W*0.11, 255,224,170, 0.24*starA*(0.75+0.25*pulse));
   sprite(SP.gold, CX, starY, 62*UNIT+18*Math.sin(t*1.4), 0.95*starA);
   // 별빛 갈래
@@ -761,8 +772,10 @@ function drawActBody(act,a,t,dt){
     glow(CX,CY,W*0.55,H*0.5,80,150,220,0.05*a);
     for(const f of flakes){
       const p=f.life/f.max;
-      const al=Math.sin(Math.PI*clamp(p,0,1))*a*0.9;
-      drawCrystal(f.x,f.y,f.r*(0.6+0.4*Math.sin(p*Math.PI)),f.rot,al,f.hue);
+      const boost=rippleBoost(f.x,f.y);
+      const al=Math.sin(Math.PI*clamp(p,0,1))*a*0.9*(1+1.5*boost);
+      drawCrystal(f.x,f.y,f.r*(0.6+0.4*Math.sin(p*Math.PI))*(1+0.18*boost),f.rot,Math.min(1,al),f.hue);
+      if(boost>0.15) sprite(SP.ice,f.x,f.y,f.r*2.4,0.5*boost*a);
     }
   }
   else if(act===2){ drawAurora(a,t); }
