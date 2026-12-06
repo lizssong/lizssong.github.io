@@ -121,19 +121,19 @@ body.ms-open{overflow:hidden}
   min-height:74px;overflow:hidden;
 }
 .ms-cell.on{border-style:solid;border-color:#E3C88F;background:linear-gradient(180deg,#FFF9E8,#FFEFC9)}
-.msc-stamp{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.6) rotate(-10deg)}
-.ms-cell.on .msc-stamp{opacity:1;transform:scale(1) rotate(-8deg)}
+.msc-stamp{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.6) rotate(-10deg);pointer-events:none}
+.ms-cell.on .msc-stamp{position:relative;inset:auto;opacity:1;transform:rotate(-6deg);padding-top:1px}
 .msc-stamp i{font-style:normal;font-size:22px;filter:drop-shadow(0 1px 0 #fff)}
 .msc-stamp b{
-  position:absolute;bottom:3px;right:5px;font-size:7.5px;color:#B4542A;letter-spacing:.02em;
-  transform:rotate(-8deg);
+  position:absolute;bottom:-3px;right:-4px;font-size:7.5px;color:#B4542A;letter-spacing:.02em;
+  transform:rotate(-8deg);background:#FFF8E6;border-radius:3px;padding:0 2px;
 }
 .msc-day{font-size:10px;font-weight:800;color:#8A8375;position:relative;z-index:2}
-.ms-cell.on .msc-day{color:#7A5A12;margin-top:24px}
+.ms-cell.on .msc-day{color:#7A5A12}
 .msc-theme{font-size:8px;color:#B0A896;line-height:1.2;text-align:center;position:relative;z-index:2}
 .ms-cell.on .msc-theme{display:none}
 .ms-cell.pop .msc-stamp{animation:msPop .6s cubic-bezier(.34,1.56,.64,1)}
-@keyframes msPop{0%{transform:scale(1.9) rotate(-18deg);opacity:0}60%{transform:scale(.94) rotate(-6deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+@keyframes msPop{0%{transform:scale(1.9) rotate(-18deg);opacity:0}60%{transform:scale(.94) rotate(-6deg);opacity:1}100%{transform:rotate(-6deg);opacity:1}}
 
 /* ---------- 놀이터 ---------- */
 .ms-play{margin:0 0 14px}
