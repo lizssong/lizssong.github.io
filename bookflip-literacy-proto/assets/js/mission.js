@@ -119,7 +119,13 @@
   }
 
   /* ---------- 도장판 ---------- */
+  function markGame(on) {
+    const sheet = $(".ms-sheet", root);
+    if (sheet) sheet.classList.toggle("game", !!on);
+  }
+
   function paintBoard() {
+    markGame(false);
     const day = view.day;
     const p = progress(day);
     const stamped = !!M.stamps[day];
@@ -229,6 +235,7 @@
   }
 
   function paintWord() {
+    markGame(true);
     const g = gameState;
     if (!g) return startWord();
     if (g.done) {
@@ -323,6 +330,7 @@
   }
 
   function paintHide() {
+    markGame(true);
     const g = gameState;
     if (!g) return startHide();
     const foundCount = Object.keys(g.found).length;
@@ -407,6 +415,7 @@
     paintCoupon();
   }
   function paintCoupon() {
+    markGame(true);
     const unlocked = isUnlocked(MAX_STAMP);
     const name = M.coupon.name || "";
     body.innerHTML = `
