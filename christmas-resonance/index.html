@@ -438,6 +438,12 @@ function updateFlakes(dt){
         r:rand(16,44)*UNIT*1.4, rot:rand(0,TAU), spin:rand(-0.12,0.12),
         life:0, max:rand(5,10), hue:rand(180,205), vy:rand(2,9), ph:rand(0,TAU)});
     }
+    // 고요한 파동이 스스로 번져 나간다
+    state.ambientT=(state.ambientT||0)-dt;
+    if(state.ambientT<=0){
+      state.ambientT=rand(1.4,2.6);
+      addRipple(rand(W*0.15,W*0.85), rand(H*0.2,H*0.8), 0.55, rand(180,205));
+    }
   }
   for(let i=flakes.length-1;i>=0;i--){
     const f=flakes[i]; f.life+=dt; f.rot+=f.spin*dt;
@@ -452,38 +458,49 @@ function updateFlakes(dt){
 function drawAurora(a,t){
   ctx.globalAlpha=1;
   const bands=[
-    {y:0.395, amp:0.042, f:1.30, sp:0.20,  hue:162, w:44, al:0.17},
-    {y:0.470, amp:0.062, f:1.02, sp:-0.15, hue:192, w:36, al:0.15},
-    {y:0.545, amp:0.052, f:1.70, sp:0.28,  hue:318, w:50, al:0.13},
-    {y:0.620, amp:0.038, f:2.20, sp:-0.22, hue:44,  w:28, al:0.11},
-    {y:0.345, amp:0.030, f:2.80, sp:0.34,  hue:280, w:32, al:0.10}
+    {y:0.395, amp:0.040, f:1.30, sp:0.20,  hue:168, w:26, al:0.20},
+    {y:0.470, amp:0.060, f:1.02, sp:-0.15, hue:196, w:22, al:0.18},
+    {y:0.545, amp:0.050, f:1.70, sp:0.28,  hue:322, w:30, al:0.16},
+    {y:0.620, amp:0.036, f:2.20, sp:-0.22, hue:44,  w:18, al:0.13},
+    {y:0.345, amp:0.028, f:2.80, sp:0.34,  hue:276, w:20, al:0.13}
   ];
-  const step=Math.max(10,W/(W<700?34:60));
-  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.lineCap='round';
+  ctx.save(); ctx.globalCompositeOperation='lighter';
 
-  // 중앙의 스펙트럼 기둥 — 1막의 문이 4막의 나무로 이어지는 축
-  const pg=ctx.createLinearGradient(0,H*0.72,0,H*0.20);
-  [0,1,2,3,4,5].forEach(i=>{
-    pg.addColorStop(i/5, `hsla(${[196,168,300,330,42,158][i]},92%,76%,${0.055*a})`);
-  });
-  ctx.fillStyle=pg;
-  ctx.fillRect(CX-W*0.008, H*0.20, W*0.016, H*0.52);
-  glow(CX,H*0.46,W*0.10,H*0.40,170,200,255,0.07*a);
+  // 중앙의 스펙트럼 축 — 1막의 문과 4막의 나무를 잇는 빛의 기둥
+  for(let i=0;i<6;i++){
+    const hue=[196,168,300,330,44,158][i];
+    const x=CX+Math.sin(t*0.3+i)*3;
+    glow(x, H*0.46, W*0.004, H*0.24, 220,230,255, 0.05*a);
+    ctx.fillStyle=`hsla(${hue},90%,74%,${0.05*a})`;
+    ctx.fillRect(x-W*0.002, H*0.24, W*0.004, H*0.44);
+  }
+  glow(CX,H*0.46,W*0.12,H*0.34,180,205,255,0.055*a);
 
+  // 리본: 테이퍼진 폴리곤 3겹 (균일한 체인 모양을 피함)
   for(const b of bands){
-    for(let pass=0;pass<2;pass++){
-      for(let x=-step;x<W+step;x+=step){
-        const yA=bandY(b,x,t), yB=bandY(b,x+step,t);
-        const u=clamp(x/W,0,1);
-        const edge=Math.pow(Math.sin(Math.PI*clamp(u,0,1)),0.55);
-        ctx.beginPath(); ctx.moveTo(x,yA); ctx.lineTo(x+step,yB);
-        ctx.lineWidth=b.w*(1-pass*0.22)*UNIT*1.5;
-        ctx.strokeStyle=`hsla(${b.hue},90%,${72-pass*7}%,${b.al*a*edge*(pass?1:0.6)})`;
-        ctx.stroke();
-      }
+    const layers=[[1.0,0.30],[0.58,0.42],[0.26,0.50]];
+    for(const [wm,am] of layers){
+      bandPath(b,t,wm);
+      ctx.fillStyle=`hsla(${b.hue},92%,${78}%,${b.al*a*am})`;
+      ctx.fill();
     }
   }
   ctx.restore();
+}
+function bandPath(b,t,wm){
+  const step=Math.max(8, W/70);
+  const half=b.w*wm*UNIT;
+  ctx.beginPath();
+  for(let x=-step;x<=W+step;x+=step){
+    const taper=Math.pow(Math.sin(Math.PI*clamp(x/W,0,1)),0.5);
+    const y=bandY(b,x,t);
+    if(x===-step) ctx.moveTo(x,y-half*taper); else ctx.lineTo(x,y-half*taper);
+  }
+  for(let x=W+step;x>=-step;x-=step){
+    const taper=Math.pow(Math.sin(Math.PI*clamp(x/W,0,1)),0.5);
+    ctx.lineTo(x, bandY(b,x,t)+half*taper);
+  }
+  ctx.closePath();
 }
 function bandY(b,x,t){
   const u=x/W;
