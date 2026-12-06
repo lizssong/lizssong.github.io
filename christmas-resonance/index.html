@@ -940,7 +940,7 @@ capEl.querySelector('.en').textContent=ACTS[qAct].en;
 if(qUI) ui.style.visibility='hidden';
 if(qAuto){
   state.auto=true; state.started=true; bAuto.classList.add('on');
-  ui.classList.add('cinematic');
+  ui.classList.add('cinematic'); ui.classList.remove('intro');
   titleEl.classList.add('gone');
   if(qSound) setTimeout(()=>Audio_.ensure(),300);
 }
