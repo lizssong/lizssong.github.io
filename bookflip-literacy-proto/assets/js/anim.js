@@ -121,7 +121,7 @@
     const e = easeInOut(clamp(t / DUR, 0, 1));
     if (!im.naturalWidth) {                       // 로딩 전: 따뜻한 종이 바탕
       const g = ctx.createLinearGradient(0, 0, w, h);
-      g.addColorStop(0, "#F7EEDC"); g.addColorStop(1, "#E8DCC4");
+      g.addColorStop(0, "#F4FAFF"); g.addColorStop(1, "#E7F1FA");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
       return;
@@ -144,8 +144,8 @@
     ctx.save();
     const g = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.25, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
     g.addColorStop(0, "rgba(255,246,226,0)");
-    g.addColorStop(0.72, "rgba(40,26,8,.06)");
-    g.addColorStop(1, "rgba(28,18,6,.28)");
+    g.addColorStop(0.72, "rgba(40,60,85,.05)");
+    g.addColorStop(1, "rgba(28,45,65,.16)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
@@ -214,7 +214,7 @@
     ctx.shadowOffsetY = 4;
     ctx.beginPath();
     ctx.arc(0, 0, R * 1.18, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255,252,244,.94)";
+    ctx.fillStyle = "rgba(255,255,255,.95)";
     ctx.fill();
     ctx.shadowColor = "transparent";
 
@@ -243,7 +243,7 @@
     ctx.textBaseline = "middle";
     const lw = fs * 2.7, lh = fs * 1.7, ly = R * 1.16;
     roundRect(ctx, -lw / 2, ly - lh / 2, lw, lh, lh / 2);
-    ctx.fillStyle = "rgba(255,252,244,.96)";
+    ctx.fillStyle = "rgba(255,255,255,.96)";
     ctx.fill();
     ctx.strokeStyle = "rgba(180,84,42,.35)";
     ctx.lineWidth = 1;
@@ -277,7 +277,7 @@
       const tw = ctx.measureText(word).width + fs * 2.1;
       ctx.globalAlpha = Math.min(1, p * 3) * (1 - Math.max(0, p - 0.82) * 5.2) * 0.96;
       roundRect(ctx, x - tw / 2, y - fs * 0.95, tw, fs * 1.9, fs * 0.95);
-      ctx.fillStyle = "rgba(255,253,247,.94)";
+      ctx.fillStyle = "rgba(255,255,255,.95)";
       ctx.fill();
       ctx.strokeStyle = "rgba(44,106,95,.16)";
       ctx.lineWidth = 1;
@@ -314,7 +314,7 @@
     ctx.globalAlpha = 0.75;
     ctx.setLineDash([6, 9]);
     ctx.lineDashOffset = -t * 16;
-    ctx.strokeStyle = "rgba(255,252,244,.92)";
+    ctx.strokeStyle = "rgba(255,255,255,.92)";
     ctx.lineWidth = Math.max(2, h * 0.012);
     ctx.lineCap = "round";
     ctx.beginPath();
@@ -385,7 +385,7 @@
     ctx.shadowBlur = Math.max(8, h * 0.06);
     ctx.shadowOffsetY = Math.max(2, h * 0.014);
     roundRect(ctx, x, y, cardW, cardH, Math.min(16, cardH / 2));
-    ctx.fillStyle = "rgba(255,253,247,.95)";
+    ctx.fillStyle = "rgba(255,255,255,.96)";
     ctx.fill();
     ctx.shadowColor = "transparent";
 
@@ -413,7 +413,7 @@
       const on = t >= [0, 3.3, 6.6][i] - 0.001;
       ctx.beginPath();
       ctx.arc(x0 + i * gap, y, on ? r * 1.15 : r * 0.8, 0, Math.PI * 2);
-      ctx.fillStyle = on ? "rgba(255,253,247,.95)" : "rgba(255,253,247,.42)";
+      ctx.fillStyle = on ? "rgba(255,255,255,.96)" : "rgba(255,255,255,.5)";
       ctx.fill();
     }
     ctx.restore();

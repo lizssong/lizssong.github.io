@@ -6,7 +6,7 @@
 /* ---------- 탭 ---------- */
 .ra-tabs{
   display:grid;grid-template-columns:1fr 1fr;gap:6px;
-  background:color-mix(in srgb,var(--accent) 8%, #FFFDF7);
+  background:color-mix(in srgb,var(--accent) 8%, #FFFFFF);
   border:1px solid color-mix(in srgb,var(--accent) 16%, transparent);
   border-radius:999px;padding:4px;margin:2px 0 12px;
 }
@@ -16,7 +16,7 @@
   padding:9px 6px;line-height:1.2;transition:background .18s var(--ease),color .18s;
 }
 .ra-tab:hover{color:var(--ink)}
-.ra-tab.on{background:#fff;color:var(--accent);box-shadow:0 2px 8px rgba(48,38,20,.14)}
+.ra-tab.on{background:#fff;color:var(--accent);box-shadow:0 2px 8px rgba(38,64,94,.14)}
 .ra-tab .ra-tab-ico{font-size:13px;margin-right:4px}
 
 .ra-panel{display:block}
@@ -25,9 +25,9 @@
 /* ---------- 플레이어 ---------- */
 .ra-player{
   display:flex;align-items:center;gap:10px;
-  background:linear-gradient(180deg,#FFFDF7,#FBF6E9);
+  background:linear-gradient(180deg,#FFFFFF,#FBF6E9);
   border:1px solid var(--line);border-radius:14px;
-  padding:10px 11px;box-shadow:0 2px 6px rgba(48,38,20,.06);
+  padding:10px 11px;box-shadow:0 2px 6px rgba(38,64,94,.06);
 }
 .ra-play{
   flex:none;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;
@@ -43,7 +43,7 @@
 .ra-player-top b{font-size:12.5px;letter-spacing:-.01em}
 .ra-time{font-size:10.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ra-track{
-  height:7px;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%, #EFE9DB);
+  height:7px;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%, #E7EEF5);
   overflow:hidden;cursor:pointer;
 }
 .ra-track i{
@@ -84,7 +84,7 @@
 .chunk-line .chunk-play{
   flex:none;width:24px;height:24px;border-radius:50%;cursor:pointer;
   border:1px solid color-mix(in srgb,var(--accent) 30%, var(--line));
-  background:#FFFDF7;color:var(--accent);font-size:9px;line-height:1;
+  background:#FFFFFF;color:var(--accent);font-size:9px;line-height:1;
   display:grid;place-items:center;margin-top:2px;padding:0;
   transition:background .15s,transform .15s;
 }
@@ -95,7 +95,7 @@
   font-weight:700;padding:0 3px;opacity:.75;
 }
 .chunk-line.on{
-  background:color-mix(in srgb,var(--accent) 11%, #FFFDF7);
+  background:color-mix(in srgb,var(--accent) 11%, #FFFFFF);
   border-color:color-mix(in srgb,var(--accent) 32%, transparent);
   box-shadow:0 2px 10px -6px color-mix(in srgb,var(--accent) 60%, transparent);
 }
@@ -107,7 +107,7 @@
 .ra-tips{margin-top:15px}
 .ra-tip{
   border-left:3px solid color-mix(in srgb,var(--accent) 45%, #D9CFB8);
-  background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 6%, #FFFDF7),#FFFDF7 70%);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 6%, #FFFFFF),#FFFFFF 70%);
   border-radius:0 10px 10px 0;padding:8px 10px;margin-bottom:7px;
 }
 .ra-tip > b{display:block;font-size:12.5px;letter-spacing:-.01em;margin-bottom:2px;color:var(--ink)}
@@ -138,12 +138,12 @@
 /* ---------- 녹음 탭 ---------- */
 .rec-intro{
   font-size:12px;line-height:1.7;color:var(--ink-2);
-  background:color-mix(in srgb,var(--accent) 7%, #FFFDF7);
+  background:color-mix(in srgb,var(--accent) 7%, #FFFFFF);
   border-radius:11px;padding:9px 11px;margin-bottom:12px;
 }
 .rec-box{
   border:1px dashed color-mix(in srgb,var(--accent) 35%, var(--line));
-  border-radius:14px;background:#FFFDF7;padding:14px 12px;text-align:center;
+  border-radius:14px;background:#FFFFFF;padding:14px 12px;text-align:center;
 }
 .rec-timer{
   font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:.02em;

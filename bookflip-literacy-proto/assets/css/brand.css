@@ -20,12 +20,12 @@
 :root{
   --font:"Pretendard","Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
   --display:"Bookflip Jua","Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
-  --ink:#1E2022;
-  --ink-2:#4F4B43;
-  --ink-3:#8A8375;
-  --read-ink:#1E2022;
-  --line:#DED4BE;
-  --line-soft:#ECE3D2;
+  --ink:#1C2023;
+  --ink-2:#4B4A45;
+  --ink-3:#726C5E;
+  --read-ink:#1C2023;
+  --line:#E6DFD2;
+  --line-soft:#F1ECE3;
   --radius:16px;
 }
 
@@ -132,8 +132,8 @@ textarea.field{font-size:14px;line-height:1.7;border-radius:11px;padding:9px 11p
 .toc-n{font-size:16px}
 .toc-item{padding:8px 12px 8px 8px;gap:11px;border-color:var(--line-soft)}
 .toc-thumb{
-  flex:none;width:56px;height:44px;border-radius:9px;overflow:hidden;background:#EFE6D2;
-  box-shadow:inset 0 0 0 1px rgba(60,42,16,.10);
+  flex:none;width:56px;height:44px;border-radius:9px;overflow:hidden;background:#EAF2FA;
+  box-shadow:inset 0 0 0 1px rgba(40,65,95,.08);
 }
 .toc-thumb img{display:block;width:100%;height:100%;object-fit:cover}
 .toc-stars{font-size:9.5px;letter-spacing:.5px;opacity:.9}
@@ -160,9 +160,9 @@ textarea.field{font-size:14px;line-height:1.7;border-radius:11px;padding:9px 11p
 /* ---------- 5. 일러스트 ---------- */
 .illo{
   border-radius:20px;
-  background:linear-gradient(160deg,#F3EADB,#E9DDC6);
+  background:linear-gradient(160deg,#F2F8FE,#E6F0F9);
   aspect-ratio:3/2;
-  box-shadow:0 16px 34px -20px rgba(60,42,16,.55), inset 0 0 0 1px rgba(60,42,16,.08);
+  box-shadow:0 16px 34px -20px rgba(40,65,95,.28), inset 0 0 0 1px rgba(40,65,95,.07);
 }
 .illo-img{
   display:block;width:100%;height:100%;object-fit:cover;
@@ -170,12 +170,12 @@ textarea.field{font-size:14px;line-height:1.7;border-radius:11px;padding:9px 11p
 }
 .illo::after{
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-  background:linear-gradient(180deg,rgba(255,244,224,.10),transparent 34%,rgba(40,28,10,.10) 100%);
+  background:linear-gradient(180deg,rgba(255,244,224,.10),transparent 34%,rgba(38,64,94,.10) 100%);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);
   mix-blend-mode:normal;opacity:1;
 }
 .illo-hero{aspect-ratio:1.95;margin:2px 0 16px}
-.illo-cover{aspect-ratio:1.6;margin:0;border-radius:0;box-shadow:none;background:#E9DDC6}
+.illo-cover{aspect-ratio:1.6;margin:0;border-radius:0;box-shadow:none;background:#E6F0F9}
 .illo-cover::after{
   background:linear-gradient(180deg,rgba(20,42,38,.42) 0%,rgba(20,42,38,.06) 30%,transparent 55%,rgba(255,248,236,.28) 100%);
   box-shadow:none;
@@ -183,7 +183,7 @@ textarea.field{font-size:14px;line-height:1.7;border-radius:11px;padding:9px 11p
 
 /* ---------- 6. 표지 ---------- */
 .cover{
-  background:linear-gradient(180deg,#FFFDF6 0%,#FBF4E4 58%,#F6EBD6 100%);
+  background:linear-gradient(180deg,#FFFFFF 0%,#FFFCF3 58%,#FFF6E6 100%);
   color:var(--ink);
   padding:0;
   margin:0;
@@ -232,14 +232,14 @@ textarea.field{font-size:14px;line-height:1.7;border-radius:11px;padding:9px 11p
 .mascot-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .mascot-bubble{
   font-size:12.5px;line-height:1.55;border-radius:16px 16px 5px 16px;
-  box-shadow:0 14px 30px -16px rgba(60,45,20,.6);
-  background:linear-gradient(180deg,#FFFFFF,#FFF9EE);
+  box-shadow:0 14px 30px -16px rgba(38,64,94,.6);
+  background:linear-gradient(180deg,#FFFFFF,#FFFDF8);
   pointer-events:none;
 }
 
 /* ---------- 8. 애니메이션 카드 ---------- */
-.anim-card{border-radius:18px;border-color:#E4D9C2;background:linear-gradient(180deg,#FFFDF7,#FBF5E9)}
-.anim-canvas{background:#EFE6D2;aspect-ratio:2.25;max-height:300px;border-radius:0}
+.anim-card{border-radius:18px;border-color:#E3EAF2;background:linear-gradient(180deg,#FFFFFF,#FFFCF5)}
+.anim-canvas{background:#EAF2FA;aspect-ratio:2.25;max-height:300px;border-radius:0}
 .anim-toggle{padding:10px 14px}
 .anim-toggle-t{font-size:12px}
 .anim-ctrl{padding:8px 14px 12px}

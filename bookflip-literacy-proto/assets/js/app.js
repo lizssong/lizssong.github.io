@@ -16,6 +16,12 @@
   const STORE_KEY = "bookflip_junior_v2";
   const LEGACY_KEY = "bookflip_junior_v1";
 
+  /* 효과음 (assets/js/sfx.js). 없으면 조용히 넘어갑니다. */
+  const SFX = window.BF_SFX || {
+    isMuted: () => true, setMuted: () => true,
+    correct() {}, star() {}, flip() {}, soft() {}
+  };
+
   /* ---------------- 상태 ---------------- */
   const state = {
     grade: "g2",
@@ -206,6 +212,7 @@
     if (timer.total <= 30) {
       if (!state.speech30[d]) {
         state.speech30[d] = true; save();
+        SFX.soft();
         toast("30초 요약 완료! 이제 60초 발표에 도전해요");
       }
       paintTimerButtons();
@@ -721,6 +728,7 @@
       setTimeout(() => el.remove(), 4200);
     }
     burstConfetti();
+    SFX.star();
     if (msg) cheer(msg, 4600);
     refreshStars();
     return true;
@@ -771,6 +779,7 @@
     if (on) {
       const b = btn.getBoundingClientRect();
       sparkleAt(b.left + b.width / 2, b.top + b.height / 2, 6);
+      SFX.flip();
       cheer("뜻이 짠! 하고 나타났지?");
     }
     updateCounts(parts[0]);
@@ -812,6 +821,7 @@
       blank.classList.add("drop");
       const r = blank.getBoundingClientRect();
       sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 9);
+      SFX.correct();
       updateCounts(d);
       const all = day.words.every((w, k) => (state.chip[`${d}-${k}`] || "") === w.word);
       if (all) stampOnce(d, "낱말", "낱말 두 개를 다 끼워 넣었어!");
@@ -1959,6 +1969,23 @@
     $("#printBtn").addEventListener("click", printBook);
     $("#unlockChip").addEventListener("click", () => openPaywall(null));
 
+    // 효과음 켜기/끄기 — 상태는 localStorage에 저장
+    const soundBtn = $("#soundBtn");
+    if (soundBtn) {
+      const paintSound = () => {
+        const on = !SFX.isMuted();
+        soundBtn.setAttribute("aria-pressed", String(on));
+        soundBtn.setAttribute("aria-label", on ? "효과음 끄기" : "효과음 켜기");
+        soundBtn.setAttribute("title", on ? "효과음 켜짐" : "효과음 꺼짐");
+      };
+      paintSound();
+      soundBtn.addEventListener("click", () => {
+        const nowMuted = SFX.setMuted(!SFX.isMuted());
+        paintSound();
+        if (!nowMuted) SFX.correct();
+      });
+    }
+
     document.addEventListener("keydown", (e) => {
       if (e.target.matches("input,textarea,select")) return;
       if (e.key === "ArrowRight") { e.preventDefault(); goNext(); }
@@ -2067,7 +2094,7 @@
         if (fb) fb.textContent = i === correct
           ? "맞혔어요! 이 글의 주제예요. 읽으면서 어떻게 설명하는지 봐요."
           : `아쉬워요. 이 글은 ‘${b.options[correct].t}’에 대한 글이에요.`;
-        if (i === correct) { const r = predictBtn.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 6); }
+        if (i === correct) { const r = predictBtn.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 6); SFX.correct(); }
         updateCounts(d); return;
       }
 
@@ -2102,7 +2129,7 @@
         if (fb) fb.textContent = i === bg.correct
           ? "✓ 맞아요. " + D.days[d - 1].before.bgNote
           : "✗ 다시 골라 봐요. 글을 읽으면 저절로 알게 돼요.";
-        if (i === bg.correct) { const r = bgBtn.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 6); }
+        if (i === bg.correct) { const r = bgBtn.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 6); SFX.correct(); }
         updateCounts(d); return;
       }
 
@@ -2124,6 +2151,7 @@
         if (cj === c.key) {
           const r = coreBtn.getBoundingClientRect();
           sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 5);
+          SFX.correct();
           if (done === day0.core.length) stampOnce(d, "읽기", "문단마다 핵심어를 다 찾았어!");
         }
         updateCounts(d); return;
@@ -2153,7 +2181,7 @@
         const oxDone = day0.ox.filter((oo, k) => state.ox[`${d}-o${k}`] === (oo.ok ? 1 : 0)).length;
         const osub = $(".ox-card .step-sub");
         if (osub) osub.textContent = `${oxDone}/${day0.ox.length}`;
-        if (right) { const r = oxBtn.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 6); }
+        if (right) { const r = oxBtn.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 6); SFX.correct(); }
         updateCounts(d); return;
       }
 
@@ -2293,6 +2321,7 @@
         if (oi === q.evidence.correct) {
           const r = evPick.getBoundingClientRect();
           sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 7);
+          SFX.correct();
           cheer("여기가 바로 근거 문장이야! 잘 찾았어.");
           const day2 = D.days[d - 1];
           if (day2.questions.every((qq, k) => state.evidence[`${d}-q${k}`] === qq.evidence.correct)) {

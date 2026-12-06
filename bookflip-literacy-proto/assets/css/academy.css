@@ -10,8 +10,8 @@
 .ac-card{
   border:1.5px solid color-mix(in srgb,var(--accent) 16%, var(--line));
   border-radius:16px;padding:12px 13px 13px;margin-bottom:10px;
-  background:linear-gradient(180deg,#FFFDF8,#FCF8EF);
-  box-shadow:0 6px 16px -14px rgba(60,45,20,.5);
+  background:linear-gradient(180deg,#FFFFFF,#FFFCF4);
+  box-shadow:0 6px 16px -14px rgba(38,64,94,.5);
 }
 .ac-card .step-label{margin:0 0 8px}
 .ac-q{font-size:15px;font-weight:800;line-height:1.55;letter-spacing:-.01em;margin:0 0 9px;color:var(--ink)}
@@ -116,7 +116,7 @@
 .side-emoji{font-size:24px;line-height:1}
 .side-label{font-size:13px;font-weight:900;color:var(--ink);letter-spacing:-.01em}
 .side-line{font-size:11px;line-height:1.5;color:var(--ink-2);font-weight:700;margin-top:2px}
-.reply-card{background:linear-gradient(180deg,#FFFDF8,#F7F2F5)}
+.reply-card{background:linear-gradient(180deg,#FFFFFF,#FEF8FB)}
 .friend-line{
   display:flex;gap:8px;align-items:flex-start;font-size:12.5px;font-weight:700;line-height:1.55;
   color:var(--ink-2);background:#fff;border-radius:12px;padding:9px 11px;margin:0 0 4px;
@@ -131,7 +131,7 @@
 .wonder-back b{color:var(--accent)}
 
 /* ---------- ⑤ 개요 ---------- */
-.outline-card{background:linear-gradient(180deg,#FFFDF8,#F8F4E9)}
+.outline-card{background:linear-gradient(180deg,#FFFFFF,#FFFBF2)}
 .outline-grid{display:grid;gap:7px}
 .outline-cell{display:block}
 .oc-label{display:block;font-size:11.5px;font-weight:900;color:var(--accent);margin-bottom:4px;letter-spacing:-.01em}
@@ -160,7 +160,7 @@
 .fc-back .fc-tip{margin-top:auto}
 
 /* ---------- 부모님 페이지 단계 요약 ---------- */
-.stage-line{font-size:11px;line-height:1.7;color:var(--ink-2);background:#F6F1E6;border-radius:10px;padding:8px 10px;margin:8px 0 0}
+.stage-line{font-size:11px;line-height:1.7;color:var(--ink-2);background:#F4F8FB;border-radius:10px;padding:8px 10px;margin:8px 0 0}
 .stage-line b{color:var(--ink)}
 
 /* ---------- 연구 근거 페이지: 학원 5단계 ---------- */
@@ -184,7 +184,7 @@
   /* 읽기 페이지: 애니메이션을 접어 두면 지문이 바로 시작 */
   .page-read .pen-tools{
     position:sticky;top:-1px;z-index:6;background:var(--paper);
-    padding:6px 0 8px;margin-top:-4px;box-shadow:0 10px 12px -12px rgba(40,30,10,.55);
+    padding:6px 0 8px;margin-top:-4px;box-shadow:0 10px 12px -12px rgba(38,64,94,.55);
   }
   /* 마스코트를 하단 바의 빈 자리(페이지 표시와 '다음' 사이)로 옮겨 지문·버튼을 덮지 않게 */
   .mascot{
