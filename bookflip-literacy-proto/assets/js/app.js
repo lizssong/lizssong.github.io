@@ -24,7 +24,7 @@
     mark: {}, guess: {}, words: {}, q: {}, evidence: {}, selfq: {},
     keys: {}, org: {}, summary: {},
     write: {}, writeCheck: {}, script: {}, checks: {},
-    speechDone: {}, speech30: {}, fluency: {},
+    speechDone: {}, speech30: {}, fluency: {}, readAloud: {},
     pen: {}, tool: "pen", flip: {}, chip: {}, stamp: {}, qStep: {},
     predict: {}, know: {}, bgq: {}, core: {}, ox: {}, side: {}, think: {}, thinkReply: {}, wonder: {}, outline: {}, anim: {}
   };
@@ -72,7 +72,7 @@
   const MAX_SPREAD = Math.floor((TOTAL_PAGES - 1) / 2);
 
   /* ---------------- 별 계산 ---------------- */
-  const STAR_KINDS = ["예측", "읽기", "음독", "단어", "독해", "정리", "생각", "작문", "발표"];
+  const STAR_KINDS = ["예측", "읽기", "낭독", "단어", "독해", "정리", "생각", "작문", "발표"];
   const MAX_STARS = STAR_KINDS.length * D.days.length; // 45
 
   const eojeolCount = (t) => String(t || "").trim().split(/\s+/).filter(Boolean).length;
@@ -111,7 +111,7 @@
     const flags = [
       predictOk && (knowCnt >= 2 || bgOk),
       (marked > 0 || circled > 0) && coreOk === core.length,
-      flu.length >= 3,
+      !!state.readAloud[d] || flu.length >= 3,
       sChip === day.words.length,
       qsOk === 3 && evOk === 3,
       keys.length === 3 && orgOk === day.organizer.rows.length && sumLen >= 10 && oxOk === ox.length,
@@ -226,78 +226,6 @@
     paintTimerButtons();
   }
 
-  /* ---------------- 음독 스톱워치 ---------------- */
-  const fs = { iv: null, startAt: 0, running: false, day: null, t: 0, ready: false };
-  function fsPaint() {
-    const el = $("[data-fs-time]");
-    if (el) el.textContent = fs.t.toFixed(1) + "초";
-  }
-  function fsStart(d) {
-    fsStopIv();
-    fs.day = d; fs.startAt = performance.now(); fs.t = 0; fs.running = true; fs.ready = false;
-    fs.iv = setInterval(() => {
-      fs.t = (performance.now() - fs.startAt) / 1000;
-      fsPaint();
-    }, 100);
-    const st = $('[data-fs="start"]'), sp = $('[data-fs="stop"]'), sv = $('[data-fs="save"]');
-    if (st) st.disabled = true;
-    if (sp) sp.disabled = false;
-    if (sv) sv.disabled = true;
-    fsPaint();
-  }
-  function fsStopIv() { if (fs.iv) clearInterval(fs.iv); fs.iv = null; }
-  function fsStop() {
-    if (!fs.running) return;
-    fs.t = (performance.now() - fs.startAt) / 1000;
-    fs.running = false; fs.ready = true;
-    fsStopIv(); fsPaint();
-    const st = $('[data-fs="start"]'), sp = $('[data-fs="stop"]'), sv = $('[data-fs="save"]');
-    if (st) st.disabled = false;
-    if (sp) sp.disabled = true;
-    if (sv) sv.disabled = false;
-  }
-  function fsSave() {
-    if (!fs.ready) return;
-    const d = fs.day || 1;
-    const day = D.days[d - 1];
-    const errEl = $("[data-fs-errors]");
-    const errors = Math.max(0, Math.min(eojeolCount(day.fluency.text), Number(errEl && errEl.value) || 0));
-    const sec = Math.round(fs.t * 10) / 10;
-    if (sec < 3) {
-      toast("3초 이상 읽은 뒤에 기록할 수 있어요. 끝까지 읽고 멈춰 주세요.");
-      const sv0 = $('[data-fs="save"]'); if (sv0) sv0.disabled = true;
-      const st0 = $('[data-fs="start"]'); if (st0) st0.disabled = false;
-      fs.ready = false; fs.t = 0; fsPaint();
-      return;
-    }
-    if (!state.fluency[d]) state.fluency[d] = [];
-    if (state.fluency[d].length >= 6) state.fluency[d].shift();
-    state.fluency[d].push({ sec, errors, at: Date.now() });
-    fs.ready = false;
-    const sv = $('[data-fs="save"]'); if (sv) sv.disabled = true;
-    const st = $('[data-fs="start"]'); if (st) st.disabled = false;
-    fs.t = 0; fsPaint();
-    if (errEl) errEl.value = "0";
-    save();
-    paintFluencyTable(d);
-    updateCounts(d);
-    const n = state.fluency[d].length;
-    toast(n >= 3 ? `${n}번째 기록 완료! 별을 받았어요 ★` : `${n}번 기록 저장 · ${n < 3 ? (3 - n) + "번 더 읽어 봐요" : ""}`);
-  }
-  function paintFluencyTable(d) {
-    const day = D.days[d - 1];
-    const rows = state.fluency[d] || [];
-    const tbody = $(`[data-fs-body="${d}"]`);
-    if (!tbody) return;
-    tbody.innerHTML = [0, 1, 2].map((i) => {
-      const a = rows[i];
-      if (!a) return `<tr class="fs-empty"><td>${i + 1}차</td><td colspan="3">아직 기록이 없어요</td></tr>`;
-      const s = fluStats(day, a);
-      const best = i === 2 && rows[0] && s.wpm >= fluStats(day, rows[0]).wpm;
-      return `<tr class="${best ? "fs-best" : ""}"><td>${i + 1}차</td><td>${a.sec.toFixed(1)}초</td><td>${s.wpm}어절</td><td>${s.acc}%</td></tr>`;
-    }).join("");
-  }
-
   /* ---------------- TTS (시범 읽기) ---------------- */
   function canSpeak() {
     return typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
@@ -316,6 +244,382 @@
     } catch (e) {
       toast("듣기를 시작하지 못했어요. 부모님이 먼저 읽어 주세요.");
     }
+  }
+
+  /* ---------------- 소리 내어 읽기: 성우 낭독 재생 ---------------- */
+  /* 오디오는 하루치 '전체 낭독' mp3 한 개를 기본으로 쓰고(이어 듣기·밀어 듣기·아이폰 자동재생에 안전),
+     한 줄 듣기는 그 줄만 잘라 둔 mp3 를 씁니다. 길이는 audio_manifest.js 에서 가져옵니다. */
+  const RA = {
+    day: null, set: null, speed: "1", audio: null,
+    mode: null, idx: -1, playing: false, paused: false, finished: false,
+    rec: null, stream: null, recChunks: [], recTimer: null, recStartAt: 0, recUrl: null
+  };
+
+  function raStatusMsg(msg, warn) {
+    const el = $("[data-ra-status]");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.toggle("warn", !!warn);
+  }
+  function raDurOf(clip) {
+    const v = RA.speed === "slow" ? clip.durSlow : clip.dur;
+    return Number(v) || 0;
+  }
+  function raTotal() {
+    if (!RA.set) return 0;
+    const k = RA.speed === "slow" ? "totalSlow" : "total";
+    if (RA.set[k]) return RA.set[k];
+    return RA.set.clips.reduce((a, c) => a + raDurOf(c), 0);
+  }
+  function raStarts() {
+    const out = []; let acc = 0;
+    (RA.set ? RA.set.clips : []).forEach((c) => { out.push(acc); acc += raDurOf(c); });
+    return out;
+  }
+  function raIndexAt(t) {
+    const starts = raStarts();
+    let found = 0;
+    for (let i = 0; i < starts.length; i++) if (t >= starts[i] - 0.12) found = i;
+    return found;
+  }
+  function raFmt(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  }
+  function raEl() {
+    if (RA.audio) return RA.audio;
+    const a = new Audio();
+    a.preload = "auto";
+    a.addEventListener("timeupdate", raTick);
+    a.addEventListener("ended", raEnded);
+    a.addEventListener("error", () => { if (a.currentSrc || a.src) raFallback(); });
+    RA.audio = a;
+    return a;
+  }
+  function raPaintPlay() {
+    const b = $('[data-ra="play"]');
+    if (!b) return;
+    b.textContent = RA.playing ? "❚❚" : "▶";
+    b.setAttribute("aria-label", RA.playing ? "잠깐 멈추기" : "처음부터 끝까지 듣기");
+  }
+  function raPaintTime() {
+    const a = RA.audio;
+    let elapsed = 0;
+    if (RA.set && RA.mode === "full" && a) elapsed = a.currentTime || 0;
+    else if (RA.set && RA.mode === "single" && a) elapsed = (raStarts()[RA.idx] || 0) + (a.currentTime || 0);
+    const total = raTotal() || 0;
+    const t = $("[data-ra-time]");
+    if (t) t.textContent = `${raFmt(elapsed)} / ${total ? raFmt(total) : "-"}`;
+    const pct = total ? Math.max(0, Math.min(100, (elapsed / total) * 100)) : 0;
+    const bar = $("[data-ra-bar]");
+    if (bar) bar.style.width = pct.toFixed(1) + "%";
+    const track = $("[data-ra-track]");
+    if (track) track.setAttribute("aria-valuenow", String(Math.round(pct)));
+  }
+  function raTick() {
+    if (RA.mode === "full" && RA.set && RA.audio) raHighlight(raIndexAt(RA.audio.currentTime || 0));
+    raPaintTime();
+  }
+  function raHighlight(i) {
+    if (i === RA.idx) return;
+    RA.idx = i;
+    $$("[data-ra-line]").forEach((row) => {
+      const on = Number(row.getAttribute("data-ra-line")) === i;
+      row.classList.toggle("on", on);
+      if (on && row.scrollIntoView) {
+        const r = row.getBoundingClientRect();
+        if (r.top < 60 || r.bottom > window.innerHeight - 40) row.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    });
+  }
+  function raStopAudio() {
+    const a = RA.audio;
+    if (a) { try { a.pause(); a.removeAttribute("src"); a.removeAttribute("data-src"); a.load(); } catch (e) { /* 무시 */ } }
+    RA.playing = false; RA.paused = false; RA.finished = false; RA.mode = null; RA.idx = -1;
+    if (canSpeak()) { try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ } }
+    $$("[data-ra-line].on").forEach((row) => row.classList.remove("on"));
+    const bar = $("[data-ra-bar]");
+    if (bar) bar.style.width = "0%";
+    const t = $("[data-ra-time]");
+    if (t && RA.set) t.textContent = `0:00 / ${raFmt(raTotal())}`;
+    raPaintPlay();
+  }
+  function raFallback() {
+    const set = RA.set;
+    const day = D.days[(RA.day || 1) - 1];
+    if (!set) return;
+    const slow = RA.speed === "slow";
+    RA.playing = false; raPaintPlay();
+    if (!canSpeak()) {
+      raStatusMsg("녹음 음성을 재생하지 못했어요. 부모님이 먼저 읽어 주세요.", true);
+      return;
+    }
+    raStatusMsg("녹음 음성을 불러오지 못해 기기 음성으로 읽어 드려요.", true);
+    const text = RA.mode === "single" && RA.idx >= 0
+      ? String(set.clips[RA.idx].text).replace(/\s*\/\s*/g, " ")
+      : day.fluency.text;
+    speak(text, slow);
+  }
+  function raSetTitle(txt) {
+    const t = $("[data-ra-title]");
+    if (t) t.textContent = txt;
+  }
+  function raPlayFull(from) {
+    const a = raEl();
+    const src = RA.speed === "slow" ? (RA.set.fullSlow || RA.set.full) : RA.set.full;
+    if (!src) { RA.mode = "full"; raFallback(); return; }
+    RA.mode = "full"; RA.finished = false; RA.paused = false; RA.idx = -1;
+    if (a.getAttribute("data-src") !== src) {
+      a.src = src;
+      a.setAttribute("data-src", src);
+      try { a.load(); } catch (e) { /* 무시 */ }
+    }
+    try { a.currentTime = Math.max(0, from || 0); } catch (e) { /* 무시 */ }
+    RA.playing = true;
+    raPaintPlay();
+    raSetTitle("처음부터 끝까지 듣기");
+    raStatusMsg("성우가 읽는 소리를 들으며 손가락으로 따라가 보세요.");
+    const p = a.play();
+    if (p && p.catch) p.catch(() => raFallback());
+    raPaintTime();
+  }
+  function raPlayClip(i) {
+    if (!RA.set) { RA.mode = "single"; raFallback(); return; }
+    if (i < 0 || i >= RA.set.clips.length) return;
+    const clip = RA.set.clips[i];
+    const a = raEl();
+    const src = RA.speed === "slow" ? (clip.slow || clip.src) : clip.src;
+    RA.mode = "single"; RA.finished = false; RA.paused = false;
+    RA.idx = -1; raHighlight(i);
+    a.src = src;
+    a.setAttribute("data-src", src);
+    try { a.currentTime = 0; } catch (e) { /* 무시 */ }
+    RA.playing = true;
+    raPaintPlay();
+    raSetTitle(`${i + 1}번째 줄 듣기`);
+    raStatusMsg("이 줄을 다시 듣고, 같이 읽어 보세요.");
+    const p = a.play();
+    if (p && p.catch) p.catch(() => raFallback());
+    raPaintTime();
+  }
+  function raEnded() {
+    if (!RA.set) return;
+    if (RA.mode === "single") {
+      RA.playing = false; RA.finished = true;
+      raPaintPlay();
+      raStatusMsg("잘 들었어요. 같은 줄을 소리 내어 읽어 보세요.");
+      raPaintTime();
+      return;
+    }
+    RA.playing = false; RA.finished = true; RA.paused = false;
+    raPaintPlay();
+    const bar = $("[data-ra-bar]");
+    if (bar) bar.style.width = "100%";
+    const t = $("[data-ra-time]");
+    if (t) t.textContent = `${raFmt(raTotal())} / ${raFmt(raTotal())}`;
+    raStatusMsg("끝까지 들었어요. 이제 내 차례, 소리 내어 읽어 보세요!");
+    cheer("귀로 한 번 들었으니, 이제 입으로 읽어 볼까?");
+  }
+  function raToggle() {
+    if (!RA.set) { RA.mode = "full"; raFallback(); return; }
+    const a = RA.audio;
+    if (RA.playing && a) {
+      try { a.pause(); } catch (e) { /* 무시 */ }
+      RA.playing = false; RA.paused = true; raPaintPlay();
+      raStatusMsg("잠깐 멈췄어요. 다시 누르면 이어서 들려줘요.");
+      return;
+    }
+    if (RA.paused && a && a.getAttribute("data-src")) {
+      RA.playing = true; RA.paused = false; raPaintPlay();
+      const p = a.play(); if (p && p.catch) p.catch(() => raFallback());
+      raStatusMsg("이어서 들려줄게요.");
+      return;
+    }
+    raPlayFull(0);
+  }
+  function raSetSpeed(sp) {
+    const keep = RA.playing, mode = RA.mode, idx = RA.idx;
+    const at = RA.audio ? (RA.audio.currentTime || 0) : 0;
+    RA.speed = sp;
+    $$("[data-ra-speed]").forEach((b) => {
+      const on = b.getAttribute("data-ra-speed") === sp;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    if (RA.set && keep) {
+      if (mode === "full") raPlayFull(at);
+      else if (mode === "single" && idx >= 0) raPlayClip(idx);
+    } else if (RA.set) {
+      const t = $("[data-ra-time]");
+      if (t) t.textContent = `0:00 / ${raFmt(raTotal())}`;
+    }
+    raPaintTime();
+    raStatusMsg(sp === "slow" ? "0.85배로 천천히 읽어 드려요." : "보통 속도로 읽어 드려요.");
+  }
+  function raCanSeek() {
+    const a = RA.audio;
+    try {
+      if (!a || !a.seekable || !a.seekable.length) return false;
+      return a.seekable.end(a.seekable.length - 1) > 0.5;
+    } catch (e) { return false; }
+  }
+  function raSeek(frac) {
+    if (!RA.set) return;
+    const total = raTotal() || 0;
+    const target = Math.max(0, Math.min(0.995, frac)) * total;
+    if (!raCanSeek()) {
+      raStatusMsg("아직 소리를 불러오는 중이라 그 지점으로 바로 갈 수 없어요. 조금 뒤에 다시 누르거나 문장 버튼으로 들어 보세요.", true);
+      return;
+    }
+    if (RA.mode === "full" && RA.audio) {
+      try { RA.audio.currentTime = target; } catch (e) { /* 무시 */ }
+      if (!RA.playing) raPlayFull(target);
+      raPaintTime();
+      return;
+    }
+    raPlayFull(target);
+  }
+
+  /* ---------------- 소리 내어 읽기: 내 목소리 녹음 ---------------- */
+  function recMsg(text, warn) {
+    const el = $("[data-rec-msg]");
+    if (!el) return;
+    el.textContent = text || "";
+    el.hidden = !text;
+    el.style.color = warn ? "#8A4B12" : "var(--ink-2)";
+    el.style.background = warn ? "#FCF1E2" : "#F3F6F1";
+    el.style.borderColor = warn ? "#EBD6B8" : "#D8E4D8";
+  }
+  function recSupported() {
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  }
+  function recPaint(stateName, sec) {
+    const box = $(".rec-box");
+    if (box) box.setAttribute("data-rec-state", stateName);
+    const t = $("[data-rec-timer]");
+    if (t) t.textContent = String(Math.floor((sec || 0) / 60)).padStart(2, "0") + ":" + String(Math.floor((sec || 0) % 60)).padStart(2, "0");
+    const s = $('[data-rec="start"]'), p = $('[data-rec="stop"]');
+    if (s) s.disabled = stateName === "recording" || stateName === "asking";
+    if (p) p.disabled = stateName !== "recording";
+  }
+  function recRelease() {
+    if (RA.recTimer) { clearInterval(RA.recTimer); RA.recTimer = null; }
+    if (RA.stream) { RA.stream.getTracks().forEach((t) => t.stop()); RA.stream = null; }
+    RA.rec = null;
+  }
+  function recStop(silent) {
+    if (RA.recTimer) { clearInterval(RA.recTimer); RA.recTimer = null; }
+    if (RA.rec && RA.rec.state === "recording") { try { RA.rec.stop(); } catch (e) { /* 무시 */ } }
+    else recRelease();
+    if (silent) recMsg("2분이 지나서 자동으로 멈췄어요. 내 목소리를 들어 보세요.");
+  }
+  function recReset() {
+    recRelease();
+    if (RA.recUrl) { try { URL.revokeObjectURL(RA.recUrl); } catch (e) { /* 무시 */ } RA.recUrl = null; }
+    const audio = $("[data-rec-audio]");
+    if (audio) { try { audio.pause(); } catch (e) { /* 무시 */ } audio.removeAttribute("src"); }
+    const box = $("[data-rec-result]");
+    if (box) box.hidden = true;
+    recMsg("");
+    if ($(".rec-box")) recPaint("idle", 0);
+  }
+  function recStart() {
+    if (!recSupported()) {
+      recMsg("이 브라우저에서는 녹음을 할 수 없어요. 아이폰은 사파리, 안드로이드는 크롬에서 열면 돼요. 듣고 따라 읽기만 해도 충분해요.", true);
+      return;
+    }
+    if (location.protocol === "file:") {
+      recMsg("이렇게 파일로 열었을 때는 마이크를 쓸 수 없어요. 웹 주소(https)로 열면 녹음이 돼요.", true);
+      return;
+    }
+    recMsg("");
+    recPaint("asking", 0);
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then((stream) => {
+      RA.stream = stream;
+      const types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg", ""];
+      let mime = "";
+      for (const t of types) {
+        try { if (!t || (window.MediaRecorder.isTypeSupported && window.MediaRecorder.isTypeSupported(t))) { mime = t; break; } } catch (e) { /* 무시 */ }
+      }
+      let rec;
+      try { rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+      catch (e) { recRelease(); recPaint("idle", 0); recMsg("이 브라우저에서는 녹음 형식을 지원하지 않아요. 듣고 따라 읽기로 연습해도 좋아요.", true); return; }
+      RA.rec = rec; RA.recChunks = [];
+      rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) RA.recChunks.push(ev.data); };
+      rec.onstop = () => {
+        const blob = new Blob(RA.recChunks, { type: rec.mimeType || "audio/webm" });
+        recRelease();
+        if (!blob.size) { recPaint("idle", 0); recMsg("녹음이 비어 있어요. 마이크에 조금 더 가까이서 다시 해 볼까요?", true); return; }
+        if (RA.recUrl) { try { URL.revokeObjectURL(RA.recUrl); } catch (e) { /* 무시 */ } }
+        RA.recUrl = URL.createObjectURL(blob);
+        const audio = $("[data-rec-audio]");
+        if (audio) {
+          audio.src = RA.recUrl;
+          /* MediaRecorder 로 만든 webm 은 길이(duration)가 Infinity 로 나옵니다.
+             끝까지 감았다가 0으로 되돌리면 브라우저가 실제 길이를 계산합니다. */
+          audio.onloadedmetadata = () => {
+            if (!isFinite(audio.duration)) {
+              audio.currentTime = 1e101;
+              audio.ontimeupdate = () => { audio.ontimeupdate = null; audio.currentTime = 0; };
+            }
+          };
+        }
+        const box = $("[data-rec-result]");
+        if (box) box.hidden = false;
+        recPaint("done", RA.recSeconds || 0);
+        recMsg("내 목소리를 들어 보세요. 잘 들린 곳과 조금 더 또박또박 읽고 싶은 곳을 찾아보면 좋아요.");
+        cheer("내 목소리, 어땠어? 스스로 듣는 게 제일 큰 공부야.");
+      };
+      rec.start(200);
+      RA.recStartAt = Date.now(); RA.recSeconds = 0;
+      recPaint("recording", 0);
+      RA.recTimer = setInterval(() => {
+        RA.recSeconds = (Date.now() - RA.recStartAt) / 1000;
+        recPaint("recording", RA.recSeconds);
+        if (RA.recSeconds >= 120) recStop(true);
+      }, 200);
+      recMsg("녹음 중이에요. 또박또박 읽어 보세요.");
+    }).catch((e) => {
+      recRelease(); recPaint("idle", 0);
+      const name = e && e.name;
+      if (name === "NotAllowedError" || name === "SecurityError") {
+        recMsg("마이크 사용을 허용하지 않아서 녹음할 수 없어요. 주소창 옆 자물쇠(또는 Safari의 ‘AA’)에서 마이크를 ‘허용’으로 바꾸면 다시 할 수 있어요. 듣고 따라 읽기만 해도 충분해요.", true);
+      } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        recMsg("마이크를 찾지 못했어요. 이어폰 마이크를 꽂거나, 듣고 따라 읽기로 연습해도 아주 좋아요.", true);
+      } else if (name === "NotReadableError") {
+        recMsg("다른 앱이 마이크를 쓰고 있는 것 같아요. 통화·녹음 앱을 닫고 다시 해 보세요.", true);
+      } else {
+        recMsg("녹음을 시작하지 못했어요. 잠시 뒤에 다시 해 보세요.", true);
+      }
+    });
+  }
+  function raAward(d) {
+    if (state.readAloud[d]) {
+      toast("오늘 별은 이미 받았어요. 한 번 더 읽어도 좋아요!");
+      return;
+    }
+    state.readAloud[d] = true; save();
+    const btn = $("[data-ra-done]");
+    if (btn) { btn.classList.add("on"); btn.disabled = true; btn.setAttribute("aria-disabled", "true"); btn.textContent = "★ " + raDoneLabel(d); }
+    const r = btn ? btn.getBoundingClientRect() : null;
+    if (r) sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 12);
+    stampOnce(d, "낭독", "오늘도 또박또박 잘 읽었어요!");
+    toast("오늘도 또박또박 잘 읽었어요! 별을 하나 받았어요 ★");
+    updateCounts(d);
+    refreshStars();
+  }
+  function attachRa() {
+    RA.day = null; RA.set = null;
+    const player = $("[data-ra-player]");
+    const status = $("[data-ra-status]");
+    if (!player) { raStopAudio(); recRelease(); return; }
+    RA.day = Number(player.getAttribute("data-ra-player")) || 1;
+    RA.set = raAudio(RA.day);
+    RA.speed = "1"; RA.mode = null; RA.idx = 0; RA.playing = false; RA.paused = false; RA.finished = false;
+    if (RA.audio) { try { RA.audio.pause(); RA.audio.removeAttribute("src"); RA.audio.load(); } catch (e) { /* 무시 */ } }
+    raPaintPlay(); raPaintTime();
+    if (status) { status.textContent = RA.set ? "성우가 읽어 주는 소리를 들으며 손가락으로 따라가 보세요." : "낭독 음성을 불러오지 못했어요. 기기 음성으로 읽어 드릴게요."; status.classList.remove("warn"); }
+    recReset();
   }
 
   /* ---------------- 렌더: 공통 조각 ---------------- */
@@ -352,7 +656,7 @@
   const MASCOT_LINES = {
     opener: "오늘 주제, 재미있겠다!",
     read: "낱말을 콕! 파란 동그라미를 그려 봐.",
-    fluency: "숨 고르고, 소리 내어 세 번!",
+    fluency: "천천히, 뜻을 생각하며 읽어 보자!",
     words: "카드를 톡 뒤집으면 뜻이 짠!",
     questions: "근거 문장을 먼저 찾아봐.",
     organize: "핵심 문장 3개만 골라 봐.",
@@ -385,7 +689,7 @@
     box.classList.toggle("on", !!line);
     // 좁은 화면의 읽기 페이지에서는 말풍선이 지문을 가리지 않도록 띄우지 않습니다.
     const narrow = typeof window.matchMedia === "function" && window.matchMedia("(max-width: 899px)").matches;
-    if (line && !(narrow && pageObj.type === "read")) cheer(line, 3600);
+    if (line && !(narrow && (pageObj.type === "read" || pageObj.type === "fluency"))) cheer(line, 3600);
   }
   function sparkleAt(x, y, n) {
     for (let i = 0; i < (n || 10); i++) {
@@ -843,65 +1147,101 @@
     </article>`;
   }
 
-  /* ---------------- 음독 ---------------- */
+  /* ---------------- 소리 내어 읽기 (개편 5) ---------------- */
+  const RA_COPY = (D.readAloud || {});
+  function raAudio(day) {
+    const A = window.BF_AUDIO;
+    if (!A || !A.days) return null;
+    const set = A.days[String(day)];
+    return set && set.clips && set.clips.length ? set : null;
+  }
+  function raDoneLabel(d) {
+    return state.readAloud[d] ? (RA_COPY.doneAfter || "오늘도 또박또박 잘 읽었어요!") : (RA_COPY.done || "다 읽었어요 · 별 받기");
+  }
   function renderFluency(idx, d) {
     const day = D.days[d - 1];
-    const rows = state.fluency[d] || [];
-    const words = eojeolCount(day.fluency.text);
+    const au = raAudio(d);
+    const clips = au ? au.clips : [];
+    const tips = (day.fluency.tips || []);
+    const done = !!state.readAloud[d];
+    const total = au ? Math.round(au.total) : 0;
     return `<article class="page page-fluency" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
       <div class="kicker"><span class="k-ico">${KID_ICO.fluency}</span>${d}일차 · 소리 내어 읽기</div>
-      <h1 class="page-title sm">3번 읽고<br>빨라진 나를 봐요</h1>
-      <div class="try-step">
-        <span class="ts-num">1</span>
-        <div class="ts-body">
-          <b>먼저 듣기</b>
-          <div class="fs-btns">
-            <button class="btn small accent" style="background:${day.accent}" data-tts-full="${d}">🔊 들려줘</button>
-            <button class="btn small ghost" data-tts-full="${d}" data-slow="1">🐢 천천히</button>
-          </div>
-        </div>
+      <h1 class="page-title sm">${esc(RA_COPY.title || "또박또박,")}<br>${esc(RA_COPY.titleTail || "뜻을 생각하며 읽어요")}</h1>
+      <p class="page-sub" style="margin-bottom:10px">${esc(RA_COPY.sub || "")}</p>
+
+      <div class="ra-tabs" role="tablist" aria-label="읽기 방법 고르기">
+        <button class="ra-tab on" type="button" role="tab" aria-selected="true" data-ra-tab="listen"><span class="ra-tab-ico">🎧</span>듣고 따라 읽기</button>
+        <button class="ra-tab" type="button" role="tab" aria-selected="false" data-ra-tab="rec"><span class="ra-tab-ico">🎙️</span>내 목소리 녹음</button>
       </div>
-      <div class="try-step">
-        <span class="ts-num">2</span>
-        <div class="ts-body">
-          <b>끊어 읽기 <i>빗금(/)에서 한 박자</i></b>
-          <div class="chunk-lines">
-            ${day.fluency.chunks.map((c, i) => `
-              <p class="chunk-line">
-                <button class="chunk-play" type="button" data-tts-chunk="${d}-${i}" aria-label="이 문장 듣기">🔊</button>
-                <span>${chunkHTML(c)}</span>
-              </p>`).join("")}
-          </div>
-        </div>
-      </div>
-      <div class="try-step">
-        <span class="ts-num">3</span>
-        <div class="ts-body">
-          <b>시간 재기 <i>${words}어절</i></b>
-          <p class="fs-text">${esc(day.fluency.text)}</p>
-          <div class="fs-stopwatch">
-            <div class="fs-time" data-fs-time>0.0초</div>
-            <div class="fs-ctrl">
-              <button class="btn small" data-fs="start" data-day="${d}">재기 시작</button>
-              <button class="btn small ghost" data-fs="stop" disabled>다 읽었어요</button>
+
+      <section class="ra-panel" data-ra-panel="listen" role="tabpanel">
+        <div class="ra-player" data-ra-player="${d}">
+          <button class="ra-play" type="button" data-ra="play" aria-label="처음부터 끝까지 듣기" ${clips.length ? "" : "disabled"}>▶</button>
+          <div class="ra-player-main">
+            <div class="ra-player-top">
+              <b data-ra-title>처음부터 끝까지 듣기</b>
+              <span class="ra-time" data-ra-time>0:00 / ${total ? "0:" + String(total).padStart(2, "0") : "-"}</span>
             </div>
+            <div class="ra-track" data-ra-track role="progressbar" aria-label="낭독 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-ra-bar></i></div>
           </div>
-          <div class="fs-save">
-            <label>잘못 읽은 낱말 <input class="field fs-num" type="number" min="0" max="${words}" value="0" data-fs-errors> 개</label>
-            <button class="btn small accent" style="background:${day.accent}" data-fs="save" disabled>저장</button>
+          <div class="ra-speed" role="group" aria-label="읽는 속도">
+            <button type="button" class="on" data-ra-speed="1" aria-pressed="true">1.0x <i>보통</i></button>
+            <button type="button" data-ra-speed="slow" aria-pressed="false">0.85x <i>천천히</i></button>
           </div>
-          <table class="fs-table">
-            <thead><tr><th>회차</th><th>시간</th><th>분당 어절</th><th>정확도</th></tr></thead>
-            <tbody data-fs-body="${d}">${[0, 1, 2].map((i) => {
-              const a = rows[i];
-              if (!a) return `<tr class="fs-empty"><td>${i + 1}차</td><td colspan="3">아직 없어요</td></tr>`;
-              const s = fluStats(day, a);
-              return `<tr><td>${i + 1}차</td><td>${a.sec.toFixed(1)}초</td><td>${s.wpm}어절</td><td>${s.acc}%</td></tr>`;
-            }).join("")}</tbody>
-          </table>
         </div>
+        <p class="ra-status" data-ra-status>${clips.length ? "성우가 읽어 주는 소리를 들으며 손가락으로 따라가 보세요." : "낭독 음성을 불러오지 못했어요. 기기 음성으로 읽어 드릴게요."}</p>
+
+        <div class="ra-block">
+          <p class="ra-h"><span class="ra-num">1</span>한 줄씩 듣고 따라 읽기</p>
+          <div class="chunk-lines">
+            ${(clips.length ? clips : day.fluency.chunks.map((c) => ({ text: c }))).map((c, i) => `
+              <div class="chunk-line" data-ra-line="${i}">
+                <button class="chunk-play" type="button" data-ra-clip="${i}" aria-label="${i + 1}번째 줄 듣기">▶</button>
+                <span class="chunk-txt">${chunkHTML(c.text)}</span>
+              </div>`).join("")}
+          </div>
+          <p class="ra-note">빗금(<b>/</b>)에서 한 박자 쉬고 숨을 골라요.</p>
+        </div>
+
+        ${tips.length ? `<div class="ra-tips">
+          <p class="ra-h"><span class="ra-num">2</span>어떻게 읽을까?</p>
+          ${tips.map((t) => `<div class="ra-tip">
+            <b>${esc(t.title)}</b>
+            <p>${esc(t.body)}</p>
+            ${t.eg ? `<p class="ra-eg">‘${esc(t.eg)}’</p>` : ""}
+          </div>`).join("")}
+        </div>` : ""}
+
+        <p class="ra-note" style="margin-top:11px">${esc(RA_COPY.notice || "")}</p>
+      </section>
+
+      <section class="ra-panel" data-ra-panel="rec" role="tabpanel" hidden>
+        <p class="rec-intro">내 목소리로 한 번 읽고 다시 들어 보면, 어디를 더 또박또박 읽으면 좋을지 스스로 알 수 있어요.</p>
+        <div class="rec-box" data-rec-state="idle">
+          <div class="rec-timer" data-rec-timer>00:00</div>
+          <div class="rec-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="rec-btns">
+            <button class="btn small accent" type="button" style="background:${day.accent}" data-rec="start">🎙️ 녹음 시작</button>
+            <button class="btn small ghost" type="button" data-rec="stop" disabled>■ 그만</button>
+          </div>
+          <p class="rec-hint" data-rec-hint>마이크를 켜면 바로 녹음이 시작돼요. 2분이 지나면 스스로 멈춰요.</p>
+        </div>
+        <div class="rec-result" data-rec-result hidden>
+          <p class="ra-h"><span class="ra-num">▶</span>내 목소리 들어 보기</p>
+          <audio controls preload="metadata" data-rec-audio aria-label="내가 읽은 목소리 녹음"></audio>
+          <div class="rec-actions">
+            <button class="btn small ghost" type="button" data-rec="again">다시 녹음</button>
+          </div>
+        </div>
+        <p class="rec-msg" data-rec-msg hidden></p>
+      </section>
+
+      <div class="ra-reward">
+        <button class="ra-done${done ? " on" : ""}" type="button" data-ra-done="${d}" ${done ? "disabled aria-disabled=\"true\"" : ""}>${done ? "★ " : ""}${esc(raDoneLabel(d))}</button>
+        <p class="ra-reward-note">읽고 나서 누르면 오늘의 ‘소리 내어 읽기’ 별을 받아요.</p>
       </div>
-      ${foot(idx, `${d}일차 · 음독`)}
+      ${foot(idx, `${d}일차 · 소리 내어 읽기`)}
     </article>`;
   }
 
@@ -1227,8 +1567,6 @@
     const st = dayStats(d);
     const tips = D.speechTips.slice(d - 1, d);
     const ids = ["nrp", "vocab", "selfq", "structure", "writing"];
-    const flu = state.fluency[d] || [];
-    const last = flu[2] ? fluStats(day, flu[2]) : (flu.length ? fluStats(day, flu[flu.length - 1]) : null);
     return `<article class="page parent">
       <div class="kicker"><span class="k-ico">${KID_ICO.parent}</span>부모님 가이드 · ${d}일차</div>
       <h1 class="page-title">채점 포인트와<br>대화 질문</h1>
@@ -1251,7 +1589,7 @@
       <div class="mini-report">
         <div><b>${st.predictOk ? "★" : "-"}</b><span>예측</span></div>
         <div><b>${st.marked}</b><span>형광펜</span></div>
-        <div><b>${st.flu}/3</b><span>음독</span></div>
+        <div><b>${state.readAloud[d] ? "★" : "-"}</b><span>낭독</span></div>
         <div><b>${st.qsOk}/3</b><span>독해</span></div>
         <div><b>${st.keys}/3</b><span>핵심문장</span></div>
         <div><b>${st.sideOk ? "★" : "-"}</b><span>생각</span></div>
@@ -1259,7 +1597,7 @@
         <div><b>${st.speech ? "★" : "-"}</b><span>발표</span></div>
       </div>
       <p class="stage-line">오늘의 단계 · 예측 <b>${st.predictOk ? "완료" : "-"}</b> · 문단 핵심어 <b>${st.coreOk}/${st.coreAll}</b> · 명제 O/X <b>${st.oxOk}/${st.oxAll}</b> · 내 생각 <b>${st.sideOk ? "완료" : "-"}</b> · 개요 <b>${st.outRows}/3</b></p>
-      ${last ? `<p class="flu-summary">음독 마지막 기록 · <b>${last.wpm}어절/분</b> · 정확도 <b>${last.acc}%</b>${flu[0] ? ` (1차 ${fluStats(day, flu[0]).wpm}어절/분)` : ""}</p>` : ""}
+      <p class="flu-summary">소리 내어 읽기 · ${state.readAloud[d] ? "성우 낭독을 듣고 또박또박 읽었어요 ★" : "아직이에요. 한 줄씩 들어 주고, 따라 읽게 해 주세요."}</p>
       <p class="flu-summary" style="color:var(--ink-3)">정답 근거: ${day.questions.map((q, i) => `Q${i + 1} ${q.evidence.correct + 1}번`).join(" · ")} · 핵심 문장: ${day.summary.keys.map((k) => k + 1).join(", ")}번</p>
 
       <div style="margin-top:8px" class="ev-block">
@@ -1310,13 +1648,11 @@
     const rows = D.days.map((d) => {
       const st = dayStats(d.n);
       const chars = d.write.rows.reduce((a, _, i) => a + (state.write[`${d.n}-r${i}`] || "").length, 0);
-      const flu = state.fluency[d.n] || [];
-      const f = flu.length ? fluStats(d, flu[flu.length - 1]) : null;
       return `<tr>
         <td>${d.n}일차</td>
         <td>${esc(d.topic)}</td>
         <td>${st.marked}</td>
-        <td>${flu.length}/3${f ? ` · ${f.wpm}` : ""}</td>
+        <td>${state.readAloud[d.n] ? "낭독 ★" : "-"}</td>
         <td>${st.evOk}/3</td>
         <td>${st.sumLen}자</td>
         <td>${chars}자</td>
@@ -1327,7 +1663,7 @@
     const nextMsg = total === 0
       ? "1일차 '읽기'부터 시작해 보세요. 형광펜 1문장이면 첫 별을 받습니다."
       : total < 20
-        ? `${weakest.n}일차의 빈 항목을 먼저 채워 보세요. 음독은 '틀린 낱말 고쳐 읽기 → 시간 재기' 순서로 함께 해 보시면 좋습니다.`
+        ? `${weakest.n}일차의 빈 항목을 먼저 채워 보세요. 소리 내어 읽기는 '한 줄씩 듣고 따라 읽기'로 함께 해 보시면 좋습니다.`
         : total < MAX_STARS
           ? "거의 다 왔어요. 남은 별은 60초 발표 타이머 한 번이면 채워집니다."
           : "5일 코스를 완주했습니다. 같은 코스를 일주일 뒤에 다시 하면 유창성이 올라갑니다.";
@@ -1337,7 +1673,7 @@
       <div class="big-stat"><b>${total}</b><span>/ ${MAX_STARS} 별 · 진행률 ${pct}%</span></div>
       <div class="progress-line"><i style="width:${Math.max(pct, 2)}%"></i></div>
       <table class="report">
-        <thead><tr><th>일차</th><th>주제</th><th>형광펜</th><th>음독(어절/분)</th><th>근거</th><th>요약</th><th>작문</th><th style="text-align:right">별</th></tr></thead>
+        <thead><tr><th>일차</th><th>주제</th><th>형광펜</th><th>낭독</th><th>근거</th><th>요약</th><th>작문</th><th style="text-align:right">별</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
       <div class="ask-box" style="margin-top:12px">
@@ -1400,9 +1736,9 @@
         다른 사람과 같은 기기를 쓰면 '내 기록 지우기'로 비울 수 있습니다.
       </div>
       <div class="note" style="border-left-color:#C8A24A">
-        <b>시범 듣기(TTS) 안내</b><br>
-        '따라 읽기'는 브라우저에 내장된 음성으로 읽어 줍니다. 기기와 브라우저에 따라 목소리가 다르거나 한국어 음성이 없을 수 있어요.
-        부모님이 직접 읽어 주는 것이 가장 좋습니다.
+        <b>읽어주기(낭독 음성) 안내</b><br>
+        '듣고 따라 읽기'는 미리 녹음한 한국어 성우 음성(ko-KR-SunHiNeural)으로 읽어 줍니다. 보통(1.0배)·천천히(0.85배) 두 가지 속도가 있어요.
+        녹음 음성을 불러오지 못하는 환경에서는 기기 음성으로 대신 읽으며, 부모님이 직접 읽어 주시는 것이 가장 좋습니다.
       </div>
       <div class="note" style="margin-top:10px;border-left-color:#C8A24A">
         <b>이 프로토타입에 대하여</b><br>
@@ -1464,7 +1800,7 @@
       sheetRight().innerHTML = renderPageHTML(rightP, 2 * s);
     }
     attachTimer();
-    attachFs();
+    attachRa();
     paintMeter();
     paintHeader();
     paintMascot((mobile ? pages[pos] : pages[2 * s]) || pages[TOTAL_PAGES - 1]);
@@ -1613,18 +1949,6 @@
     if (mode) mode.setAttribute("aria-pressed", "true");
     timerPaint(); paintTimerButtons();
   }
-  function attachFs() {
-    fsStopIv(); fs.running = false; fs.ready = false; fs.t = 0;
-    const el = $("[data-fs-time]");
-    if (!el) { fs.day = null; return; }
-    fs.day = Number($('[data-fs="start"]').getAttribute("data-day")) || null;
-    fsPaint();
-    const st = $('[data-fs="start"]'), sp = $('[data-fs="stop"]'), sv = $('[data-fs="save"]');
-    if (st) st.disabled = false;
-    if (sp) sp.disabled = true;
-    if (sv) sv.disabled = true;
-  }
-
   /* ---------------- 이벤트 ---------------- */
   function bind() {
     $("#prevBtn").addEventListener("click", goPrev);
@@ -1901,26 +2225,49 @@
         return;
       }
 
-      // 음독
-      const ttsFull = e.target.closest("[data-tts-full]");
-      if (ttsFull) {
-        const d = Number(ttsFull.getAttribute("data-tts-full"));
-        speak(D.days[d - 1].fluency.text, ttsFull.hasAttribute("data-slow"));
+      // 소리 내어 읽기 — 탭
+      const raTab = e.target.closest("[data-ra-tab]");
+      if (raTab) {
+        const name = raTab.getAttribute("data-ra-tab");
+        $$("[data-ra-tab]").forEach((b) => {
+          const on = b === raTab;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        $$("[data-ra-panel]").forEach((p) => { p.hidden = p.getAttribute("data-ra-panel") !== name; });
+        if (name !== "rec" && RA.rec && RA.rec.state === "recording") recStop(false);
         return;
       }
-      const ttsChunk = e.target.closest("[data-tts-chunk]");
-      if (ttsChunk) {
-        const [d, i] = ttsChunk.getAttribute("data-tts-chunk").split("-").map(Number);
-        const day = D.days[d - 1];
-        if (day && day.fluency.chunks[i]) speak(day.fluency.chunks[i].replace(/\s*\/\s*/g, " "), false);
+      // 소리 내어 읽기 — 재생
+      const raBtn = e.target.closest("[data-ra]");
+      if (raBtn) {
+        const a = raBtn.getAttribute("data-ra");
+        if (a === "play") raToggle();
         return;
       }
-      const fsBtn = e.target.closest("[data-fs]");
-      if (fsBtn) {
-        const a = fsBtn.getAttribute("data-fs");
-        if (a === "start") fsStart(Number(fsBtn.getAttribute("data-day")) || 1);
-        if (a === "stop") fsStop();
-        if (a === "save") fsSave();
+      const raClip = e.target.closest("[data-ra-clip]");
+      if (raClip) {
+        raPlayClip(Number(raClip.getAttribute("data-ra-clip")) || 0);
+        return;
+      }
+      const raSp = e.target.closest("[data-ra-speed]");
+      if (raSp) { raSetSpeed(raSp.getAttribute("data-ra-speed")); return; }
+      const raTrack = e.target.closest("[data-ra-track]");
+      if (raTrack) {
+        const r = raTrack.getBoundingClientRect();
+        const frac = r.width ? (e.clientX - r.left) / r.width : 0;
+        raSeek(frac);
+        return;
+      }
+      const raDone = e.target.closest("[data-ra-done]");
+      if (raDone) { raAward(Number(raDone.getAttribute("data-ra-done")) || 1); return; }
+      // 소리 내어 읽기 — 녹음
+      const recBtn = e.target.closest("[data-rec]");
+      if (recBtn) {
+        const a = recBtn.getAttribute("data-rec");
+        if (a === "start") recStart();
+        if (a === "stop") recStop(false);
+        if (a === "again") recReset();
         return;
       }
 
@@ -2279,21 +2626,21 @@
         <div class="p-passage">
           ${day.passage.map((p) => `<p>${esc(p)}</p>`).join("")}
         </div>
-        <p class="p-small">형광펜 문장 ${st.marked}개 · 음독 ${st.flu}/3회 · 별 ${st.stars}/${STAR_KINDS.length}</p>
+        <p class="p-small">형광펜 문장 ${st.marked}개 · 소리 내어 읽기 ${state.readAloud[d] ? "완료 ★" : "-"} · 별 ${st.stars}/${STAR_KINDS.length}</p>
       </section>
 
       <section class="print-page">
-        <h2>${d}일차 · 소리 내어 읽기 (3회)</h2>
+        <h2>${d}일차 · 소리 내어 읽기 (따라 읽기)</h2>
         <table>
-          <tr><th>회차</th><th>걸린 시간</th><th>잘못 읽은 낱말</th><th>분당 어절</th><th>정확도</th></tr>
-          ${[0, 1, 2].map((i) => {
-            const a = (state.fluency[d] || [])[i];
-            if (!a) return `<tr><td>${i + 1}차</td><td></td><td></td><td></td><td></td></tr>`;
-            const s = fluStats(day, a);
-            return `<tr><td>${i + 1}차</td><td>${a.sec.toFixed(1)}초</td><td>${a.errors}</td><td>${s.wpm}</td><td>${s.acc}%</td></tr>`;
-          }).join("")}
+          <tr><th>날짜</th><th>1번째 읽기</th><th>2번째 읽기</th><th>3번째 읽기</th></tr>
+          <tr><td>　　　</td><td>□ 들었어요</td><td>□ 들었어요</td><td>□ 들었어요</td></tr>
+          <tr><td>　　　</td><td>□ 읽었어요</td><td>□ 읽었어요</td><td>□ 읽었어요</td></tr>
         </table>
-        <p class="p-small">오늘의 지문 (${eojeolCount(day.fluency.text)}어절) — 속도보다 정확도가 먼저입니다.</p>
+        <p class="p-small">빗금(/)에서 한 박자 쉬고, 또박또박 뜻을 생각하며 읽습니다. 시간 재기는 하지 않습니다.</p>
+        <div class="p-box">
+          <p><b>이렇게 읽어요</b></p>
+          ${(day.fluency.tips || []).map((t) => `<p class="p-small">· ${esc(t.title)} — ${esc(t.body)}</p>`).join("")}
+        </div>
         <div class="p-box">${esc(day.fluency.text)}</div>
 
         <h2>${d}일차 · 핵심 단어 (문맥 단서)</h2>
@@ -2377,11 +2724,11 @@
         <h1>이번 주 학습 기록</h1>
         <p>별 ${totalStars()} / ${MAX_STARS}</p>
         <table>
-          <tr><th>일차</th><th>주제</th><th>형광펜</th><th>음독</th><th>근거</th><th>요약</th><th>작문</th><th>별</th></tr>
+          <tr><th>일차</th><th>주제</th><th>형광펜</th><th>낭독</th><th>근거</th><th>요약</th><th>작문</th><th>별</th></tr>
           ${D.days.map((d) => {
             const st = dayStats(d.n);
             const chars = d.write.rows.reduce((a, _, i) => a + (state.write[`${d.n}-r${i}`] || "").length, 0);
-            return `<tr><td>${d.n}</td><td>${esc(d.topic)}</td><td>${st.marked}</td><td>${st.flu}/3</td><td>${st.evOk}/3</td><td>${st.sumLen}자</td><td>${chars}자</td><td>${st.stars}/${STAR_KINDS.length}</td></tr>`;
+            return `<tr><td>${d.n}</td><td>${esc(d.topic)}</td><td>${st.marked}</td><td>${state.readAloud[d.n] ? "★" : "-"}</td><td>${st.evOk}/3</td><td>${st.sumLen}자</td><td>${chars}자</td><td>${st.stars}/${STAR_KINDS.length}</td></tr>`;
           }).join("")}
         </table>
         <p class="p-small">이 리포트는 아이가 이 브라우저에서 입력한 내용으로만 만들어집니다. 이름·학교·연락처는 저장하지 않습니다.</p>
