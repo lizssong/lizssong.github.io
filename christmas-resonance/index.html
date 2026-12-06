@@ -827,8 +827,9 @@ void main(){
 
 const VS_LINE = `attribute vec3 aP;
 uniform float uAspect;
+uniform vec2 uShift;
 varying float vA;
-void main(){ vA = aP.z; gl_Position = vec4(aP.x, aP.y*uAspect, 0.0, 1.0); }`;
+void main(){ vA = aP.z; gl_Position = vec4(aP.x+uShift.x, aP.y*uAspect+uShift.y, 0.0, 1.0); }`;
 
 const FS_LINE = `precision mediump float;
 varying float vA; uniform vec3 uColor;
@@ -1396,9 +1397,13 @@ function drawTrail(){
   gl.bufferSubData(gl.ARRAY_BUFFER, 0, arr);
   const p = P.line; gl.useProgram(p.p);
   uf(p,'uAspect', 1.0);
-  uv3(p,'uColor', lerp(cur.glow[0],1,0.45), lerp(cur.glow[1],1,0.42), lerp(cur.glow[2],1,0.4));
+  const col = [lerp(cur.glow[0],1,0.45), lerp(cur.glow[1],1,0.42), lerp(cur.glow[2],1,0.4)];
   attrib(p,'aP', trailBuf, 3, 3, 0);
-  gl.drawArrays(gl.LINE_STRIP, 0, n);
+  for(let k=-1;k<=1;k++){
+    uv3(p,'uColor', col[0]*[0.35,1.0,0.35][k+1], col[1]*[0.35,1.0,0.35][k+1], col[2]*[0.35,1.0,0.35][k+1]);
+    gl.uniform2f(p.u('uShift'), k*0.0022, k*0.0030);
+    gl.drawArrays(gl.LINE_STRIP, 0, n);
+  }
 }
 
 /* ══════════════════════════ 파티클 ══════════════════════════ */
@@ -1710,7 +1715,7 @@ function enter(){
 
 /* ══════════════════════════ 입력 ══════════════════════════ */
 function pushTrail(x, y, a){
-  S.pointer.trail.push({x, y, t:0.5, a:a===undefined?1:a});
+  S.pointer.trail.push({x, y, t:0.85, a:a===undefined?1:a});
   if(S.pointer.trail.length > 34) S.pointer.trail.shift();
 }
 function onDown(e){
