@@ -1043,10 +1043,12 @@
     const day = D.days[d - 1];
     const locked = d > 1 && !state.unlocked;
     const tm = dayTheme(d) || {};
+    const norm = (s) => String(s || "").replace(/[\s·ㆍ]/g, "");
+    const showTheme = tm.name && norm(tm.name) !== norm(day.tag);
     return `<article class="page page-opener" style="--accent:${day.accent};--accent-soft:${day.accentSoft}">
       ${BF_ILL.scene(d, "illo-hero")}
       <div class="kicker"><span class="k-ico">${KID_ICO.opener}</span>${d}일차 · ${esc(day.tag)}
-        <span class="k-theme">${tm.emoji || ""} ${esc(tm.name || day.theme || "")}</span></div>
+        ${showTheme ? `<span class="k-theme">${tm.emoji || ""} ${esc(tm.name)}</span>` : ""}</div>
       <h1 class="opener-title">${esc(day.topic)}</h1>
       <p class="opener-lead">${esc(day.lead || day.goal)}</p>
       ${starDots(d)}
