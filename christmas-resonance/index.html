@@ -240,7 +240,7 @@ function buildScene(){
     const ang=i*2.399963;
     tree.push({u, rad, ang, y, sp:rand(0.05,0.16), ph:rand(0,TAU),
       h:Math.random()<0.72?'gold':(Math.random()<0.5?'emerald':'ruby'),
-      size:rand(9,26)*(1-u*0.35)});
+      size:rand(9,26)*(1-u*0.35)*UNIT});
   }
   for(let i=0;i<70;i++){
     motes.push({x:Math.random()*W,y:Math.random()*H,vx:rand(-.08,.08),vy:rand(-.16,-.03),
