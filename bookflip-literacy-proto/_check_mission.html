@@ -38,7 +38,7 @@ async function play(win, tag) {
 
   q("#missionBtn").click(); await sleep(350);
   log.push("[" + tag + "] board open=" + !q("#msOverlay").hidden + " stamps=" + q("#missionCount").textContent);
-  q("[data-ms-unlock]").click(); await sleep(350);
+  q("[data-ms-unlock]").click(); await sleep(400);
   log.push("[" + tag + "] after unlock stamps=" + q("#missionCount").textContent);
 
   // 낱말 퀴즈 8문제
@@ -91,10 +91,15 @@ async function play(win, tag) {
   log.push("[" + tag + "] day2 read page=" + (passage ? passage.innerText.slice(0, 40).replace(/\s+/g, " ") : "MISSING"));
 }
 async function run() {
+  /* 검수를 항상 같은 상태에서 시작: 미션 저장값을 지우고 프레임을 다시 엽니다 */
+  try { localStorage.removeItem("bookflip_mission_v1"); } catch (e) {}
+  document.getElementById("desk").src = "./index.html?t=" + Date.now();
+  document.getElementById("mob").src = "./index.html?t=" + Date.now();
+  await sleep(2200);
   const desk = document.getElementById("desk").contentWindow;
   const mob = document.getElementById("mob").contentWindow;
   hook(desk, "D"); hook(mob, "M");
-  await sleep(1200);
+  await sleep(800);
   try { await play(desk, "D"); } catch (e) { errors.push("D flow: " + e.message); }
   try { await play(mob, "M"); } catch (e) { errors.push("M flow: " + e.message); }
   const out = document.getElementById("out");
