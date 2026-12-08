@@ -35,3 +35,8 @@
 .ha-credit a{color:#a1907a; text-decoration:none; border-bottom:1px solid rgba(161,144,122,.45)}
 #editOwnBtn{text-decoration:none; display:inline-block}
 @media (max-width:520px){ #editOwnBtn{margin-left:0!important; margin-top:10px} }
+
+/* 만들기 화면의 미리보기 iframe 안에서는 스크롤바를 감춥니다 */
+html.ha-draft{scrollbar-width:none}
+html.ha-draft::-webkit-scrollbar{width:0;height:0}
+html.ha-draft body{padding-bottom:0}
