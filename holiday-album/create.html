@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf3e4">
+<title>앨범 만들기 · 수고했어 앨범</title>
+<meta name="description" content="사진 여덟 장과 글을 넣고 공유 링크를 만드는 곳">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/app.css?1">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./"><span class="seal">수고</span>수고했어 앨범</a>
+    <span class="sp"></span>
+    <button class="btn btn-line btn-sm mpreview-btn" id="mPreview">미리보기</button>
+    <a class="tlink" href="./">나가기</a>
+  </div>
+</header>
+
+<main class="builder">
+  <div class="wrap">
+    <div class="bhead">
+      <div>
+        <h1 id="bTitle">우리 반 앨범 만들기</h1>
+        <p id="bSub">예시 글이 미리 채워져 있어요. 우리 반 이야기로 고치기만 하면 됩니다.</p>
+      </div>
+      <div id="bStatus" style="font-size:12.5px;color:var(--ink-3)"></div>
+    </div>
+
+    <div class="blayout">
+      <section class="bform">
+        <nav class="btabs" role="tablist">
+          <button class="btab on" data-tab="cover"><i>1</i>표지</button>
+          <button class="btab" data-tab="photos"><i>2</i>사진</button>
+          <button class="btab" data-tab="cert"><i>3</i>도장·상장</button>
+          <button class="btab" data-tab="letter"><i>4</i>편지</button>
+        </nav>
+
+        <!-- ===== 1. 표지 ===== -->
+        <div class="bpanel on" data-panel="cover">
+          <div class="grid2">
+            <label class="f"><span>반 이름 · 모임 이름</span>
+              <input type="text" data-name="group" placeholder="예: 무지개반">
+              <small>한 번 적으면 아래 글의 '해바라기반'이 모두 바뀝니다.</small>
+            </label>
+            <label class="f"><span>날짜</span>
+              <input type="text" data-path="cover.date" placeholder="2026. 12. 31">
+            </label>
+          </div>
+          <label class="f"><span>제목 · 첫 줄</span>
+            <input type="text" data-path="cover.title1" placeholder="해바라기반 겨울 방학식">
+          </label>
+          <label class="f"><span>제목 · 둘째 줄 (빨간 글씨)</span>
+            <input type="text" data-path="cover.title2" placeholder="올해도, 수고했어!">
+          </label>
+          <label class="f"><span>표지 소개 문구</span>
+            <textarea data-path="cover.desc" rows="3" placeholder="두 줄까지 넣기 좋아요"></textarea>
+            <small>줄바꿈한 그대로 표지에 나타납니다.</small>
+          </label>
+          <div class="grid2">
+            <label class="f"><span>장소</span>
+              <input type="text" data-path="cover.place" placeholder="성수 송정복지관 · 해바라기반">
+            </label>
+            <label class="f"><span>위 작은 글씨</span>
+              <input type="text" data-path="cover.eyebrow" placeholder="우리 반 앨범">
+            </label>
+          </div>
+          <div class="grid2">
+            <label class="f"><span>연도 (도장에 찍히는 숫자)</span>
+              <input type="text" data-path="meta.year" placeholder="2026" maxlength="4">
+            </label>
+            <label class="f"><span>호 표기 (표지·마지막 페이지)</span>
+              <input type="text" data-path="meta.edition" placeholder="2026 · 겨울호">
+            </label>
+          </div>
+          <label class="f"><span>표지 버튼 글씨</span>
+            <input type="text" data-path="cover.cta" placeholder="앨범 열어보기">
+          </label>
+        </div>
+
+        <!-- ===== 2. 사진 ===== -->
+        <div class="bpanel" data-panel="photos">
+          <p class="bnote">계절마다 사진 두 장씩, 모두 여덟 장입니다. 고른 사진은 자동으로 줄여 담고(원본은 그대로), 앨범에서는 크게 보기까지 됩니다.</p>
+          <div id="seasonWrap"></div>
+        </div>
+
+        <!-- ===== 3. 도장·상장 ===== -->
+        <div class="bpanel" data-panel="cert">
+          <div class="grid2">
+            <label class="f"><span>도장판 제목</span>
+              <input type="text" data-path="stamp.heading" placeholder="수고했어 도장 쾅!">
+            </label>
+            <label class="f"><span>도장 다섯 개의 말</span>
+              <div class="grid5" id="slotInputs"></div>
+            </label>
+          </div>
+          <label class="f"><span>도장판 설명</span>
+            <textarea data-path="stamp.sub" rows="2"></textarea>
+          </label>
+          <label class="f"><span>도장판 아래 안내</span>
+            <input type="text" data-path="stamp.note" placeholder="도장을 꾹꾹 눌러 다섯 개를 모아 보세요">
+          </label>
+          <label class="f"><span>상장 받는 사람</span>
+            <input type="text" data-path="stamp.certName" placeholder="해바라기반 친구들">
+          </label>
+          <label class="f"><span>칭찬 상 이름 (한 줄에 하나씩)</span>
+            <textarea data-path="stamp.praises" rows="6"></textarea>
+            <small>뽑을 때마다 이 중에서 하나가 나옵니다.</small>
+          </label>
+          <label class="f"><span>상장 문구</span>
+            <textarea data-path="stamp.certBody" rows="3"></textarea>
+          </label>
+          <label class="f"><span>상장 아래 한마디 (한 줄에 하나씩)</span>
+            <textarea data-path="stamp.lines" rows="4"></textarea>
+          </label>
+          <div class="grid2">
+            <label class="f"><span>발급자</span>
+              <input type="text" data-path="stamp.issuer" placeholder="해바라기반 담임">
+            </label>
+            <label class="f"><span>상장 날짜</span>
+              <input type="text" data-path="stamp.date" placeholder="2026년 12월 31일">
+            </label>
+          </div>
+          <label class="f"><span>상장 위 작은 글씨</span>
+            <input type="text" data-path="stamp.eyebrow" placeholder="2026 · 겨울 방학식">
+          </label>
+        </div>
+
+        <!-- ===== 4. 편지 ===== -->
+        <div class="bpanel" data-panel="letter">
+          <div class="grid2">
+            <label class="f"><span>봉투 · 받는 이</span>
+              <input type="text" data-path="letter.to" placeholder="해바라기반 친구들에게">
+            </label>
+            <label class="f"><span>봉투 · 보내는 이</span>
+              <input type="text" data-path="letter.from" placeholder="담임 선생님 드림">
+            </label>
+          </div>
+          <label class="f"><span>편지 제목</span>
+            <input type="text" data-path="letter.head" placeholder="마지막 편지">
+          </label>
+          <label class="f"><span>편지 내용</span>
+            <textarea data-path="letter.body" rows="12"></textarea>
+            <small>빈 줄로 문단을 나눌 수 있어요.</small>
+          </label>
+          <label class="f"><span>서명</span>
+            <input type="text" data-path="letter.sign" placeholder="2026년 겨울, 너희들의 선생님">
+          </label>
+          <div class="grid2">
+            <label class="f"><span>마지막 페이지 · 제목</span>
+              <input type="text" data-path="closing.title" placeholder="2026년의 마지막 페이지">
+            </label>
+            <label class="f"><span>마지막 페이지 · 문구</span>
+              <textarea data-path="closing.text" rows="3"></textarea>
+            </label>
+          </div>
+        </div>
+
+        <div class="bnav">
+          <button class="btn btn-line btn-sm" id="prevStep">← 이전</button>
+          <button class="btn btn-solid btn-sm" id="nextStep">다음 →</button>
+        </div>
+      </section>
+
+      <aside class="bpreview">
+        <div class="phone"><iframe id="previewFrame" src="album.html?draft=1" title="앨범 미리보기"></iframe></div>
+        <p class="cap">지금 만드는 앨범이에요 · 실제 공유 화면과 같습니다</p>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<div class="publishbar">
+  <div class="wrap">
+    <span class="hint" id="publishHint">사진과 글을 채운 뒤 <b>공유 링크 만들기</b>를 누르세요</span>
+    <button class="save-btn" id="publishBtn">
+      <svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>
+      <span id="publishLabel">공유 링크 만들기</span>
+    </button>
+  </div>
+</div>
+
+<!-- 진행 -->
+<div class="progress" id="progressBox" role="status" aria-live="polite">
+  <div class="box">
+    <p id="progressLabel">앨범을 저장하는 중…</p>
+    <div class="bar"><i id="progressBar"></i></div>
+    <div class="pct" id="progressPct">0%</div>
+  </div>
+</div>
+
+<!-- 결과 -->
+<div class="modal" id="doneModal" role="dialog" aria-modal="true" aria-label="공유 링크">
+  <div class="sheet">
+    <button class="mclose" data-close="doneModal" aria-label="닫기">×</button>
+    <h2>앨범이 완성됐어요 🎉</h2>
+    <p class="sub">아래 주소를 복사해서 학부모방에 붙여 넣으면 끝입니다.</p>
+    <div class="linkbox">
+      <input id="doneUrl" readonly>
+      <button class="btn btn-solid btn-sm" id="copyBtn">복사</button>
+    </div>
+    <div class="mbtns">
+      <button class="btn btn-line btn-sm" id="shareBtn">카톡으로 보내기</button>
+      <a class="btn btn-line btn-sm" id="openBtn" target="_blank" rel="noopener">앨범 열어보기</a>
+    </div>
+    <p class="tip">이 앨범은 이 브라우저에도 기억해 두었어요. 나중에 고치려면 홈 화면의 '이 브라우저에서 만든 앨범'에서 여세요. 브라우저 기록을 지우면 고치기가 안 될 수 있습니다.</p>
+  </div>
+</div>
+
+<!-- 미리보기(모바일) -->
+<div class="modal" id="previewModal" role="dialog" aria-modal="true" aria-label="미리보기">
+  <div class="sheet">
+    <button class="mclose" data-close="previewModal" aria-label="닫기">×</button>
+    <h2>미리보기</h2>
+    <p class="sub">아이들이 링크로 열었을 때 보이는 화면이에요.</p>
+    <iframe class="preview-frame" id="previewFrameMobile" src="about:blank" title="앨범 미리보기"></iframe>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept="image/*" hidden>
+
+<div id="toast" role="status"></div>
+
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var S = window.HA.store, CFG = window.HA_CONFIG || {};
+  var $ = S.$, $$ = S.$$;
+
+  var state = { id: null, createdAt: null, curName: '', dirty: false };
+  var data = null;             // 앨범 데이터
+  var pendingPhoto = null;     // {si, pi}
+  var toastTimer = null;
+  var tabs = ['cover', 'photos', 'cert', 'letter'];
+  var tabIndex = 0;
+
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2400);
+  }
+
+  /* ---------- 데이터 준비 ---------- */
+  function skeleton() {
+    return {
+      meta: { edition: '2026 · 겨울호', year: '2026' },
+      cover: { eyebrow: '우리 반 앨범', title1: '', title2: '올해도, 수고했어!', desc: '', date: '', place: '', cta: '앨범 열어보기' },
+      seasons: [
+        { name: '봄', tag: '처음 만난 날', color: '#d18c98', wash: '#f7e6e4', art: 'spring1', line: '', photos: [{ art: 'spring1', cap: '' }, { art: 'spring2', cap: '' }] },
+        { name: '여름', tag: '가장 시끄러웠던 날', color: '#5c8b99', wash: '#e4eef0', art: 'summer1', line: '', photos: [{ art: 'summer1', cap: '' }, { art: 'summer2', cap: '' }] },
+        { name: '가을', tag: '조금 자란 우리', color: '#bf7643', wash: '#f7e7d7', art: 'autumn1', line: '', photos: [{ art: 'autumn1', cap: '' }, { art: 'autumn2', cap: '' }] },
+        { name: '겨울', tag: '마지막 페이지', color: '#5d7286', wash: '#e6ecf1', art: 'winter1', line: '', photos: [{ art: 'winter1', cap: '' }, { art: 'winter2', cap: '' }] }
+      ],
+      stamp: { heading: '수고했어 도장 쾅!', sub: '', note: '도장을 꾹꾹 눌러 다섯 개를 모아 보세요', slots: ['다정', '성실', '용기', '웃음', '우정'], praises: [], certName: '', certBody: '', lines: [], issuer: '', date: '', eyebrow: '' },
+      letter: { to: '', from: '', head: '마지막 편지', body: '', sign: '' },
+      closing: { title: '2026년의 마지막 페이지', text: '' }
+    };
+  }
+
+  function fill(target, src) {
+    /* skeleton 위에 저장된 값을 덮어쓰기 (구조가 바뀌어도 안전) */
+    if (!src) return target;
+    Object.keys(src).forEach(function (k) {
+      var v = src[k];
+      if (v && typeof v === 'object' && !Array.isArray(v) && target[k] && typeof target[k] === 'object' && !Array.isArray(target[k])) {
+        fill(target[k], v);
+      } else if (v !== undefined && v !== null) {
+        target[k] = v;
+      }
+    });
+    return target;
+  }
+
+  function getPath(o, p) {
+    return p.split('.').reduce(function (a, k) { return a == null ? undefined : a[k]; }, o);
+  }
+  function setPath(o, p, v) {
+    var ks = p.split('.'), t = o;
+    for (var i = 0; i < ks.length - 1; i++) { if (t[ks[i]] == null) t[ks[i]] = {}; t = t[ks[i]]; }
+    t[ks[ks.length - 1]] = v;
+  }
+
+  /* ---------- 폼 채우기 ---------- */
+  function fillForm() {
+    $$('[data-path]').forEach(function (el) {
+      var v = getPath(data, el.getAttribute('data-path'));
+      el.value = Array.isArray(v) ? v.join('\n') : (v == null ? '' : v);
+    });
+    var nameInput = $('[data-name="group"]');
+    if (nameInput) {
+      var guess = guessGroupName();
+      nameInput.value = guess;
+      state.curName = guess;
+    }
+    renderSlots();
+    renderSeasons();
+  }
+
+  function guessGroupName() {
+    var t = (data.cover.title1 || '') + ' ' + (data.cover.place || '') + ' ' + (data.stamp.certName || '');
+    var m = t.match(/([가-힣A-Za-z0-9]{2,10}반)/);
+    return m ? m[1] : '';
+  }
+
+  function renderSlots() {
+    var box = $('#slotInputs');
+    box.innerHTML = (data.stamp.slots || []).map(function (w, i) {
+      return '<input type="text" maxlength="4" data-slot="' + i + '" value="' + S.escAttr(w) + '" aria-label="도장 ' + (i + 1) + '">';
+    }).join('');
+  }
+
+  function renderSeasons() {
+    var wrap = $('#seasonWrap');
+    wrap.innerHTML = data.seasons.map(function (s, si) {
+      return '<div class="season-block" style="--c:' + (s.color || '#c9b28b') + '">' +
+        '<div class="sh"><span class="dot"></span><b>' + S.esc(s.name) + '</b><span>' + S.esc(s.tag || '') + '</span></div>' +
+        '<div class="grid2" style="margin-bottom:14px">' +
+          '<label class="f" style="margin:0"><span>계절 한 줄</span><input type="text" data-path="seasons.' + si + '.tag" value="' + S.escAttr(s.tag || '') + '"></label>' +
+          '<label class="f" style="margin:0"><span>그 계절 이야기</span><input type="text" data-path="seasons.' + si + '.line" value="' + S.escAttr(s.line || '') + '"></label>' +
+        '</div>' +
+        '<div class="photo-grid">' + s.photos.map(function (p, pi) { return photoCard(si, pi, p); }).join('') + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function photoCard(si, pi, p) {
+    var inner = p && p.src
+      ? '<img src="' + p.src + '" alt="">'
+      : '<span class="empty">아직 사진이 없어요<br>그림으로 채워집니다</span>';
+    return '<div class="pcard">' +
+      '<div class="ph">' + inner + '</div>' +
+      '<div class="pbody">' +
+        '<input class="cap" type="text" data-cap="' + si + '-' + pi + '" value="' + S.escAttr(p.cap || '') + '" placeholder="사진 한 줄 코멘트">' +
+        '<div class="row">' +
+          '<button class="mini" data-pick="' + si + '-' + pi + '">사진 고르기</button>' +
+          '<button class="mini danger" data-clear="' + si + '-' + pi + '">빼기</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function refreshCard(si, pi) {
+    renderSeasons();
+    /* 사진을 바꾼 카드의 코멘트 입력값은 데이터에 있으므로 그대로 살아납니다 */
+  }
+
+  /* ---------- 입력 ---------- */
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    var path = el.getAttribute('data-path');
+    if (path) {
+      var val = el.value;
+      if (path === 'stamp.praises' || path === 'stamp.lines') val = el.value.split('\n');
+      setPath(data, path, val);
+      changed();
+      return;
+    }
+    if (el.hasAttribute('data-slot')) {
+      data.stamp.slots[+el.getAttribute('data-slot')] = el.value;
+      changed();
+      return;
+    }
+    if (el.hasAttribute('data-cap')) {
+      var pr = el.getAttribute('data-cap').split('-');
+      data.seasons[+pr[0]].photos[+pr[1]].cap = el.value;
+      changed();
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el && el.getAttribute && el.getAttribute('data-name') === 'group') {
+      renameGroup(el.value);
+    }
+  });
+
+  function renameGroup(newName) {
+    var old = state.curName || '';
+    newName = String(newName || '').trim();
+    if (!newName || newName === old) { state.curName = newName || old; return; }
+    var from = old || '해바라기반';
+
+    function walk(obj) {
+      Object.keys(obj).forEach(function (k) {
+        var v = obj[k];
+        if (typeof v === 'string') {
+          if (v.indexOf(from) >= 0) obj[k] = v.split(from).join(newName);
+        } else if (v && typeof v === 'object') {
+          if (k === 'src') return;
+          walk(v);
+        }
+      });
+    }
+    walk(data);
+    state.curName = newName;
+    fillForm();
+    changed();
+    toast('글 속의 \'' + from + '\'을(를) \'' + newName + '\'으로 바꿨어요');
+  }
+
+  /* ---------- 사진 ---------- */
+  document.addEventListener('click', function (e) {
+    var pick = e.target.closest && e.target.closest('[data-pick]');
+    if (pick) {
+      pendingPhoto = pick.getAttribute('data-pick').split('-').map(Number);
+      $('#fileInput').value = '';
+      $('#fileInput').click();
+      return;
+    }
+    var clear = e.target.closest && e.target.closest('[data-clear]');
+    if (clear) {
+      var pr = clear.getAttribute('data-clear').split('-').map(Number);
+      delete data.seasons[pr[0]].photos[pr[1]].src;
+      refreshCard(pr[0], pr[1]);
+      changed();
+    }
+  });
+
+  $('#fileInput').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file || !pendingPhoto) return;
+    if (!/^image\//.test(file.type)) { toast('사진 파일만 넣을 수 있어요'); return; }
+    var si = pendingPhoto[0], pi = pendingPhoto[1];
+    toast('사진을 담는 중…');
+    S.compressImage(file, 1280, 0.78).then(function (src) {
+      data.seasons[si].photos[pi].src = src;
+      refreshCard(si, pi);
+      changed();
+      toast('사진을 넣었어요 (' + Math.round(src.length / 1024) + 'KB)');
+    }).catch(function () {
+      toast('이 사진은 열 수 없어요. 다른 사진으로 해 보세요');
+    });
+    pendingPhoto = null;
+  });
+
+  /* ---------- 미리보기 ---------- */
+  var previewTimer = null;
+  function syncPreview() {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(function () {
+      pushPreview($('#previewFrame'));
+      pushPreview($('#previewFrameMobile'));
+    }, 260);
+  }
+  function pushPreview(frame) {
+    try {
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage({ type: 'ha:draft', data: data }, '*');
+      }
+    } catch (e) {}
+  }
+  $('#previewFrame').addEventListener('load', function () { pushPreview($('#previewFrame')); });
+
+  $('#mPreview').addEventListener('click', function () {
+    var f = $('#previewFrameMobile');
+    if (f.getAttribute('src') !== 'album.html?draft=1') {
+      f.setAttribute('src', 'album.html?draft=1');
+      f.addEventListener('load', function once() {
+        pushPreview(f);
+        f.removeEventListener('load', once);
+      });
+    } else {
+      pushPreview(f);
+    }
+    openModal('previewModal');
+  });
+
+  /* ---------- 임시 저장 ---------- */
+  var draftTimer = null, draftWarned = false;
+  function changed() {
+    state.dirty = true;
+    syncPreview();
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(saveDraft, 900);
+    updateHint();
+  }
+  function saveDraft() {
+    try {
+      localStorage.setItem('ha.draft', JSON.stringify(data));
+    } catch (err) {
+      try {
+        var light = JSON.parse(JSON.stringify(data));
+        light.seasons.forEach(function (s) { s.photos.forEach(function (p) { delete p.src; }); });
+        localStorage.setItem('ha.draft', JSON.stringify(light));
+        if (!draftWarned) { draftWarned = true; }
+      } catch (e) {}
+    }
+  }
+  function updateHint() {
+    var n = S.collectPhotos(data).length;
+    var size = S.payloadSize(data);
+    var hint = $('#publishHint');
+    if (!n) {
+      hint.innerHTML = '사진을 넣으면 앨범이 훨씬 좋아져요 · <b>지금도 만들 수 있습니다</b>';
+    } else {
+      hint.innerHTML = '사진 <b>' + n + '장</b> 담김 · 약 ' + (size / 1024 / 1024).toFixed(1) + 'MB · <b>공유 링크 만들기</b>를 누르세요';
+    }
+  }
+
+  /* ---------- 탭 ---------- */
+  function goTab(i) {
+    tabIndex = Math.max(0, Math.min(tabs.length - 1, i));
+    $$('.btab').forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-tab') === tabs[tabIndex]); });
+    $$('.bpanel').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-panel') === tabs[tabIndex]); });
+    $('#prevStep').style.visibility = tabIndex === 0 ? 'hidden' : 'visible';
+    $('#nextStep').style.visibility = tabIndex === tabs.length - 1 ? 'hidden' : 'visible';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  $$('.btab').forEach(function (t) {
+    t.addEventListener('click', function () { goTab(tabs.indexOf(t.getAttribute('data-tab'))); });
+  });
+  $('#prevStep').addEventListener('click', function () { goTab(tabIndex - 1); });
+  $('#nextStep').addEventListener('click', function () { goTab(tabIndex + 1); });
+
+  /* ---------- 모달 ---------- */
+  function openModal(id) { $('#' + id).classList.add('on'); document.body.style.overflow = 'hidden'; }
+  function closeModal(id) { $('#' + id).classList.remove('on'); document.body.style.overflow = ''; }
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest('[data-close]');
+    if (c) { closeModal(c.getAttribute('data-close')); return; }
+    if (e.target.classList && e.target.classList.contains('modal')) closeModal(e.target.id);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      $$('.modal.on').forEach(function (m) { closeModal(m.id); });
+    }
+  });
+
+  /* ---------- 발행 ---------- */
+  function setProgress(pct, label) {
+    $('#progressBar').style.width = Math.round(pct * 100) + '%';
+    $('#progressPct').textContent = Math.round(pct * 100) + '%';
+    if (label) $('#progressLabel').textContent = label;
+  }
+
+  $('#publishBtn').addEventListener('click', function () {
+    var btn = this;
+
+    if (!String(data.cover.title1 || '').trim()) {
+      goTab(0);
+      toast('제목 첫 줄을 적어 주세요');
+      var t1 = $('[data-path="cover.title1"]');
+      if (t1) t1.focus();
+      return;
+    }
+    if (CFG.requireCode) {
+      var code = (localStorage.getItem('ha.code') || '').trim();
+      if (!code || (CFG.codes || []).indexOf(code) < 0) {
+        toast('이용 코드가 필요해요. 홈 화면에서 코드를 먼저 넣어 주세요');
+        return;
+      }
+    }
+    var n = S.collectPhotos(data).length;
+    if (!n && !window.confirm('사진이 한 장도 없어요. 그림으로 채워진 앨범이 만들어집니다.\n그래도 만들까요?')) return;
+
+    btn.disabled = true;
+    setProgress(0.03, '앨범을 저장하는 중…');
+    $('#progressBox').classList.add('on');
+
+    S.save(state.id, data, { title: data.cover.title1, createdAt: state.createdAt }, function (done, total, label) {
+      setProgress(Math.min(1, done / total), label + ' 저장 중…');
+    }).then(function (res) {
+      state.id = res.id;
+      if (!state.createdAt) state.createdAt = Date.now();
+      S.addMine({ id: res.id, title: data.cover.title1, at: Date.now() });
+      try { localStorage.setItem('ha.draft', JSON.stringify(data)); } catch (e) {}
+      state.dirty = false;
+      setProgress(1, '완성!');
+      setTimeout(function () {
+        $('#progressBox').classList.remove('on');
+        btn.disabled = false;
+        $('#doneUrl').value = res.url;
+        $('#openBtn').href = res.url;
+        $('#publishLabel').textContent = state.createdAt ? '공유 링크 다시 만들기' : '수정 내용 저장하기';
+        $('#bTitle').textContent = '앨범 고치기';
+        $('#bSub').textContent = '고친 내용은 같은 링크에 바로 반영됩니다.';
+        openModal('doneModal');
+      }, 420);
+    }).catch(function (err) {
+      $('#progressBox').classList.remove('on');
+      btn.disabled = false;
+      if (err && err.code === 'not-owner') {
+        toast('이 브라우저에서는 이 앨범을 고칠 수 없어요');
+      } else if (err && err.status === 401) {
+        toast('저장 권한이 없어요. 새로고침 후 다시 시도해 주세요');
+      } else if (err && err.name === 'AbortError') {
+        toast('시간이 너무 오래 걸려요. 사진 수를 줄이거나 인터넷을 확인해 주세요');
+      } else {
+        toast('저장하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+      }
+    });
+  });
+
+  $('#copyBtn').addEventListener('click', function () {
+    var url = $('#doneUrl').value;
+    function done() { toast('링크를 복사했어요'); }
+    function fallback() {
+      var inp = $('#doneUrl');
+      inp.removeAttribute('readonly');
+      inp.select(); inp.setSelectionRange(0, 99999);
+      try { document.execCommand('copy'); done(); } catch (e) { toast('길게 눌러 복사해 주세요'); }
+      inp.setAttribute('readonly', 'readonly');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, fallback);
+    } else fallback();
+  });
+
+  $('#shareBtn').addEventListener('click', function () {
+    var url = $('#doneUrl').value;
+    var text = (data.cover.title1 || '우리 반 앨범') + ' · ' + (data.cover.title2 || '');
+    if (navigator.share) {
+      navigator.share({ title: text, text: text, url: url }).catch(function () {});
+    } else {
+      $('#copyBtn').click();
+      toast('링크를 복사했어요. 카톡에 붙여 넣어 주세요');
+    }
+  });
+
+  /* ---------- 시작 ---------- */
+  function start() {
+    var q = new URLSearchParams(location.search);
+    var id = q.get('id');
+
+    if (!id) {
+      fetch('data/sample.json', { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .catch(function () { return null; })
+        .then(function (sample) {
+          data = fill(skeleton(), sample || {});
+          if (buildFromDraft()) { /* 초안 이어서 */ }
+          fillForm();
+          updateHint();
+          goTab(0);
+          syncPreview();
+          S.auth().catch(function () {});
+        });
+      return;
+    }
+
+    $('#bTitle').textContent = '앨범 불러오는 중…';
+    S.auth().then(function (a) {
+      return S.load(id).then(function (rec) {
+        if (!rec || !rec.data) {
+          toast('앨범을 찾을 수 없어요. 새 앨범으로 시작합니다');
+          data = skeleton();
+        } else if (rec.owner !== a.uid) {
+          data = fill(skeleton(), rec.data);
+          state.id = null;
+          toast('이 앨범은 이 브라우저에서 만든 게 아니에요. 새 앨범으로 만들어 드릴게요');
+        } else {
+          data = fill(skeleton(), rec.data);
+          state.id = id;
+          state.createdAt = rec.createdAt;
+          $('#bTitle').textContent = '앨범 고치기';
+          $('#bSub').textContent = '고친 내용은 같은 링크에 바로 반영됩니다.';
+          $('#publishLabel').textContent = '수정 내용 저장하기';
+        }
+        fillForm();
+        updateHint();
+        goTab(0);
+        syncPreview();
+      });
+    }).catch(function () {
+      toast('앨범을 불러오지 못했어요. 새 앨범으로 시작합니다');
+      data = skeleton();
+      fillForm(); updateHint(); goTab(0);
+    });
+  }
+
+  function buildFromDraft() {
+    /* 이 브라우저에 쓰던 초안이 있으면 이어서 */
+    try {
+      var raw = localStorage.getItem('ha.draft');
+      if (!raw) return false;
+      var d = JSON.parse(raw);
+      if (!d || !d.cover || !d.seasons) return false;
+      if (!String(d.cover.title1 || '').trim() && !S.collectPhotos(d).length) return false;
+      if (!window.confirm('이 브라우저에 쓰던 초안이 있어요. 이어서 만들까요?\n(취소를 누르면 예시 글로 새로 시작합니다)')) return false;
+      data = fill(skeleton(), d);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
