@@ -572,7 +572,8 @@
       state.id = res.id;
       if (!state.createdAt) state.createdAt = Date.now();
       S.addMine({ id: res.id, title: data.cover.title1, at: Date.now() });
-      try { localStorage.setItem('ha.draft', JSON.stringify(data)); } catch (e) {}
+      /* 저장이 끝났으니 임시 초안은 비웁니다 (다음에 새 앨범을 만들 때 예시 글부터 시작) */
+      try { localStorage.removeItem('ha.draft'); } catch (e) {}
       state.dirty = false;
       setProgress(1, '완성!');
       setTimeout(function () {
